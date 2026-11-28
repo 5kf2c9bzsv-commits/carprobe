@@ -101,7 +101,7 @@ ul.clean li,ol.clean li{margin:4px 0}
 .diag .t{flex:1;min-width:0}
 .diag select{width:auto;padding:6px 30px 6px 10px;font-size:13px;border-radius:9px}
 .pw{position:relative}.pw input{padding-right:70px}.pw .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent);font-weight:600;font-size:14px;padding:8px 10px;cursor:pointer;border-radius:8px}
-.rules{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:13px;color:var(--muted)}.rules li.ok{color:var(--good)}.rules li span[aria-hidden]{display:inline-block;width:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}@media (max-width:520px){.rules{grid-template-columns:1fr}}
+.rules{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px 12px;font-size:13px;color:var(--muted)}.rules li.ok{color:var(--good)}.rules li span[aria-hidden]{display:inline-block;width:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}@media (max-width:520px){.rules{grid-template-columns:1fr}}
 .combo{position:relative}.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;list-style:none;margin:0;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;max-height:320px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .sugg li{padding:10px 12px;border-radius:9px;cursor:pointer}.sugg li.on,.sugg li:hover{background:var(--accent-soft)}.sugg li.man{color:var(--accent);font-weight:600;border-top:1px solid var(--line);border-radius:0 0 9px 9px;margin-top:4px}
 .prolink{display:flex;align-items:center;gap:14px;cursor:pointer}.prolink .meta{flex:1}
@@ -116,11 +116,18 @@ ul.clean li,ol.clean li{margin:4px 0}
 .pr-badge{position:absolute;top:-11px;left:20px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:980px}
 .pr-card h3{font-size:17px;margin:0 0 8px}
 .pr-price{font-size:30px;font-weight:700;letter-spacing:-.02em}.pr-price span{font-size:15px;font-weight:500;color:var(--muted)}
-.pr-note{color:var(--muted);font-size:14px;margin:10px 0 16px;flex:1;line-height:1.45}
+.pr-note{color:var(--muted);font-size:14px;margin:6px 0 0;line-height:1.45}
 .pr-beta{margin-top:18px;color:var(--muted);font-size:15px}
 textarea{resize:vertical;min-height:110px;line-height:1.45}.note{font-style:italic}
 .check{display:flex;gap:10px;align-items:flex-start;margin:16px 0 12px;font-size:15px;font-weight:500;cursor:pointer}.check input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--accent);-webkit-appearance:auto;appearance:auto;padding:0}
 .kvrow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.kvrow:last-of-type{border-bottom:0}.kvrow span{color:var(--muted)}
+.msg.warn{background:var(--warn-soft);color:var(--text)}.msg.warn b{color:var(--warn)}
+.vincat{display:block;margin-top:14px;padding:14px 16px;border-radius:14px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--text);text-decoration:none}.vincat b{display:block;color:var(--accent);margin-bottom:2px}.vincat span{font-size:14px;color:var(--muted)}.vincat.novin{border-color:var(--line);background:var(--bg)}.vincat.novin b{color:var(--text)}
+.planbar{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 14px;border-radius:14px;background:var(--accent-soft);margin:0 0 14px;font-size:14px}
+.pr-seg{max-width:420px;margin:12px auto 0}.pr-list{list-style:none;padding:0;margin:12px 0 16px;flex:1;font-size:14px;color:var(--muted)}.pr-list li{padding:4px 0 4px 20px;position:relative}.pr-list li:before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:700}
+@media print{header.top,.noprint,#sheet{display:none!important}body{background:#fff}.card{border:1px solid #ddd}}
+.gbtn{background:var(--card);color:var(--text);border:1px solid var(--line);margin-top:16px}.gbtn svg{flex:none}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:14px 0 2px}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
 .x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px}
 </style>
 </head>
@@ -142,6 +149,8 @@ const SUPABASE_URL = 'https://asluondpnvgnmfcqglax.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_oO415oKguzixLSZjCXBUOQ_htgR0raq';
 const CDNS = ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
 const SITE_URL = location.origin + location.pathname;
+const GOOGLE_ENABLED = false; // turn on once the Google provider is set up in Supabase
+let myUsername = '';
 const $app = document.getElementById('app');
 const $sheet = document.getElementById('sheet');
 let sb = null, session = null, cars = [], diags = [], loaded = false, recovering = false;
@@ -165,9 +174,9 @@ function friendly(err){
   if (/email_not_confirmed|not confirmed/i.test(m)) return 'Almost there! We sent a confirmation link to your email. Tap it, then log in here.';
   if (/rate|too many/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
   if (/already registered|already exists/i.test(m)) return 'An account with this email already exists. Try logging in.';
-  if (/row-level security|violates|permission denied|42501/i.test(m)) return 'Please accept the Terms of Service first. Refresh the page to see them.';
+  if (/row-level security|violates|permission denied|42501/i.test(m)) return tosOk ? "You've reached your plan's limit. Upgrade to keep going." : 'Please accept the Terms of Service first. Refresh the page to see them.';
   if (/database error saving new user|valid username/i.test(m)) return 'That username is taken or not allowed. Try another one.';
-  if (/password should|weak|at least|character/i.test(m)) return 'Choose a stronger password: at least 12 characters with upper and lower case letters, a number and a symbol.';
+  if (/password should|weak|at least|character/i.test(m)) return 'Choose a stronger password: at least 8 characters with a letter and a number.';
   if (/same.*password|different from the old/i.test(m)) return 'Choose a password you haven\'t used before.';
   return m || 'Something went wrong. Please try again.';
 }
@@ -184,11 +193,15 @@ async function boot(){
     const was = session && session.user && session.user.id;
     session = s;
     const now = s && s.user && s.user.id;
-    if (was !== now) { cars = []; diags = []; loaded = false; myWait = null; tosOk = null; tosAcceptedAt = null; if (now) loadData(); else render(); }
+    if (was !== now) { cars = []; diags = []; loaded = false; myWait = null; tosOk = null; tosAcceptedAt = null; myPlan = 'free'; if (now) loadData(); else render(); }
   });
   try { const { data } = await sb.auth.getSession(); session = data.session; } catch(e){ session = null; }
   if (session) await loadData(); else render();
   window.addEventListener('hashchange', render);
+}
+async function loadUsername(){
+  try { const { data } = await sb.from('profiles').select('username').eq('id', session.user.id).maybeSingle(); myUsername = (data && data.username) || (session.user.user_metadata || {}).username || ''; }
+  catch(e) { myUsername = (session.user.user_metadata || {}).username || ''; }
 }
 async function loadData(){
   if (!session) return render();
@@ -198,7 +211,7 @@ async function loadData(){
       sb.from('diagnoses').select('*').order('updated_at', { ascending:false })
     ]);
     if (c.error) throw c.error; if (d.error) throw d.error;
-    cars = c.data || []; diags = d.data || []; await checkTos(); loaded = true;
+    cars = c.data || []; diags = d.data || []; await Promise.all([checkTos(), loadPlan(), loadUsername()]); loaded = true;
   } catch(e){ if (tosOk === null) await checkTos(); loaded = true; toast(friendly(e), 'err'); }
   render();
 }
@@ -208,7 +221,7 @@ function route(){ const h = (location.hash || '#/').slice(2).split('/').filter(B
 function go(path){ location.hash = '#/' + path; }
 function render(){
   const who = document.getElementById('who'), lo = document.getElementById('settings-link');
-  const uname = session && session.user && (session.user.user_metadata && session.user.user_metadata.username);
+  const uname = myUsername || (session && session.user && session.user.user_metadata && session.user.user_metadata.username);
   who.textContent = session && !recovering ? (uname ? '@' + uname : '') : '';
   lo.classList.toggle('hidden', !session || recovering);
   if (recovering) return renderRecovery();
@@ -224,7 +237,8 @@ function render(){
   if (r[0] === 'car' && r[1]) {
     const car = cars.find(c => c.id === r[1]);
     if (!car) return renderGarage();
-    if (r[2] === 'describe') return renderDescribe(car);
+    if (r[2] === 'describe') return hasPro() ? renderDescribe(car) : (go('car/' + car.id + '/deeper'), upsell('Describing problems is a Pro feature', 'Upgrade to Pro to describe what you are experiencing in your own words and get matched to likely causes.'));
+    if (r[2] === 'report') return renderReport(car);
     if (r[2] === 'deeper') return renderDeeper(car, r[3], r[4]);
     return renderCar(car);
   }
@@ -243,6 +257,7 @@ function renderAuth(){
   <div class="card">
     ${t === 'forgot' ? '' : `<div class="seg"><button type="button" data-act="tab" data-v="login" class="${t==='login'?'on':''}">Log in</button><button type="button" data-act="tab" data-v="signup" class="${t==='signup'?'on':''}">Create account</button></div>`}
     ${m ? `<div class="msg ${m.kind}">${esc(m.text)}</div>` : ''}
+    ${GOOGLE_ENABLED && t !== 'forgot' ? `<button type="button" class="btn gbtn block" data-act="google"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-10l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg> Continue with Google</button><div class="or"><span>or</span></div>` : ''}
     ${t === 'login' ? `
       <form id="f-login" novalidate>
         <label for="l-id">Username or email</label><input id="l-id" autocomplete="username" required>
@@ -255,7 +270,7 @@ function renderAuth(){
         <div class="hint" id="s-user-hint">3–20 characters: lowercase letters, numbers or _</div>
         <label for="s-email">Email</label><input id="s-email" type="email" autocomplete="email" required>
         <div class="hint">Private. Only used to confirm your account and reset your password.</div>
-        <label for="s-pw">Password</label><input id="s-pw" type="password" autocomplete="new-password" minlength="12" required aria-describedby="s-pw-rules">
+        <label for="s-pw">Password</label><input id="s-pw" type="password" autocomplete="new-password" minlength="8" required aria-describedby="s-pw-rules">
         <ul class="rules" id="s-pw-rules" aria-live="polite"></ul>
         <label class="check"><input type="checkbox" id="s-tos"> I agree to the <a href="${TERMS_URL}" target="_blank" rel="noopener">Terms of Service</a></label>
         <button class="btn block" style="margin-top:8px" type="submit">Create account</button>
@@ -338,7 +353,7 @@ async function doForgot(form){
 }
 function renderRecovery(){
   $app.innerHTML = `<h1>Choose a new password</h1><div class="card"><form id="f-newpw" novalidate>
-    <label for="n-pw">New password</label><input id="n-pw" type="password" autocomplete="new-password" minlength="12" aria-describedby="n-pw-rules">
+    <label for="n-pw">New password</label><input id="n-pw" type="password" autocomplete="new-password" minlength="8" aria-describedby="n-pw-rules">
     <ul class="rules" id="n-pw-rules" aria-live="polite"></ul><div id="n-msg"></div>
     <button class="btn block" style="margin-top:18px" type="submit">Save password</button></form></div>`;
   addPwToggles();
@@ -349,13 +364,9 @@ function pwRules(pw, avoid){
   const low = pw.toLowerCase();
   const personal = (avoid || []).filter(s => s && s.length >= 3).some(s => low.includes(String(s).toLowerCase()));
   return [
-    ['At least 12 characters', pw.length >= 12],
-    ['An uppercase letter (A–Z)', /[A-Z]/.test(pw)],
-    ['A lowercase letter (a–z)', /[a-z]/.test(pw)],
-    ['A number (0–9)', /[0-9]/.test(pw)],
-    ['A symbol (like ! @ # ?)', /[^A-Za-z0-9\s]/.test(pw)],
-    ['No spaces', pw.length > 0 && !/\s/.test(pw)],
-    ['No 3 of the same character in a row', pw.length > 0 && !/(.)\1\1/.test(pw)],
+    ['At least 8 characters', pw.length >= 8],
+    ['A letter', /[A-Za-z]/.test(pw)],
+    ['A number', /[0-9]/.test(pw)],
     ['Not your username or email', pw.length > 0 && !personal],
     ['Not a common password', pw.length > 0 && !COMMON_PW.some(c => low.includes(c))]
   ];
@@ -396,6 +407,7 @@ function renderGarage(){
   $app.innerHTML = `
   <h1>My cars</h1>
   <p class="lead">Pick a car to see its weak points or work out a problem.</p>
+  ${planBanner()}
   ${cars.length ? cars.map(c => `
     <div class="card carcard" data-act="open-car" data-id="${esc(c.id)}" role="button" tabindex="0">
       <div class="ic">${carIcon(c)}</div>
@@ -407,7 +419,7 @@ function renderGarage(){
     <div class="card empty"><h2 style="margin-top:8px">Add your first car</h2>
     <p class="muted">We'll show the problems your model is known for and how to check each one.</p></div>`}
   <button class="btn block" style="margin-top:8px" data-act="add-car">+ Add a car</button>
-  <div class="card prolink" data-act="nav" data-to="pro" role="button" tabindex="0" style="margin-top:20px"><div class="meta"><h3>CarProbe Pro</h3><div class="muted small">Free during beta. See plans and prices for your country.</div></div><span class="chev">›</span></div>
+  <div class="card prolink" data-act="nav" data-to="pro" role="button" tabindex="0" style="margin-top:20px"><div class="meta"><h3>Plans</h3><div class="muted small">See Pro and Max plans and prices for your country.</div></div><span class="chev">›</span></div>
   <p class="foot">CarProbe gives general guidance only. Always confirm a fault and part fitment with a qualified mechanic.</p>`;
 }
 
@@ -527,6 +539,7 @@ function drawPicker(manualVals){
   inp.addEventListener('blur', () => setTimeout(close, 150));
 }
 async function decodeVin(){
+  if (!hasPro()) return upsell('VIN lookup is a Pro feature', 'Upgrade to Pro to fill in your car details from the VIN and open the exact genuine parts catalogue.');
   const vi = document.getElementById('c-vin'), msg = document.getElementById('c-vin-msg');
   const vin = vi.value.trim().toUpperCase(); vi.value = vin;
   if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) { msg.className = 'hint err'; msg.textContent = 'A VIN is 17 letters and numbers (never I, O or Q).'; return; }
@@ -604,7 +617,8 @@ function renderCar(car){
     <div class="diag"><div class="t"><div style="font-weight:600">${esc(d.title)}</div>${d.notes ? `<div class="muted small note">"${esc(d.notes.length > 160 ? d.notes.slice(0, 160) + '…' : d.notes)}"</div>` : ''}${d.part ? `<div class="muted small">Part: ${esc(d.part)}</div>` : ''}</div>
       <select data-act="set-status" data-id="${esc(d.id)}" aria-label="Status">${Object.keys(STATUS).map(k => `<option value="${k}" ${d.status===k?'selected':''}>${STATUS[k]}</option>`).join('')}</select>
       <button class="x" data-act="del-diag" data-id="${esc(d.id)}" aria-label="Remove">×</button></div>`).join('')}</div>` : ''}
-  <div style="text-align:center;margin-top:30px"><button class="btn danger sm" data-act="del-car" data-id="${esc(car.id)}">Delete this car</button></div>`;
+  <div style="text-align:center;margin-top:24px"><button class="btn sec" data-act="nav" data-to="car/${esc(car.id)}/report">Mechanic report${hasMax() ? '' : ' · Max'}</button></div>
+  <div style="text-align:center;margin-top:24px"><button class="btn danger sm" data-act="del-car" data-id="${esc(car.id)}">Delete this car</button></div>`;
 }
 function wpCard(w, car){
   const open = ui.open[car.id + w.id];
@@ -770,6 +784,7 @@ function showDescribeResults(car, text){
 async function saveNote(car, btn){
   const text = (document.getElementById('d-text') || {}).value?.trim() || lastDescribe.text;
   if (!text) return toast('Write what is happening first.', 'err');
+  if (!canSaveDiag(null, 'suspected', 'note')) return upsellDiag();
   btn.disabled = true;
   const row = { car_id: car.id, source: 'note', ref_id: 'note:' + Date.now(), title: 'Your description', status: 'suspected', notes: text.slice(0, 2000) };
   const { data, error } = await sb.from('diagnoses').insert(row).select().single();
@@ -786,6 +801,7 @@ function issueFor(src, ref){
 async function mark(car, src, ref, status, part){
   const is = issueFor(src, ref); if (!is) return null;
   const ex = latestDiag(car.id, src, ref);
+  if (!canSaveDiag(ex, status, src)) { upsellDiag(); return null; }
   try {
     if (ex) {
       const upd = { status }; if (part !== undefined) upd.part = part;
@@ -799,8 +815,13 @@ async function mark(car, src, ref, status, part){
     if (error) throw error; diags.unshift(data); return data;
   } catch(e){ toast(friendly(e), 'err'); return null; }
 }
-function partLinks(q){
+function partLinks(q, service){
   const e = encodeURIComponent(q);
+  if (service) return [
+    ['', 'Garages near me', 'https://www.google.com/maps/search/' + encodeURIComponent(q.split(' ').slice(-3).join(' ') + ' near me')],
+    ['', 'What is it? (video)', 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q)],
+    ['', 'Search the web', 'https://www.google.com/search?q=' + e]
+  ];
   return [
     ['', 'Amazon', 'https://www.amazon.com/s?k=' + e],
     ['', 'eBay', 'https://www.ebay.com/sch/i.html?_nkw=' + e],
@@ -813,6 +834,7 @@ function partLinks(q){
 }
 function openParts(car, src, ref){
   const is = issueFor(src, ref); if (!is) return;
+  if (!hasPro()) return upsell('The part finder is a Pro feature', 'Upgrade to Pro to see the exact part names, search all the big parts shops, and open the genuine parts catalogue for your VIN.');
   const d = latestDiag(car.id, src, ref);
   let part = (d && d.part && is.parts.includes(d.part)) ? d.part : is.parts[0];
   const carQ = [car.year, car.make, car.model.replace(/\s*\(.*?\)/, '').split(' / ')[0], car.engine].filter(Boolean).join(' ');
@@ -823,19 +845,23 @@ function openParts(car, src, ref){
       <p class="muted small" style="margin:4px 0 0">${esc(is.title)}</p>
       <div class="sec-t">Which part?</div>
       <div class="chips">${is.parts.map(p => `<button class="chip ${p===part?'on':''}" data-act="pick-part" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+      ${SERVICES.has(part) ? `<p class="muted small" style="margin:12px 0 0">This is a service, not a part — find a garage that offers it.</p>` : (car.vin
+        ? `<a class="vincat" href="https://partsouq.com/en/search/all?q=${encodeURIComponent(car.vin)}" target="_blank" rel="noopener noreferrer"><b>Exact genuine parts for your car ↗</b><span>Opens the factory parts catalogue for VIN ${esc(car.vin)} on PartSouq, with diagrams and part numbers.</span></a>`
+        : `<div class="vincat novin"><b>Want the exact part?</b><span>Add your VIN to this car to open the factory parts catalogue with the exact part numbers for your car.</span><button class="btn sec sm" data-act="add-vin" style="margin-top:10px">Add VIN</button></div>`)}
       <label for="p-q">Search for</label><input id="p-q" value="${esc(q)}">
-      <div class="links" id="p-links">${partLinks(q).map(([i, n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}<span class="arr">↗</span></a>`).join('')}</div>
-      <div class="msg info small" style="margin-top:16px">Before you buy, check the part fits using your VIN (chassis number). Parts can change within the same model year.</div>
+      <div class="links" id="p-links">${partLinks(q, SERVICES.has(part)).map(([i, n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}<span class="arr">↗</span></a>`).join('')}</div>
+      <div class="msg warn small" style="margin-top:16px"><b>Double-check before you buy and before you install.</b> Confirm the part number matches your exact car using your VIN, the seller or a mechanic. Parts change within the same model and year, and search results can show parts that don't fit. See the <a href="${TERMS_URL}" target="_blank" rel="noopener">Terms</a>.</div>
       ${is.diy ? `<div class="kv"><span>DIY: <b>${esc(is.diy)}</b></span><span>Cost: <b>${esc(is.cost)}</b></span></div>` : ''}
       <button class="btn block" style="margin-top:16px" data-act="save-part">Save to my diagnosis log</button>
     </div></div>`;
     const qi = document.getElementById('p-q');
-    qi.addEventListener('input', () => { document.getElementById('p-links').innerHTML = partLinks(qi.value).map(([i, n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}<span class="arr">↗</span></a>`).join(''); });
+    qi.addEventListener('input', () => { document.getElementById('p-links').innerHTML = partLinks(qi.value, SERVICES.has(part)).map(([i, n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}<span class="arr">↗</span></a>`).join(''); });
   };
   $sheet.onclick = async ev => {
     const t = ev.target.closest('[data-act]'); if (!t) return;
     if (t.dataset.act === 'close-sheet' && (t === ev.target || t.classList.contains('x'))) { $sheet.innerHTML = ''; $sheet.onclick = null; }
     if (t.dataset.act === 'pick-part') { part = t.dataset.p; draw(); }
+    if (t.dataset.act === 'add-vin') { $sheet.innerHTML = ''; $sheet.onclick = null; go('edit/' + car.id); }
     if (t.dataset.act === 'save-part') {
       t.disabled = true;
       const cur = latestDiag(car.id, src, ref);
@@ -852,25 +878,26 @@ async function renderPro(){
   if (!proRegion) proRegion = (await resolvePriceRegion()).region;
   if (myWait === null) { try { const { data } = await sb.from('pro_waitlist').select('*').maybeSingle(); myWait = data || false; } catch(e) { myWait = false; } }
   if (route()[0] !== 'pro') return;
-  const btn = k => k === 'free'
-    ? `<button class="btn sec block" disabled>Your current plan</button>`
-    : (myWait && myWait.plan === k ? `<button class="btn good block" disabled>✓ You'll be notified</button>` : `<button class="btn block" data-act="notify" data-plan="${k}">Notify me</button>`);
+  const current = k => (k === 'free' && myPlan === 'free') || k.split('_')[0] === myPlan;
+  const btn = k => current(k) ? `<button class="btn sec block" disabled>Your current plan</button>`
+    : k === 'free' ? '' : (myWait && myWait.plan === k ? `<button class="btn good block" disabled>✓ You'll be notified</button>` : `<button class="btn block" data-act="notify" data-plan="${k}">Notify me</button>`);
   $app.innerHTML = `<button class="back" data-act="home">‹ My cars</button>
-    <h1>CarProbe Pro</h1>
-    <p class="lead">Everything is free while CarProbe is in beta. Pro launches soon — tap "Notify me" on the plan you'd pick.</p>
-    ${pricingHTML(proRegion, { button: btn })}
-    <p class="muted small" style="margin-top:18px">Prices are set for each country, based on local incomes. Your region is detected automatically. At checkout, your card's billing country is the final check.</p>`;
+    <h1>Plans</h1>
+    <p class="lead">Pro and Max launch soon. Tap "Notify me" on the plan you'd pick and we'll tell you first.</p>
+    ${pricingHTML(proRegion, { button: btn, period: pricePeriod })}
+    <p class="muted small" style="margin-top:18px">Your region is detected automatically and can't be changed. At checkout, your card's billing country is the final check.</p>`;
+  $app.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => { pricePeriod = b.dataset.period; renderPro(); }));
 }
 async function notifyPro(plan){
   const row = { region: proRegion, plan };
   const q = myWait ? sb.from('pro_waitlist').update(row).eq('user_id', session.user.id).select().single() : sb.from('pro_waitlist').insert(row).select().single();
   const { data, error } = await q;
-  if (error) return toast(friendly(error), 'err');
-  myWait = data; toast("Thanks! We'll let you know when Pro launches."); renderPro();
+  if (error) { toast(friendly(error), 'err'); renderPro(); return; }
+  myWait = data; toast("Thanks! We'll let you know when it launches."); renderPro();
 }
 
 /* ---------- terms gate ---------- */
-const TOS_VERSION = '2026-11-28';
+const TOS_VERSION = '2026-11-28.2';
 const TERMS_URL = '../terms.html';
 let tosOk = null, tosAcceptedAt = null;
 async function checkTos(){
@@ -895,9 +922,9 @@ function renderTosGate(){
       <ul class="clean" style="margin-bottom:6px">
         <li>CarProbe gives general information only. It is not a mechanic and does not replace a professional inspection.</li>
         <li>Information may be wrong for your specific car. Always confirm a fault with a qualified mechanic.</li>
-        <li>We don't sell parts. Part links go to other websites. Check that a part fits using your VIN before buying — we are not responsible for wrong or faulty parts.</li>
+        <li>We don't sell parts. Part links go to other websites. You must double-check that every part is correct for your exact car (using your VIN, the seller or a mechanic) before buying and before installing it. We are not responsible for wrong or faulty parts.</li>
         <li>You use CarProbe and do any repair at your own risk.</li>
-        <li>Prices depend on your region, which is detected automatically.</li>
+        <li>The free plan has limits. Prices for paid plans depend on your region, which is detected automatically and can't be changed.</li>
       </ul>
       <p style="margin:14px 0 0"><a href="${TERMS_URL}" target="_blank" rel="noopener">Read the full Terms of Service ↗</a></p>
       <label class="check"><input type="checkbox" id="tos-check"> I have read and agree to the Terms of Service</label>
@@ -924,7 +951,7 @@ async function renderSettings(){
     <h1>Settings</h1>
     <h2>Account</h2>
     <div class="card">
-      <div class="kvrow"><span>Username</span><b>@${esc(md.username || '')}</b></div>
+      <div class="kvrow"><span>Username</span><b>@${esc(myUsername || md.username || '')}</b></div>
       <div class="kvrow"><span>Email</span><b>${esc(u.email || '')}</b></div>
       <form id="f-email" novalidate>
         <label for="st-email">Change email</label>
@@ -997,6 +1024,58 @@ async function settingsSubmit(f){
   }
 }
 
+/* ---------- plans & limits ---------- */
+let myPlan = 'free', pricePeriod = 'monthly';
+const CAR_LIMIT = { free: 1, pass: 1, pro: 3, max: Infinity };
+const PLAN_RANK = { free: 0, pass: 1, pro: 1, max: 2 };
+async function loadPlan(){
+  try { const { data } = await sb.from('user_plans').select('plan,expires_at').maybeSingle();
+    myPlan = data && (!data.expires_at || new Date(data.expires_at) > new Date()) ? data.plan : 'free';
+  } catch(e) { myPlan = 'free'; }
+}
+const hasPro = () => PLAN_RANK[myPlan] >= 1;
+const hasMax = () => myPlan === 'max';
+const countsAsDiag = d => d.source === 'note' || ['confirmed', 'suspected', 'fixed'].includes(d.status);
+const diagsUsed = () => diags.filter(countsAsDiag).length;
+function canSaveDiag(existing, status, source){
+  if (hasPro()) return true;
+  if (status === 'ruled_out' && source !== 'note') return true;
+  const others = diags.filter(d => d !== existing && countsAsDiag(d)).length;
+  return others < 2;
+}
+function upsell(title, text, needMax){
+  $sheet.innerHTML = `<div class="sheet-bg" data-act="close-sheet"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="row"><h2 style="margin:0;flex:1">${esc(title)}</h2><button class="x" data-act="close-sheet" aria-label="Close">×</button></div>
+    <p style="margin:10px 0 0">${esc(text)}</p>
+    <ul class="pr-list" style="margin:14px 0">${(needMax ? PLAN_INFO.max : PLAN_INFO.pro).features.slice(0, 5).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+    <button class="btn block" data-act="see-plans">See ${needMax ? 'Max' : 'Pro'} plans</button>
+    <button class="btn ghost block" data-act="close-sheet" style="margin-top:6px">Not now</button>
+  </div></div>`;
+  $sheet.onclick = ev => { const t = ev.target.closest('[data-act]'); if (!t) return;
+    if (t.dataset.act === 'see-plans') { $sheet.innerHTML = ''; $sheet.onclick = null; go('pro'); }
+    else if (t.dataset.act === 'close-sheet' && (t === ev.target || t.classList.contains('x') || t.tagName === 'BUTTON')) { $sheet.innerHTML = ''; $sheet.onclick = null; } };
+}
+const upsellDiag = () => upsell("You've used your 2 free diagnoses", 'Upgrade to Pro for unlimited diagnoses, the part finder, describing problems in your own words and more.');
+const upsellCar = () => upsell(myPlan === 'pro' ? "You've reached 3 cars" : 'Your plan includes 1 car', myPlan === 'pro' ? 'Max gives you unlimited cars.' : 'Upgrade to Pro for up to 3 cars, or Max for unlimited cars.', myPlan === 'pro');
+function planBanner(){
+  if (hasPro()) return `<p class="muted small" style="margin:-6px 0 14px">Plan: <b>${esc(PLAN_INFO[myPlan].name)}</b></p>`;
+  const used = Math.min(diagsUsed(), 2);
+  return `<div class="planbar"><div><b>Free plan</b> · ${used} of 2 diagnoses used · 1 car</div><button class="btn sec sm" data-act="nav" data-to="pro">Upgrade</button></div>`;
+}
+function renderReport(car){
+  if (!hasMax()) { go('car/' + car.id); return upsell('Mechanic report is a Max feature', 'Max lets you print or share a clean report of your car and its diagnosis log to show a mechanic.', true); }
+  const mine = diags.filter(d => d.car_id === car.id);
+  $app.innerHTML = `<div class="noprint"><button class="back" data-act="nav" data-to="car/${esc(car.id)}">‹ Back</button></div>
+    <div class="report">
+      <h1>Mechanic report</h1>
+      <p class="muted">Prepared with CarProbe on ${esc(new Date().toLocaleDateString())}. General guidance only — please inspect and confirm.</p>
+      <div class="card"><div class="kvrow"><span>Car</span><b>${esc(carName(car))}</b></div>${car.engine ? `<div class="kvrow"><span>Engine</span><b>${esc(car.engine)}</b></div>` : ''}${car.mileage_km != null ? `<div class="kvrow"><span>Mileage</span><b>${esc(fmtKm(car.mileage_km))}</b></div>` : ''}${car.vin ? `<div class="kvrow"><span>VIN</span><b>${esc(car.vin)}</b></div>` : ''}</div>
+      <h2>What the owner found</h2>
+      ${mine.length ? `<div class="card">${mine.map(d => `<div class="diag"><div class="t"><div style="font-weight:600">${esc(d.title)}</div>${d.notes ? `<div class="small">"${esc(d.notes)}"</div>` : ''}${d.part ? `<div class="muted small">Suspected part: ${esc(d.part)}</div>` : ''}</div><span class="pill st-${esc(d.status)}">${STATUS[d.status] || ''}</span></div>`).join('')}</div>` : '<p class="muted">No diagnoses saved yet.</p>'}
+      <div class="noprint" style="margin-top:20px"><button class="btn block" onclick="window.print()">Print or save as PDF</button></div>
+    </div>`;
+}
+
 /* ---------- events ---------- */
 document.addEventListener('submit', ev => {
   ev.preventDefault();
@@ -1022,8 +1101,9 @@ $app.addEventListener('click', async ev => {
   const t = ev.target.closest('[data-act]'); if (!t || t.tagName === 'SELECT') return;
   const a = t.dataset.act, r = route(), car = r[0] === 'car' ? cars.find(c => c.id === r[1]) : null;
   if (a === 'tab') { ui.authTab = t.dataset.v; ui.authMsg = null; renderAuth(); }
+  else if (a === 'google') { t.disabled = true; const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: SITE_URL } }); if (error) { t.disabled = false; setAuthMsg(/not enabled|unsupported provider/i.test(error.message || '') ? 'Google sign-in is not available yet. Please use your username or email.' : friendly(error), 'err'); } }
   else if (a === 'open-car') go('car/' + t.dataset.id);
-  else if (a === 'add-car') go('add');
+  else if (a === 'add-car') { if (cars.length >= CAR_LIMIT[myPlan]) upsellCar(); else go('add'); }
   else if (a === 'edit-car') go('edit/' + t.dataset.id);
   else if (a === 'home') go('');
   else if (a === 'back') history.length > 1 ? history.back() : go('');
@@ -1036,7 +1116,7 @@ $app.addEventListener('click', async ev => {
     t.disabled = true;
     const res = await mark(car, t.dataset.src, t.dataset.ref, t.dataset.st);
     const y = window.scrollY; render(); window.scrollTo(0, y);
-    if (res && t.dataset.st === 'confirmed') openParts(car, t.dataset.src, t.dataset.ref);
+    if (res && t.dataset.st === 'confirmed') { if (hasPro()) openParts(car, t.dataset.src, t.dataset.ref); else toast('Saved to your diagnosis log'); }
     else if (res && t.dataset.st === 'ruled_out') toast('Ruled out. Check the next one, or dig deeper.', 'info');
   }
   else if (a === 'parts' && car) openParts(car, t.dataset.src, t.dataset.ref);

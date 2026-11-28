@@ -112,8 +112,10 @@ h3{font-size:22px;letter-spacing:-.015em;margin:0 0 8px}
 .pr-badge{position:absolute;top:-11px;left:20px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:980px}
 .pr-card h3{font-size:17px;margin:0 0 8px}
 .pr-price{font-size:30px;font-weight:700;letter-spacing:-.02em}.pr-price span{font-size:15px;font-weight:500;color:var(--muted)}
-.pr-note{color:var(--muted);font-size:14px;margin:10px 0 16px;flex:1;line-height:1.45}
+.pr-note{color:var(--muted);font-size:14px;margin:6px 0 0;line-height:1.45}
 .pr-beta{margin-top:18px;color:var(--muted);font-size:15px}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px}.seg button{flex:1;border:0;background:transparent;padding:9px;border-radius:9px;font-weight:600;cursor:pointer;color:var(--muted);font-size:15px}.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.pr-seg{max-width:420px;margin:12px auto 0}.pr-list{list-style:none;padding:0;margin:12px 0 16px;flex:1;font-size:14px;color:var(--muted)}.pr-list li{padding:4px 0 4px 20px;position:relative}.pr-list li:before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:700}
 .final{background:#000;color:#f5f5f7}
 .final .sub{color:#a1a1a6}
 footer{background:var(--alt);color:var(--muted);font-size:12px;padding:30px 22px}
@@ -210,9 +212,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <section id="pricing">
   <div class="wrap center">
     <h2>Simple, fair pricing.</h2>
-    <p class="sub">Priced for where you live, detected automatically. Free while CarProbe is in beta.</p>
+    <p class="sub">Start free. Upgrade when you need more. Priced for where you live.</p>
     <div id="pricing-box"></div>
-    <p class="pr-beta">Everything is free during the beta. Pro launches soon — create a free account to get notified.</p>
+    <p class="pr-beta">Pro and Max launch soon — create a free account to get notified.</p>
   </div>
 </section>
 
@@ -220,7 +222,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   <div class="wrap">
     <h2 class="center">Questions</h2>
     <div class="faq">
-      <details><summary>Is CarProbe free?</summary><p>Yes, everything is free during the beta. Later, the basics (your car's weak points and quick checks) stay free, and Pro adds unlimited cars, the full symptom guide, the part finder and more. Pro is priced for your country, and there's a one-time 30-day pass if you don't want a subscription.</p></details>
+      <details><summary>Is CarProbe free?</summary><p>There's a free plan with 1 car and 2 saved diagnoses, so you can try it. Pro adds unlimited diagnoses, the part finder, VIN lookups and describing problems in your own words. Max adds unlimited cars, a printable mechanic report and more. Prices are set for your country, and there's a one-time 30-day pass if you don't want a subscription.</p></details>
       <details><summary>Does it replace a mechanic?</summary><p>No. CarProbe helps you understand what's likely wrong and what to ask for, so you walk into the garage informed. Always have safety-critical work (brakes, steering, suspension) checked by a qualified mechanic.</p></details>
       <details><summary>My car isn't listed. Can I still use it?</summary><p>Yes. Add it as "not listed" and use Dig deeper: pick what you hear, see, smell or feel to get the most likely causes and the parts involved. More models are added regularly.</p></details>
       <details><summary>How do I know the part fits?</summary><p>CarProbe gives you the exact part name and searches for your car. Before buying, confirm fitment with your VIN (chassis number), because parts can change within the same model year.</p></details>
@@ -277,7 +279,10 @@ function draw(){
 dm.addEventListener('change', () => { drawYears(); draw(); });
 const pbox = document.getElementById('pricing-box');
 pbox.innerHTML = '<p class="pr-region">Checking prices for your region…</p>';
-resolvePriceRegion().then(res => { pbox.innerHTML = pricingHTML(res.region, { button: k => `<a class="pill" style="justify-content:center" href="app/#/signup">${k === 'free' ? 'Get started' : 'Join free beta'}</a>` }); });
+let period = 'monthly', regionRes = null;
+const drawPricing = () => { pbox.innerHTML = pricingHTML(regionRes.region, { period, button: k => `<a class="pill" style="justify-content:center" href="app/#/${k === 'free' ? 'signup' : 'signup'}">${k === 'free' ? 'Get started free' : 'Get notified'}</a>` });
+  pbox.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => { period = b.dataset.period; drawPricing(); })); };
+resolvePriceRegion().then(res => { regionRes = res; drawPricing(); });
 dy.addEventListener('change', draw);
 </script>
 </body>
