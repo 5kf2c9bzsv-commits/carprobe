@@ -104,8 +104,20 @@ ul.clean li,ol.clean li{margin:4px 0}
 .rules{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:13px;color:var(--muted)}.rules li.ok{color:var(--good)}.rules li span[aria-hidden]{display:inline-block;width:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}@media (max-width:520px){.rules{grid-template-columns:1fr}}
 .combo{position:relative}.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;list-style:none;margin:0;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;max-height:320px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .sugg li{padding:10px 12px;border-radius:9px;cursor:pointer}.sugg li.on,.sugg li:hover{background:var(--accent-soft)}.sugg li.man{color:var(--accent);font-weight:600;border-top:1px solid var(--line);border-radius:0 0 9px 9px;margin-top:4px}
+.prolink{display:flex;align-items:center;gap:14px;cursor:pointer}.prolink .meta{flex:1}
 .picked{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:12px}.picked>div{flex:1}
 .vinbox{margin-top:16px}.vinbox summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent)}
+.pr-region{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--muted);margin:6px 0 4px;font-weight:500}
+.pr-region select{width:auto;padding:8px 34px 8px 12px;border-radius:10px;border:1px solid var(--line);background-color:var(--card);font-size:15px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+.pr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px;text-align:left}
+@media (max-width:900px){.pr-grid{grid-template-columns:1fr 1fr}}@media (max-width:540px){.pr-grid{grid-template-columns:1fr}}
+.pr-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;position:relative}
+.pr-card.best{border:2px solid var(--accent)}
+.pr-badge{position:absolute;top:-11px;left:20px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:980px}
+.pr-card h3{font-size:17px;margin:0 0 8px}
+.pr-price{font-size:30px;font-weight:700;letter-spacing:-.02em}.pr-price span{font-size:15px;font-weight:500;color:var(--muted)}
+.pr-note{color:var(--muted);font-size:14px;margin:10px 0 16px;flex:1;line-height:1.45}
+.pr-beta{margin-top:18px;color:var(--muted);font-size:15px}
 .x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px}
 </style>
 </head>
@@ -120,6 +132,7 @@ ul.clean li,ol.clean li{margin:4px 0}
 <div id="sheet"></div>
 
 <script src="../data.js"></script>
+<script src="../pricing.js"></script>
 <script>
 "use strict";
 const SUPABASE_URL = 'https://asluondpnvgnmfcqglax.supabase.co';
@@ -167,7 +180,7 @@ async function boot(){
     const was = session && session.user && session.user.id;
     session = s;
     const now = s && s.user && s.user.id;
-    if (was !== now) { cars = []; diags = []; loaded = false; if (now) loadData(); else render(); }
+    if (was !== now) { cars = []; diags = []; loaded = false; myWait = null; if (now) loadData(); else render(); }
   });
   try { const { data } = await sb.auth.getSession(); session = data.session; } catch(e){ session = null; }
   if (session) await loadData(); else render();
@@ -199,6 +212,7 @@ function render(){
   if (!loaded) { $app.innerHTML = '<div class="loading">Loading your garage…</div>'; return; }
   const r = route();
   window.scrollTo(0, 0);
+  if (r[0] === 'pro') return renderPro();
   if (r[0] === 'add') return renderCarForm(null);
   if (r[0] === 'edit' && r[1]) return renderCarForm(cars.find(c => c.id === r[1]));
   if (r[0] === 'car' && r[1]) {
@@ -384,6 +398,7 @@ function renderGarage(){
     <div class="card empty"><h2 style="margin-top:8px">Add your first car</h2>
     <p class="muted">We'll show the problems your model is known for and how to check each one.</p></div>`}
   <button class="btn block" style="margin-top:8px" data-act="add-car">+ Add a car</button>
+  <div class="card prolink" data-act="nav" data-to="pro" role="button" tabindex="0" style="margin-top:20px"><div class="meta"><h3>CarProbe Pro</h3><div class="muted small">Free during beta. See plans and prices for your country.</div></div><span class="chev">›</span></div>
   <p class="foot">CarProbe gives general guidance only. Always confirm a fault and part fitment with a qualified mechanic.</p>`;
 }
 
@@ -716,6 +731,30 @@ function openParts(car, src, ref){
   draw();
 }
 
+/* ---------- pro / pricing ---------- */
+let proRegion = null, myWait = null;
+async function renderPro(){
+  if (!proRegion) proRegion = detectPriceRegion();
+  if (myWait === null) { try { const { data } = await sb.from('pro_waitlist').select('*').maybeSingle(); myWait = data || false; } catch(e) { myWait = false; } }
+  if (route()[0] !== 'pro') return;
+  const btn = k => k === 'free'
+    ? `<button class="btn sec block" disabled>Your current plan</button>`
+    : (myWait && myWait.plan === k ? `<button class="btn good block" disabled>✓ You'll be notified</button>` : `<button class="btn block" data-act="notify" data-plan="${k}">Notify me</button>`);
+  $app.innerHTML = `<button class="back" data-act="home">‹ My cars</button>
+    <h1>CarProbe Pro</h1>
+    <p class="lead">Everything is free while CarProbe is in beta. Pro launches soon — tap "Notify me" on the plan you'd pick.</p>
+    ${pricingHTML(proRegion, { button: btn })}
+    <p class="muted small" style="margin-top:18px">Prices are set for each country, based on local incomes. At checkout, your price will follow your card's billing country.</p>`;
+  $app.querySelector('[data-region]').addEventListener('change', e => { proRegion = e.target.value; savePriceRegion(proRegion); renderPro(); });
+}
+async function notifyPro(plan){
+  const row = { region: proRegion, plan };
+  const q = myWait ? sb.from('pro_waitlist').update(row).eq('user_id', session.user.id).select().single() : sb.from('pro_waitlist').insert(row).select().single();
+  const { data, error } = await q;
+  if (error) return toast(friendly(error), 'err');
+  myWait = data; toast("Thanks! We'll let you know when Pro launches."); renderPro();
+}
+
 /* ---------- events ---------- */
 document.addEventListener('submit', ev => {
   ev.preventDefault();
@@ -745,6 +784,7 @@ $app.addEventListener('click', async ev => {
   else if (a === 'home') go('');
   else if (a === 'back') history.length > 1 ? history.back() : go('');
   else if (a === 'nav') go(t.dataset.to);
+  else if (a === 'notify') { t.disabled = true; notifyPro(t.dataset.plan); }
   else if (a === 'deeper') go('car/' + t.dataset.id + '/deeper');
   else if (a === 'toggle') { ui.open[t.dataset.k] = !ui.open[t.dataset.k]; const y = window.scrollY; render(); window.scrollTo(0, y); }
   else if (a === 'mark' && car) {

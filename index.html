@@ -103,6 +103,17 @@ h3{font-size:22px;letter-spacing:-.015em;margin:0 0 8px}
 .faq summary:after{content:"+";color:var(--accent);font-size:24px;line-height:1}
 .faq details[open] summary:after{content:"−"}
 .faq p{color:var(--muted);margin:12px 0 0}
+.pr-region{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--muted);margin:6px 0 4px;font-weight:500}
+.pr-region select{width:auto;padding:8px 34px 8px 12px;border-radius:10px;border:1px solid var(--line);background-color:var(--card);font-size:15px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+.pr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px;text-align:left}
+@media (max-width:900px){.pr-grid{grid-template-columns:1fr 1fr}}@media (max-width:540px){.pr-grid{grid-template-columns:1fr}}
+.pr-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;position:relative}
+.pr-card.best{border:2px solid var(--accent)}
+.pr-badge{position:absolute;top:-11px;left:20px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:980px}
+.pr-card h3{font-size:17px;margin:0 0 8px}
+.pr-price{font-size:30px;font-weight:700;letter-spacing:-.02em}.pr-price span{font-size:15px;font-weight:500;color:var(--muted)}
+.pr-note{color:var(--muted);font-size:14px;margin:10px 0 16px;flex:1;line-height:1.45}
+.pr-beta{margin-top:18px;color:var(--muted);font-size:15px}
 .final{background:#000;color:#f5f5f7}
 .final .sub{color:#a1a1a6}
 footer{background:var(--alt);color:var(--muted);font-size:12px;padding:30px 22px}
@@ -113,7 +124,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <body>
 <nav class="nav"><div class="in">
   <a class="logo" href="#top" aria-label="CarProbe home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0071e3"/><circle cx="32" cy="32" r="17" fill="none" stroke="#fff" stroke-width="5"/><circle cx="32" cy="32" r="6" fill="#fff"/></svg>CarProbe</a>
-  <div class="links"><a href="#how">How it works</a><a href="#features">Features</a><a href="#try">Try it</a><a href="#faq">FAQ</a></div>
+  <div class="links"><a href="#how">How it works</a><a href="#features">Features</a><a href="#try">Try it</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
   <a class="pill" href="app/">Open app</a>
 </div></nav>
 
@@ -196,11 +207,20 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   </div>
 </section>
 
+<section id="pricing">
+  <div class="wrap center">
+    <h2>Simple, fair pricing.</h2>
+    <p class="sub">Priced for where you live. Free while CarProbe is in beta.</p>
+    <div id="pricing-box"></div>
+    <p class="pr-beta">Everything is free during the beta. Pro launches soon — create a free account to get notified.</p>
+  </div>
+</section>
+
 <section id="faq" class="alt">
   <div class="wrap">
     <h2 class="center">Questions</h2>
     <div class="faq">
-      <details><summary>Is CarProbe free?</summary><p>Yes. Creating an account, adding cars, checking weak points and finding parts are all free.</p></details>
+      <details><summary>Is CarProbe free?</summary><p>Yes, everything is free during the beta. Later, the basics (your car's weak points and quick checks) stay free, and Pro adds unlimited cars, the full symptom guide, the part finder and more. Pro is priced for your country, and there's a one-time 30-day pass if you don't want a subscription.</p></details>
       <details><summary>Does it replace a mechanic?</summary><p>No. CarProbe helps you understand what's likely wrong and what to ask for, so you walk into the garage informed. Always have safety-critical work (brakes, steering, suspension) checked by a qualified mechanic.</p></details>
       <details><summary>My car isn't listed. Can I still use it?</summary><p>Yes. Add it as "not listed" and use Dig deeper: pick what you hear, see, smell or feel to get the most likely causes and the parts involved. More models are added regularly.</p></details>
       <details><summary>How do I know the part fits?</summary><p>CarProbe gives you the exact part name and searches for your car. Before buying, confirm fitment with your VIN (chassis number), because parts can change within the same model year.</p></details>
@@ -224,6 +244,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 </div></footer>
 
 <script src="data.js"></script>
+<script src="pricing.js"></script>
 <script>
 "use strict";
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -254,6 +275,10 @@ function draw(){
   }).join('') + '<p class="demo-more">Save your car to get every check, the "dig deeper" guide and the part finder. <a href="app/#/signup">Create a free account ›</a></p>';
 }
 dm.addEventListener('change', () => { drawYears(); draw(); });
+let region = detectPriceRegion();
+const pbox = document.getElementById('pricing-box');
+const drawPricing = () => { pbox.innerHTML = pricingHTML(region, { button: k => `<a class="pill" style="justify-content:center" href="app/#/signup">${k === 'free' ? 'Get started' : 'Join free beta'}</a>` }); pbox.querySelector('[data-region]').addEventListener('change', e => { region = e.target.value; savePriceRegion(region); drawPricing(); }); };
+drawPricing();
 dy.addEventListener('change', draw);
 </script>
 </body>
