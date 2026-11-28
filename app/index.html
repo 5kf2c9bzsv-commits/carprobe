@@ -118,6 +118,7 @@ ul.clean li,ol.clean li{margin:4px 0}
 .pr-price{font-size:30px;font-weight:700;letter-spacing:-.02em}.pr-price span{font-size:15px;font-weight:500;color:var(--muted)}
 .pr-note{color:var(--muted);font-size:14px;margin:10px 0 16px;flex:1;line-height:1.45}
 .pr-beta{margin-top:18px;color:var(--muted);font-size:15px}
+textarea{resize:vertical;min-height:110px;line-height:1.45}.note{font-style:italic}
 .x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px}
 </style>
 </head>
@@ -218,6 +219,7 @@ function render(){
   if (r[0] === 'car' && r[1]) {
     const car = cars.find(c => c.id === r[1]);
     if (!car) return renderGarage();
+    if (r[2] === 'describe') return renderDescribe(car);
     if (r[2] === 'deeper') return renderDeeper(car, r[3], r[4]);
     return renderCar(car);
   }
@@ -592,7 +594,7 @@ function renderCar(car){
     <button class="btn block" data-act="deeper" data-id="${esc(car.id)}">Dig deeper by symptom</button>
   </div>
   ${mine.length ? `<h2>Diagnosis log</h2><div class="card">${mine.map(d => `
-    <div class="diag"><div class="t"><div style="font-weight:600">${esc(d.title)}</div>${d.part ? `<div class="muted small">Part: ${esc(d.part)}</div>` : ''}</div>
+    <div class="diag"><div class="t"><div style="font-weight:600">${esc(d.title)}</div>${d.notes ? `<div class="muted small note">"${esc(d.notes.length > 160 ? d.notes.slice(0, 160) + '…' : d.notes)}"</div>` : ''}${d.part ? `<div class="muted small">Part: ${esc(d.part)}</div>` : ''}</div>
       <select data-act="set-status" data-id="${esc(d.id)}" aria-label="Status">${Object.keys(STATUS).map(k => `<option value="${k}" ${d.status===k?'selected':''}>${STATUS[k]}</option>`).join('')}</select>
       <button class="x" data-act="del-diag" data-id="${esc(d.id)}" aria-label="Remove">×</button></div>`).join('')}</div>` : ''}
   <div style="text-align:center;margin-top:30px"><button class="btn danger sm" data-act="del-car" data-id="${esc(car.id)}">Delete this car</button></div>`;
@@ -632,12 +634,13 @@ function renderDeeper(car, groupId, symId){
   if (!g) {
     $app.innerHTML = `<button class="back" data-act="nav" data-to="car/${esc(car.id)}">‹ ${esc(car.nickname || carName(car))}</button>
       <h1>What are you noticing?</h1><p class="lead">Pick the closest one.</p>
-      <div class="tiles">${SYMPTOM_GROUPS.map(x => `<button class="tile" data-act="nav" data-to="${base}/${x.id}"><b>${esc(x.t)}</b></button>`).join('')}</div>`;
+      <div class="tiles">${SYMPTOM_GROUPS.map(x => `<button class="tile" data-act="nav" data-to="${base}/${x.id}"><b>${esc(x.t)}</b></button>`).join('')}</div>
+      <div class="card prolink" data-act="nav" data-to="car/${esc(car.id)}/describe" role="button" tabindex="0" style="margin-top:16px"><div class="meta"><h3>None of these fit?</h3><div class="muted small">Describe what you're experiencing in your own words.</div></div><span class="chev">›</span></div>`;
     return;
   }
   $app.innerHTML = `<button class="back" data-act="nav" data-to="${base}">‹ Back</button>
     <h1>${esc(g.t)}</h1><p class="lead">Which sounds most like it?</p>
-    <div class="card list">${g.items.map(s => `<button class="item" data-act="nav" data-to="${base}/${g.id}/${s.id}"><span style="flex:1">${esc(s.t)}</span><span class="chev">›</span></button>`).join('')}</div>`;
+    <div class="card list">${g.items.map(s => `<button class="item" data-act="nav" data-to="${base}/${g.id}/${s.id}"><span style="flex:1">${esc(s.t)}</span><span class="chev">›</span></button>`).join('')}<button class="item" data-act="nav" data-to="car/${esc(car.id)}/describe" style="color:var(--accent);font-weight:600"><span style="flex:1">Something else — describe it myself</span><span class="chev">›</span></button></div>`;
 }
 function renderSymptom(car, s){
   const m = car.model_id ? modelById(car.model_id) : null;
@@ -658,8 +661,113 @@ function renderSymptom(car, s){
           <button class="btn sec sm" data-act="mark" data-src="symptom" data-ref="${esc(ref)}" data-st="ruled_out">Not it</button>
           <button class="btn ghost sm" data-act="parts" data-src="symptom" data-ref="${esc(ref)}">Find the part →</button></div>` : ''}
       </div>`; }).join('')}
-    <div class="card" style="text-align:center"><h3>Still not sure?</h3><p class="muted small">Try another symptom, or take these notes to a mechanic.</p>
-      <button class="btn sec" data-act="nav" data-to="car/${esc(car.id)}/deeper">Pick another symptom</button></div>`;
+    <div class="card" style="text-align:center"><h3>None of these match?</h3><p class="muted small">Describe what you're experiencing in your own words, or try another symptom.</p>
+      <div class="row" style="justify-content:center"><button class="btn" data-act="nav" data-to="car/${esc(car.id)}/describe">Describe it in my own words</button>
+      <button class="btn sec" data-act="nav" data-to="car/${esc(car.id)}/deeper">Pick another symptom</button></div></div>`;
+}
+
+/* ---------- describe in your own words (keyword matching, no AI) ---------- */
+const SYM_KEYS = {
+  n_cold_rattle: [['rattle',2],['rattling',2],['cold start',3],['in the morning',2],['first start',2],['when i start',1],['few seconds',1]],
+  n_knock: [['knock',3],['knocking',3],['banging',2],['bottom end',2],['gets faster',1]],
+  n_tick: [['tick',3],['ticking',3],['tapping',2],['clicking at idle',2],['tic tic',2]],
+  n_squeal: [['squeal',3],['squealing',3],['chirp',3],['screech',2],['belt',2],['squeak when i start',2]],
+  n_hiss: [['hiss',3],['hissing',3],['whistle',3],['whistling',3],['air leak',2]],
+  n_whine_speed: [['whine',2],['whining',2],['hum',2],['humming',2],['drone',2],['howl',2],['gets louder with speed',3],['road noise',1]],
+  n_whine_turn: [['whine when turning',4],['noise when turning the wheel',3],['steering whine',4],['power steering',2]],
+  n_grind_brake: [['grind',2],['grinding',2],['brake noise',3],['squeak when braking',4],['squeal when braking',4],['brakes',2],['braking',2],['metal on metal',3]],
+  n_clunk_bump: [['clunk',3],['thud',2],['bump',2],['bumps',2],['pothole',2],['speed bump',3],['knock over',3],['suspension',2]],
+  n_click_turn: [['click when turning',4],['clicking when turning',4],['full lock',3],['tight turn',2],['cv',2]],
+  l_cel: [['check engine',4],['engine light',4],['orange light',2],['yellow light',2],['warning light',2],['cel',2],['engine symbol',2]],
+  l_cel_flash: [['flashing',3],['blinking',3],['light is flashing',4]],
+  l_oil: [['oil light',4],['oil pressure',4],['red oil',3]],
+  l_batt: [['battery light',4],['charging light',4],['alternator',3],['battery warning',4]],
+  l_temp: [['overheat',4],['overheating',4],['temperature',3],['temp gauge',4],['running hot',4],['steam',3],['gauge is high',3]],
+  l_abs: [['abs',4],['brake light',3],['brake warning',4]],
+  l_trans: [['limp mode',4],['gearbox light',4],['transmission light',4],['gearbox warning',4],['transmission warning',4]],
+  l_dpf: [['dpf',5],['particulate',4],['regeneration',3]],
+  l_airbag: [['airbag',5],['srs',4]],
+  k_coolant: [['coolant',4],['antifreeze',4],['green puddle',4],['pink puddle',4],['orange puddle',3],['sweet smell',4],['green liquid',4],['pink liquid',4]],
+  k_oil: [['oil leak',4],['leaking oil',4],['black puddle',3],['brown puddle',3],['oil under',3],['oil drip',4]],
+  k_atf: [['red fluid',4],['red puddle',4],['red liquid',4],['transmission fluid',3]],
+  k_water: [['water under',3],['water dripping',3],['clear water',4],['wet floor',2],['wet carpet',2]],
+  k_brake: [['brake fluid',5],['soft brake',3],['spongy',3]],
+  s_blue: [['blue smoke',5],['grey smoke',4],['gray smoke',4]],
+  s_white: [['white smoke',5],['steam from exhaust',4]],
+  s_black: [['black smoke',5],['soot',2]],
+  st_click: [['clicks but',4],['just clicks',4],['click when i turn the key',4],['clicking and wont start',4],['dead battery',3]],
+  st_crank: [['cranks but',5],['turns over but',5],['wont start',3],["won't start",3],['doesnt start',3],["doesn't start",3],['no start',3],['will not start',3]],
+  st_slow: [['slow crank',5],['cranks slowly',5],['struggles to start',4],['hard to start',3]],
+  st_key: [['key wont turn',5],["key won't turn",5],['steering locked',4],['steering lock',3]],
+  d_vib_speed: [['vibrat',2],['shake',2],['shaking',2],['wobble',2],['at speed',3],['highway',2],['high speed',3],['100 km',2],['120',1],['steering wheel shakes',3]],
+  d_vib_brake: [['shakes when braking',5],['vibrates when braking',5],['pulsing brake',4],['brake pedal vibrates',5]],
+  d_vib_idle: [['shakes at idle',5],['vibrates at idle',5],['shaking when stopped',4],['idle',1]],
+  d_pull: [['pulls to',4],['pulling to',4],['drifts',3],['pulls left',4],['pulls right',4]],
+  d_shift: [['shift',2],['shifting',2],['gear',1],['gears',1],['slipping',3],['hard shift',4],['jerks when changing',4],['delayed shift',4]],
+  d_judder: [['judder',4],['shudder',4],['jerky',2],['pulling away',3],['from a stop',2]],
+  d_misfire: [['misfire',4],['rough idle',4],['stutter',3],['sputter',3],['hesitat',2],['shakes when idling',3]],
+  d_power: [['no power',4],['loss of power',4],['lost power',4],['sluggish',3],['weak',2],['slow to accelerate',4],['wont accelerate',3]],
+  d_ac: [['ac',2],['a/c',3],['air con',3],['aircon',3],['air conditioning',3],['not cold',3],['warm air',3],['hot air',2]],
+  d_oilburn: [['burning oil',4],['using oil',4],['oil is low',3],['oil low',3],['adding oil',4],['topping up oil',4],['oil keeps',3]]
+};
+const STOP = new Set('a an and the of to in on at it is its im i my me we our when what with for from but or so that this there they be been was were are when while very really just like car my car have has had get gets got can cant do does did not no its making makes made sound noise'.split(' '));
+const words = s => norm(s).split(' ').filter(w => w.length > 2 && !STOP.has(w));
+function matchDescription(text, car){
+  const t = ' ' + norm(text) + ' ';
+  const sym = Object.entries(SYM_KEYS).map(([id, keys]) => {
+    let score = 0;
+    for (const [k, w] of keys) { if (t.includes(' ' + norm(k)) || (k.length <= 3 ? t.includes(' ' + norm(k) + ' ') : t.includes(norm(k)))) score += w; }
+    return { s: SYMPTOMS[id], score };
+  }).filter(x => x.s && x.score >= 2).sort((a, b) => b.score - a.score).slice(0, 4);
+  const m = car.model_id ? modelById(car.model_id) : null;
+  const tw = new Set(words(text));
+  const symIds = new Set(sym.map(x => x.s.id));
+  const wps = m ? m.wps.map(id => WP[id]).filter(Boolean).map(w => {
+    const ww = new Set(words([w.t, w.signs.join(' ')].join(' ')));
+    let overlap = 0; tw.forEach(x => { if (ww.has(x)) overlap++; });
+    const tagHit = w.tags.filter(tg => symIds.has(tg)).length;
+    return { w, score: overlap + tagHit * 3 + (wpYearFit(w, car) ? 0.5 : 0) };
+  }).filter(x => x.score >= 3).sort((a, b) => b.score - a.score).slice(0, 3) : [];
+  return { sym, wps };
+}
+const DESCRIBE_EXAMPLES = ['Rattles for a few seconds when I start it in the morning', 'Steering wheel shakes at 100 km/h', 'Sweet smell and the temperature gauge is going up', 'Clicking noise when turning at full lock', 'Check engine light came on and it feels sluggish'];
+let lastDescribe = { carId: null, text: '' };
+function renderDescribe(car){
+  const keep = lastDescribe.carId === car.id ? lastDescribe.text : '';
+  $app.innerHTML = `<button class="back" data-act="nav" data-to="car/${esc(car.id)}/deeper">‹ Back</button>
+    <h1>Describe it in your own words</h1>
+    <p class="lead">What's happening? When does it happen, and what do you hear, see, smell or feel?</p>
+    <div class="card"><form id="f-describe" novalidate>
+      <label for="d-text" class="sr">What's happening</label>
+      <textarea id="d-text" rows="5" maxlength="1000" placeholder="e.g. A rattling noise for a few seconds when I start the car in the morning, then it goes away">${esc(keep)}</textarea>
+      <div class="chips" style="margin-top:10px">${DESCRIBE_EXAMPLES.map(x => `<button type="button" class="chip" data-ex="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      <button class="btn block" style="margin-top:16px" type="submit">Find what matches</button>
+    </form></div>
+    <div id="d-out"></div>`;
+  $app.querySelectorAll('[data-ex]').forEach(b => b.addEventListener('click', () => { const ta = document.getElementById('d-text'); ta.value = b.dataset.ex; ta.focus(); }));
+  if (keep) showDescribeResults(car, keep);
+}
+function showDescribeResults(car, text){
+  const out = document.getElementById('d-out'); if (!out) return;
+  lastDescribe = { carId: car.id, text };
+  const { sym, wps } = matchDescription(text, car);
+  const base = 'car/' + car.id + '/deeper';
+  const m = car.model_id ? modelById(car.model_id) : null;
+  const none = !sym.length && !wps.length;
+  out.innerHTML = (none ? `<div class="card"><h3>We couldn't match that yet</h3><p class="muted" style="margin-bottom:0">Try adding what kind of thing it is: a noise, a warning light, a leak, smoke, a smell, or how the car drives — and when it happens. Or pick from the symptom list.</p></div>` : '')
+    + (wps.length ? `<h2>Known on your ${esc(m.make)} ${esc(m.model)}</h2>${wps.map(x => wpCard(x.w, car)).join('')}` : '')
+    + (sym.length ? `<h2>Closest symptoms</h2><div class="card list">${sym.map(x => `<button class="item" data-act="nav" data-to="${base}/${x.s.group}/${x.s.id}"><span style="flex:1">${esc(x.s.t)}</span><span class="chev">›</span></button>`).join('')}</div>` : '')
+    + `<div class="card" style="text-align:center"><h3>Keep this for your mechanic</h3><p class="muted small">Save your description to this car's diagnosis log, so you can show it at the garage.</p>
+       <button class="btn sec" data-act="save-note">Save to my log</button></div>`;
+}
+async function saveNote(car, btn){
+  const text = (document.getElementById('d-text') || {}).value?.trim() || lastDescribe.text;
+  if (!text) return toast('Write what is happening first.', 'err');
+  btn.disabled = true;
+  const row = { car_id: car.id, source: 'note', ref_id: 'note:' + Date.now(), title: 'Your description', status: 'suspected', notes: text.slice(0, 2000) };
+  const { data, error } = await sb.from('diagnoses').insert(row).select().single();
+  if (error) { btn.disabled = false; return toast(friendly(error), 'err'); }
+  diags.unshift(data); btn.textContent = '✓ Saved to your log'; toast('Saved to your diagnosis log');
 }
 
 /* ---------- diagnosis + parts ---------- */
@@ -763,6 +871,7 @@ document.addEventListener('submit', ev => {
   else if (f.id === 'f-signup') doSignup(f);
   else if (f.id === 'f-forgot') doForgot(f);
   else if (f.id === 'f-car') saveCar(f);
+  else if (f.id === 'f-describe') { const r = route(), car = cars.find(c => c.id === r[1]); const txt = f.querySelector('#d-text').value.trim(); if (!txt) { toast('Write what is happening first.', 'err'); return; } if (car) showDescribeResults(car, txt); }
   else if (f.id === 'f-newpw') (async () => {
     const pw = f.querySelector('#n-pw').value, box = document.getElementById('n-msg');
     const em0 = (session && session.user && session.user.email || '').split('@')[0], un0 = session && session.user && session.user.user_metadata && session.user.user_metadata.username;
@@ -795,6 +904,7 @@ $app.addEventListener('click', async ev => {
     else if (res && t.dataset.st === 'ruled_out') toast('Ruled out. Check the next one, or dig deeper.', 'info');
   }
   else if (a === 'parts' && car) openParts(car, t.dataset.src, t.dataset.ref);
+  else if (a === 'save-note' && car) saveNote(car, t);
   else if (a === 'del-diag') {
     const d = diags.find(x => x.id === t.dataset.id); if (!d) return;
     const { error } = await sb.from('diagnoses').delete().eq('id', d.id);
