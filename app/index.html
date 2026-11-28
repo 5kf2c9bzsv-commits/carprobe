@@ -100,6 +100,7 @@ ul.clean li,ol.clean li{margin:4px 0}
 .diag:first-child{border-top:0}
 .diag .t{flex:1;min-width:0}
 .diag select{width:auto;padding:6px 30px 6px 10px;font-size:13px;border-radius:9px}
+.pw{position:relative}.pw input{padding-right:70px}.pw .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent);font-weight:600;font-size:14px;padding:8px 10px;cursor:pointer;border-radius:8px}
 .x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px}
 </style>
 </head>
@@ -239,6 +240,7 @@ function renderAuth(){
       </form>`}
   </div>
   <p class="foot">CarProbe gives general guidance only. Always confirm a fault and part fitment with a qualified mechanic.</p>`;
+  addPwToggles();
   const su = document.getElementById('s-user');
   if (su) {
     let timer;
@@ -308,6 +310,22 @@ function renderRecovery(){
     <label for="n-pw">New password</label><input id="n-pw" type="password" autocomplete="new-password" minlength="8">
     <div class="hint">At least 8 characters.</div><div id="n-msg"></div>
     <button class="btn block" style="margin-top:18px" type="submit">Save password</button></form></div>`;
+  addPwToggles();
+}
+function addPwToggles(){
+  document.querySelectorAll('input[type=password]').forEach(inp => {
+    if (inp.parentElement.classList.contains('pw')) return;
+    const w = document.createElement('div'); w.className = 'pw';
+    inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'eye'; b.textContent = 'Show';
+    b.setAttribute('aria-label', 'Show password'); b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => {
+      const show = inp.type === 'password'; inp.type = show ? 'text' : 'password';
+      b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); b.setAttribute('aria-pressed', String(show));
+      inp.focus();
+    });
+    w.appendChild(b);
+  });
 }
 function setAuthMsg(text, kind){ ui.authMsg = { text, kind }; renderAuth(); }
 function busy(form, on){ form.querySelectorAll('button,input').forEach(el => el.disabled = on); }
