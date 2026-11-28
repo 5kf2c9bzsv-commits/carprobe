@@ -210,7 +210,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <section id="pricing">
   <div class="wrap center">
     <h2>Simple, fair pricing.</h2>
-    <p class="sub">Priced for where you live. Free while CarProbe is in beta.</p>
+    <p class="sub">Priced for where you live, detected automatically. Free while CarProbe is in beta.</p>
     <div id="pricing-box"></div>
     <p class="pr-beta">Everything is free during the beta. Pro launches soon — create a free account to get notified.</p>
   </div>
@@ -240,7 +240,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 <footer><div class="wrap">
   <span>© <span id="yr"></span> CarProbe. General guidance only — always confirm a fault and part fitment with a qualified mechanic.</span>
-  <span><a href="app/">Open app</a> · <a href="#faq">FAQ</a></span>
+  <span><a href="app/">Open app</a> · <a href="#faq">FAQ</a> · <a href="terms.html">Terms</a></span>
 </div></footer>
 
 <script src="data.js"></script>
@@ -275,10 +275,9 @@ function draw(){
   }).join('') + '<p class="demo-more">Save your car to get every check, the "dig deeper" guide and the part finder. <a href="app/#/signup">Create a free account ›</a></p>';
 }
 dm.addEventListener('change', () => { drawYears(); draw(); });
-let region = detectPriceRegion();
 const pbox = document.getElementById('pricing-box');
-const drawPricing = () => { pbox.innerHTML = pricingHTML(region, { button: k => `<a class="pill" style="justify-content:center" href="app/#/signup">${k === 'free' ? 'Get started' : 'Join free beta'}</a>` }); pbox.querySelector('[data-region]').addEventListener('change', e => { region = e.target.value; savePriceRegion(region); drawPricing(); }); };
-drawPricing();
+pbox.innerHTML = '<p class="pr-region">Checking prices for your region…</p>';
+resolvePriceRegion().then(res => { pbox.innerHTML = pricingHTML(res.region, { button: k => `<a class="pill" style="justify-content:center" href="app/#/signup">${k === 'free' ? 'Get started' : 'Join free beta'}</a>` }); });
 dy.addEventListener('change', draw);
 </script>
 </body>

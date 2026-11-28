@@ -119,6 +119,8 @@ ul.clean li,ol.clean li{margin:4px 0}
 .pr-note{color:var(--muted);font-size:14px;margin:10px 0 16px;flex:1;line-height:1.45}
 .pr-beta{margin-top:18px;color:var(--muted);font-size:15px}
 textarea{resize:vertical;min-height:110px;line-height:1.45}.note{font-style:italic}
+.check{display:flex;gap:10px;align-items:flex-start;margin:16px 0 12px;font-size:15px;font-weight:500;cursor:pointer}.check input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--accent);-webkit-appearance:auto;appearance:auto;padding:0}
+.kvrow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.kvrow:last-of-type{border-bottom:0}.kvrow span{color:var(--muted)}
 .x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px}
 </style>
 </head>
@@ -127,7 +129,7 @@ textarea{resize:vertical;min-height:110px;line-height:1.45}.note{font-style:ital
   <a class="brand" href="#/"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:26px;height:26px"><rect width="64" height="64" rx="15" fill="#0071e3"/><circle cx="32" cy="32" r="17" fill="none" stroke="#fff" stroke-width="5"/><circle cx="32" cy="32" r="6" fill="#fff"/></svg>CarProbe</a>
   <div class="spacer"></div>
   <span class="who" id="who"></span>
-  <button class="btn ghost sm hidden" id="logout" type="button">Log out</button>
+  <a class="btn ghost sm hidden" id="settings-link" href="#/settings">Settings</a>
 </div></header>
 <main class="wrap" id="app"><div class="loading">Loading…</div></main>
 <div id="sheet"></div>
@@ -163,6 +165,7 @@ function friendly(err){
   if (/email_not_confirmed|not confirmed/i.test(m)) return 'Almost there! We sent a confirmation link to your email. Tap it, then log in here.';
   if (/rate|too many/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
   if (/already registered|already exists/i.test(m)) return 'An account with this email already exists. Try logging in.';
+  if (/row-level security|violates|permission denied|42501/i.test(m)) return 'Please accept the Terms of Service first. Refresh the page to see them.';
   if (/database error saving new user|valid username/i.test(m)) return 'That username is taken or not allowed. Try another one.';
   if (/password should|weak|at least|character/i.test(m)) return 'Choose a stronger password: at least 12 characters with upper and lower case letters, a number and a symbol.';
   if (/same.*password|different from the old/i.test(m)) return 'Choose a password you haven\'t used before.';
@@ -181,7 +184,7 @@ async function boot(){
     const was = session && session.user && session.user.id;
     session = s;
     const now = s && s.user && s.user.id;
-    if (was !== now) { cars = []; diags = []; loaded = false; myWait = null; if (now) loadData(); else render(); }
+    if (was !== now) { cars = []; diags = []; loaded = false; myWait = null; tosOk = null; tosAcceptedAt = null; if (now) loadData(); else render(); }
   });
   try { const { data } = await sb.auth.getSession(); session = data.session; } catch(e){ session = null; }
   if (session) await loadData(); else render();
@@ -195,8 +198,8 @@ async function loadData(){
       sb.from('diagnoses').select('*').order('updated_at', { ascending:false })
     ]);
     if (c.error) throw c.error; if (d.error) throw d.error;
-    cars = c.data || []; diags = d.data || []; loaded = true;
-  } catch(e){ loaded = true; toast(friendly(e), 'err'); }
+    cars = c.data || []; diags = d.data || []; await checkTos(); loaded = true;
+  } catch(e){ if (tosOk === null) await checkTos(); loaded = true; toast(friendly(e), 'err'); }
   render();
 }
 
@@ -204,16 +207,18 @@ async function loadData(){
 function route(){ const h = (location.hash || '#/').slice(2).split('/').filter(Boolean); return h; }
 function go(path){ location.hash = '#/' + path; }
 function render(){
-  const who = document.getElementById('who'), lo = document.getElementById('logout');
+  const who = document.getElementById('who'), lo = document.getElementById('settings-link');
   const uname = session && session.user && (session.user.user_metadata && session.user.user_metadata.username);
   who.textContent = session && !recovering ? (uname ? '@' + uname : '') : '';
   lo.classList.toggle('hidden', !session || recovering);
   if (recovering) return renderRecovery();
   if (!session) return renderAuth();
-  if (!loaded) { $app.innerHTML = '<div class="loading">Loading your garage…</div>'; return; }
+  if (!loaded || tosOk === null) { $app.innerHTML = '<div class="loading">Loading your garage…</div>'; return; }
+  if (tosOk === false) return renderTosGate();
   const r = route();
   window.scrollTo(0, 0);
   if (r[0] === 'pro') return renderPro();
+  if (r[0] === 'settings') return renderSettings();
   if (r[0] === 'add') return renderCarForm(null);
   if (r[0] === 'edit' && r[1]) return renderCarForm(cars.find(c => c.id === r[1]));
   if (r[0] === 'car' && r[1]) {
@@ -252,7 +257,8 @@ function renderAuth(){
         <div class="hint">Private. Only used to confirm your account and reset your password.</div>
         <label for="s-pw">Password</label><input id="s-pw" type="password" autocomplete="new-password" minlength="12" required aria-describedby="s-pw-rules">
         <ul class="rules" id="s-pw-rules" aria-live="polite"></ul>
-        <button class="btn block" style="margin-top:18px" type="submit">Create account</button>
+        <label class="check"><input type="checkbox" id="s-tos"> I agree to the <a href="${TERMS_URL}" target="_blank" rel="noopener">Terms of Service</a></label>
+        <button class="btn block" style="margin-top:8px" type="submit">Create account</button>
       </form>` : `
       <h2 style="margin-top:6px">Reset your password</h2>
       <form id="f-forgot" novalidate>
@@ -311,11 +317,12 @@ async function doSignup(form){
   if (!/^\S+@\S+\.\S+$/.test(em)) return setAuthMsg('Enter a valid email address.', 'err');
   const bad = pwFailures(pw, [u, em.split('@')[0]]);
   if (bad.length) return setAuthMsg('Your password needs: ' + bad.map(r => r.toLowerCase()).join(', ') + '.', 'err');
+  if (!form.querySelector('#s-tos').checked) return setAuthMsg('Please agree to the Terms of Service to create an account.', 'err');
   busy(form, true);
   try {
     const { data: avail } = await sb.rpc('username_available', { p_username: u });
     if (avail === false) throw new Error('That username is taken. Try another one.');
-    const { data, error } = await sb.auth.signUp({ email: em, password: pw, options: { data: { username: u }, emailRedirectTo: SITE_URL } });
+    const { data, error } = await sb.auth.signUp({ email: em, password: pw, options: { data: { username: u, tos_version: TOS_VERSION, tos_agreed_at: new Date().toISOString() }, emailRedirectTo: SITE_URL } });
     if (error) throw error;
     if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error('already registered');
     if (!data.session) { ui.authTab = 'login'; setAuthMsg('Account created! Check your email and click the link to confirm, then log in.', 'ok'); }
@@ -842,7 +849,7 @@ function openParts(car, src, ref){
 /* ---------- pro / pricing ---------- */
 let proRegion = null, myWait = null;
 async function renderPro(){
-  if (!proRegion) proRegion = detectPriceRegion();
+  if (!proRegion) proRegion = (await resolvePriceRegion()).region;
   if (myWait === null) { try { const { data } = await sb.from('pro_waitlist').select('*').maybeSingle(); myWait = data || false; } catch(e) { myWait = false; } }
   if (route()[0] !== 'pro') return;
   const btn = k => k === 'free'
@@ -852,8 +859,7 @@ async function renderPro(){
     <h1>CarProbe Pro</h1>
     <p class="lead">Everything is free while CarProbe is in beta. Pro launches soon — tap "Notify me" on the plan you'd pick.</p>
     ${pricingHTML(proRegion, { button: btn })}
-    <p class="muted small" style="margin-top:18px">Prices are set for each country, based on local incomes. At checkout, your price will follow your card's billing country.</p>`;
-  $app.querySelector('[data-region]').addEventListener('change', e => { proRegion = e.target.value; savePriceRegion(proRegion); renderPro(); });
+    <p class="muted small" style="margin-top:18px">Prices are set for each country, based on local incomes. Your region is detected automatically. At checkout, your card's billing country is the final check.</p>`;
 }
 async function notifyPro(plan){
   const row = { region: proRegion, plan };
@@ -861,6 +867,134 @@ async function notifyPro(plan){
   const { data, error } = await q;
   if (error) return toast(friendly(error), 'err');
   myWait = data; toast("Thanks! We'll let you know when Pro launches."); renderPro();
+}
+
+/* ---------- terms gate ---------- */
+const TOS_VERSION = '2026-11-28';
+const TERMS_URL = '../terms.html';
+let tosOk = null, tosAcceptedAt = null;
+async function checkTos(){
+  try {
+    const { data, error } = await sb.from('tos_acceptance').select('accepted_at').eq('version', TOS_VERSION).maybeSingle();
+    if (error) throw error;
+    if (data) { tosOk = true; tosAcceptedAt = data.accepted_at; return; }
+    const md = session && session.user && session.user.user_metadata;
+    if (md && md.tos_version === TOS_VERSION) { await acceptTos(true); return; }
+    tosOk = false;
+  } catch(e) { tosOk = false; }
+}
+async function acceptTos(silent){
+  const { data, error } = await sb.from('tos_acceptance').insert({ version: TOS_VERSION }).select().single();
+  if (error && !/duplicate|unique/i.test(error.message || '')) { if (!silent) toast(friendly(error), 'err'); tosOk = false; return false; }
+  tosOk = true; tosAcceptedAt = (data && data.accepted_at) || new Date().toISOString(); return true;
+}
+function renderTosGate(){
+  $app.innerHTML = `<h1>Before you start</h1>
+    <p class="lead">Please read and accept the Terms of Service to use CarProbe.</p>
+    <div class="card">
+      <ul class="clean" style="margin-bottom:6px">
+        <li>CarProbe gives general information only. It is not a mechanic and does not replace a professional inspection.</li>
+        <li>Information may be wrong for your specific car. Always confirm a fault with a qualified mechanic.</li>
+        <li>We don't sell parts. Part links go to other websites. Check that a part fits using your VIN before buying — we are not responsible for wrong or faulty parts.</li>
+        <li>You use CarProbe and do any repair at your own risk.</li>
+        <li>Prices depend on your region, which is detected automatically.</li>
+      </ul>
+      <p style="margin:14px 0 0"><a href="${TERMS_URL}" target="_blank" rel="noopener">Read the full Terms of Service ↗</a></p>
+      <label class="check"><input type="checkbox" id="tos-check"> I have read and agree to the Terms of Service</label>
+      <button class="btn block" id="tos-accept" disabled>Agree and continue</button>
+      <button class="btn ghost block" id="tos-decline" style="margin-top:6px">I don't agree</button>
+    </div>`;
+  const cb = document.getElementById('tos-check'), ok = document.getElementById('tos-accept');
+  cb.addEventListener('change', () => { ok.disabled = !cb.checked; });
+  ok.addEventListener('click', async () => { ok.disabled = true; if (await acceptTos(false)) render(); else ok.disabled = false; });
+  document.getElementById('tos-decline').addEventListener('click', async () => {
+    await sb.auth.signOut(); session = null; cars = []; diags = []; tosOk = null; ui.authTab = 'login';
+    ui.authMsg = { text: "You need to accept the Terms of Service to use CarProbe. You can log in again any time to accept them.", kind: 'info' };
+    go(''); render();
+  });
+}
+
+/* ---------- settings ---------- */
+async function renderSettings(){
+  const u = session.user, md = u.user_metadata || {};
+  const reg = await resolvePriceRegion();
+  if (route()[0] !== 'settings') return;
+  const R = PRICE_REGIONS[reg.region];
+  $app.innerHTML = `<button class="back" data-act="home">‹ My cars</button>
+    <h1>Settings</h1>
+    <h2>Account</h2>
+    <div class="card">
+      <div class="kvrow"><span>Username</span><b>@${esc(md.username || '')}</b></div>
+      <div class="kvrow"><span>Email</span><b>${esc(u.email || '')}</b></div>
+      <form id="f-email" novalidate>
+        <label for="st-email">Change email</label>
+        <div class="row" style="flex-wrap:nowrap"><input id="st-email" type="email" autocomplete="email" placeholder="New email address" style="flex:1"><button class="btn sec sm" type="submit">Change</button></div>
+        <div id="st-email-msg"></div>
+      </form>
+    </div>
+    <h2>Password</h2>
+    <div class="card"><form id="f-pass" novalidate>
+      <label for="st-pw">New password</label><input id="st-pw" type="password" autocomplete="new-password" aria-describedby="st-pw-rules">
+      <ul class="rules" id="st-pw-rules" aria-live="polite"></ul>
+      <label for="st-pw2">Confirm new password</label><input id="st-pw2" type="password" autocomplete="new-password">
+      <div id="st-pw-msg"></div>
+      <button class="btn block" style="margin-top:16px" type="submit">Update password</button>
+    </form></div>
+    <h2>Pricing region</h2>
+    <div class="card">
+      <div class="kvrow"><span>Region</span><b>${esc(R.name)}</b></div>
+      <p class="muted small" style="margin:8px 0 0">Detected automatically from your location${reg.country ? ' (' + esc(reg.country) + ')' : ''}. It can't be changed manually. When you pay, your card's billing country is used as the final check.</p>
+    </div>
+    <h2>Legal</h2>
+    <div class="card">
+      <div class="kvrow"><span>Terms of Service</span><a href="${TERMS_URL}" target="_blank" rel="noopener">Read ↗</a></div>
+      <p class="muted small" style="margin:8px 0 0">You accepted version ${TOS_VERSION}${tosAcceptedAt ? ' on ' + esc(new Date(tosAcceptedAt).toLocaleDateString()) : ''}.</p>
+    </div>
+    <h2>Danger zone</h2>
+    <div class="card">
+      <button class="btn sec block" data-act="logout">Log out</button>
+      <form id="f-delete" novalidate style="margin-top:18px">
+        <label for="st-del">Delete account</label>
+        <p class="muted small" style="margin:0 0 8px">This permanently deletes your account, cars and diagnosis log. It can't be undone. Type <b>DELETE</b> to confirm.</p>
+        <div class="row" style="flex-wrap:nowrap"><input id="st-del" autocomplete="off" placeholder="DELETE" style="flex:1"><button class="btn danger sm" type="submit">Delete</button></div>
+        <div id="st-del-msg"></div>
+      </form>
+    </div>`;
+  addPwToggles();
+  wirePwRules('st-pw', 'st-pw-rules', () => [md.username, (u.email || '').split('@')[0]]);
+}
+async function settingsSubmit(f){
+  const box = (id, text, kind) => { const el = document.getElementById(id); if (el) el.innerHTML = `<div class="msg ${kind}">${esc(text)}</div>`; };
+  if (f.id === 'f-email') {
+    const em = f.querySelector('#st-email').value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(em)) return box('st-email-msg', 'Enter a valid email address.', 'err');
+    if (em.toLowerCase() === (session.user.email || '').toLowerCase()) return box('st-email-msg', "That's already your email.", 'info');
+    busy(f, true);
+    const { error } = await sb.auth.updateUser({ email: em }, { emailRedirectTo: SITE_URL });
+    busy(f, false);
+    if (error) return box('st-email-msg', friendly(error), 'err');
+    f.reset(); return box('st-email-msg', 'Almost done! We sent confirmation links to your old and new email addresses. Your email changes once you confirm.', 'info');
+  }
+  if (f.id === 'f-pass') {
+    const pw = f.querySelector('#st-pw').value, pw2 = f.querySelector('#st-pw2').value, md = session.user.user_metadata || {};
+    const bad = pwFailures(pw, [md.username, (session.user.email || '').split('@')[0]]);
+    if (bad.length) return box('st-pw-msg', 'Your password needs: ' + bad.map(r => r.toLowerCase()).join(', ') + '.', 'err');
+    if (pw !== pw2) return box('st-pw-msg', "The two passwords don't match.", 'err');
+    busy(f, true);
+    const { error } = await sb.auth.updateUser({ password: pw });
+    busy(f, false);
+    if (error) return box('st-pw-msg', friendly(error), 'err');
+    f.reset(); wirePwRules('st-pw', 'st-pw-rules', () => []); return box('st-pw-msg', 'Password updated.', 'ok');
+  }
+  if (f.id === 'f-delete') {
+    if (f.querySelector('#st-del').value.trim() !== 'DELETE') return box('st-del-msg', 'Type DELETE in capital letters to confirm.', 'err');
+    busy(f, true);
+    const { error } = await sb.functions.invoke('delete-account', { body: { confirm: 'DELETE' } });
+    if (error) { busy(f, false); return box('st-del-msg', "Couldn't delete your account. Please try again.", 'err'); }
+    await sb.auth.signOut(); session = null; cars = []; diags = []; tosOk = null; ui.authTab = 'login';
+    ui.authMsg = { text: 'Your account and all your data have been deleted.', kind: 'info' };
+    go(''); render();
+  }
 }
 
 /* ---------- events ---------- */
@@ -871,6 +1005,7 @@ document.addEventListener('submit', ev => {
   else if (f.id === 'f-signup') doSignup(f);
   else if (f.id === 'f-forgot') doForgot(f);
   else if (f.id === 'f-car') saveCar(f);
+  else if (f.id === 'f-email' || f.id === 'f-pass' || f.id === 'f-delete') settingsSubmit(f);
   else if (f.id === 'f-describe') { const r = route(), car = cars.find(c => c.id === r[1]); const txt = f.querySelector('#d-text').value.trim(); if (!txt) { toast('Write what is happening first.', 'err'); return; } if (car) showDescribeResults(car, txt); }
   else if (f.id === 'f-newpw') (async () => {
     const pw = f.querySelector('#n-pw').value, box = document.getElementById('n-msg');
@@ -893,6 +1028,7 @@ $app.addEventListener('click', async ev => {
   else if (a === 'home') go('');
   else if (a === 'back') history.length > 1 ? history.back() : go('');
   else if (a === 'nav') go(t.dataset.to);
+  else if (a === 'logout') doLogout();
   else if (a === 'notify') { t.disabled = true; notifyPro(t.dataset.plan); }
   else if (a === 'deeper') go('car/' + t.dataset.id + '/deeper');
   else if (a === 'toggle') { ui.open[t.dataset.k] = !ui.open[t.dataset.k]; const y = window.scrollY; render(); window.scrollTo(0, y); }
@@ -928,7 +1064,7 @@ $app.addEventListener('change', async ev => {
 });
 $app.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('[role=button]')) { ev.preventDefault(); ev.target.click(); } });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $sheet.innerHTML) { $sheet.innerHTML = ''; $sheet.onclick = null; } });
-document.getElementById('logout').addEventListener('click', async () => { await sb.auth.signOut(); session = null; cars = []; diags = []; ui.authTab = 'login'; ui.authMsg = null; go(''); render(); });
+async function doLogout(){ await sb.auth.signOut(); session = null; cars = []; diags = []; tosOk = null; ui.authTab = 'login'; ui.authMsg = null; go(''); render(); }
 boot();
 </script>
 </body>
