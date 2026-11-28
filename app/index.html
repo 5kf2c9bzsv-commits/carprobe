@@ -16,6 +16,7 @@ a{color:var(--accent);text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
 .wrap{max-width:720px;margin:0 auto;padding:0 18px 80px}
 header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+@media (max-width:420px){.who{display:none}}
 header.top .in{max-width:720px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px}
 .brand{font-weight:700;font-size:19px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;color:var(--text)}
 .brand i{width:26px;height:26px;border-radius:7px;background:var(--accent);display:inline-grid;place-items:center;color:#fff;font-style:normal;font-size:14px}
@@ -137,6 +138,7 @@ textarea{resize:vertical;min-height:110px;line-height:1.45}.note{font-style:ital
   <div class="spacer"></div>
   <span class="who" id="who"></span>
   <a class="btn ghost sm hidden" id="settings-link" href="#/settings">Settings</a>
+  <button class="btn ghost sm hidden" id="logout-btn" type="button">Log out</button>
 </div></header>
 <main class="wrap" id="app"><div class="loading">Loading…</div></main>
 <div id="sheet"></div>
@@ -223,7 +225,8 @@ function render(){
   const who = document.getElementById('who'), lo = document.getElementById('settings-link');
   const uname = myUsername || (session && session.user && session.user.user_metadata && session.user.user_metadata.username);
   who.textContent = session && !recovering ? (uname ? '@' + uname : '') : '';
-  lo.classList.toggle('hidden', !session || recovering);
+  lo.classList.toggle('hidden', !session || recovering || tosOk === false);
+  document.getElementById('logout-btn').classList.toggle('hidden', !session || recovering);
   if (recovering) return renderRecovery();
   if (!session) return renderAuth();
   if (!loaded || tosOk === null) { $app.innerHTML = '<div class="loading">Loading your garage…</div>'; return; }
@@ -1144,7 +1147,8 @@ $app.addEventListener('change', async ev => {
 });
 $app.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('[role=button]')) { ev.preventDefault(); ev.target.click(); } });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $sheet.innerHTML) { $sheet.innerHTML = ''; $sheet.onclick = null; } });
-async function doLogout(){ await sb.auth.signOut(); session = null; cars = []; diags = []; tosOk = null; ui.authTab = 'login'; ui.authMsg = null; go(''); render(); }
+async function doLogout(){ $sheet.innerHTML = ''; $sheet.onclick = null; await sb.auth.signOut(); session = null; cars = []; diags = []; tosOk = null; ui.authTab = 'login'; ui.authMsg = null; go(''); render(); }
+document.getElementById('logout-btn').addEventListener('click', doLogout);
 boot();
 </script>
 </body>
