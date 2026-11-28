@@ -3,933 +3,265 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Carwise — find what's wrong with your car</title>
-<meta name="description" content="Enter your car, see its known weak points, check them in minutes and find the right part.">
-<meta name="theme-color" content="#f5f5f7">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230071e3'/%3E%3Cpath d='M14 38l5-12c1-3 3-4 6-4h14c3 0 5 1 6 4l5 12v8h-6v-4H20v4h-6z' fill='white'/%3E%3C/svg%3E">
+<title>Revspot — Know your car's weak spots</title>
+<meta name="description" content="Enter your car. See the problems it's known for, check them in minutes, dig deeper by symptom, and find the exact part to fix it.">
+<meta property="og:title" content="Revspot — Know your car's weak spots">
+<meta property="og:description" content="Model-specific weak points, easy checks, symptom diagnosis and the exact part — in one place.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230071e3'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='white' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='white'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--accent:#0071e3;--accent-soft:#e8f1fc;--good:#1f8a3b;--good-soft:#e6f4ea;--warn:#b25000;--warn-soft:#fdf0e3;--bad:#c9302c;--bad-soft:#fbe9e8;--radius:18px;--shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05)}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--muted:#98989d;--line:#2c2c2e;--accent:#2997ff;--accent-soft:#0c2a4a;--good:#30d158;--good-soft:#0f2e19;--warn:#ff9f0a;--warn-soft:#3a2508;--bad:#ff453a;--bad-soft:#3b1210;--shadow:none}}
+:root{--bg:#fff;--alt:#f5f5f7;--text:#1d1d1f;--muted:#6e6e73;--line:#d2d2d7;--accent:#0071e3;--accent2:#2997ff;--card:#fff;--bad:#c9302c;--bad-soft:#fbe9e8;--warn:#b25000;--warn-soft:#fdf0e3;--good:#1f8a3b;--good-soft:#e6f4ea}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--alt:#101010;--text:#f5f5f7;--muted:#a1a1a6;--line:#333;--card:#1c1c1e;--accent:#2997ff;--bad:#ff453a;--bad-soft:#3b1210;--warn:#ff9f0a;--warn-soft:#3a2508;--good:#30d158;--good-soft:#0f2e19}}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-decoration:none}
-button,input,select,textarea{font:inherit;color:inherit}
-.wrap{max-width:720px;margin:0 auto;padding:0 18px 80px}
-header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
-header.top .in{max-width:720px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px}
-.brand{font-weight:700;font-size:19px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;color:var(--text)}
-.brand i{width:26px;height:26px;border-radius:7px;background:var(--accent);display:inline-grid;place-items:center;color:#fff;font-style:normal;font-size:14px}
-.spacer{flex:1}
-.who{color:var(--muted);font-size:14px}
-h1{font-size:32px;letter-spacing:-.025em;line-height:1.1;margin:28px 0 6px}
-h2{font-size:21px;letter-spacing:-.015em;margin:30px 0 10px}
-h3{font-size:17px;margin:0}
-p.lead{color:var(--muted);margin:0 0 20px;font-size:17px}
-.muted{color:var(--muted)}
-.small{font-size:14px}
-.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin:12px 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:980px;padding:11px 20px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;transition:opacity .15s,transform .1s;text-align:center}
-.btn:active{transform:scale(.98)}
-.btn[disabled]{opacity:.5;cursor:default}
-.btn.sec{background:var(--accent-soft);color:var(--accent)}
-.btn.ghost{background:transparent;color:var(--accent);padding:8px 12px}
-.btn.danger{background:var(--bad-soft);color:var(--bad)}
-.btn.good{background:var(--good-soft);color:var(--good)}
-.btn.block{width:100%}
-.btn.sm{padding:7px 14px;font-size:14px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (max-width:520px){.grid2{grid-template-columns:1fr}h1{font-size:28px}}
-label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
-input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);outline:none;-webkit-appearance:none;appearance:none}
-select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
-input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.hint{font-size:13px;color:var(--muted);margin-top:5px}
-.hint.ok{color:var(--good)}.hint.err{color:var(--bad)}
-.msg{padding:12px 14px;border-radius:12px;margin:12px 0;font-size:15px}
-.msg.err{background:var(--bad-soft);color:var(--bad)}
-.msg.ok{background:var(--good-soft);color:var(--good)}
-.msg.info{background:var(--accent-soft);color:var(--accent)}
-.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;margin:18px 0 4px}
-.seg button{flex:1;border:0;background:transparent;padding:9px;border-radius:9px;font-weight:600;cursor:pointer;color:var(--muted)}
-.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
-.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:980px;letter-spacing:.01em;white-space:nowrap}
-.sev3{background:var(--bad-soft);color:var(--bad)}.sev2{background:var(--warn-soft);color:var(--warn)}.sev1{background:var(--good-soft);color:var(--good)}
-.st-confirmed{background:var(--bad-soft);color:var(--bad)}.st-suspected{background:var(--warn-soft);color:var(--warn)}.st-ruled_out{background:var(--line);color:var(--muted)}.st-fixed{background:var(--good-soft);color:var(--good)}
-.carcard{display:flex;align-items:center;gap:14px;cursor:pointer}
-.carcard .ic{width:48px;height:48px;border-radius:14px;background:var(--accent-soft);display:grid;place-items:center;font-size:24px;flex:none}
-.carcard .meta{flex:1;min-width:0}
-.chev{color:var(--muted);font-size:22px}
-.wp{padding:0;overflow:hidden}
-.wp .hd{padding:16px 18px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;width:100%;border:0;background:none;text-align:left}
-.wp .hd .t{flex:1}
-.wp .bd{padding:0 18px 18px;border-top:1px solid var(--line)}
-.wp.dim .hd .t h3{color:var(--muted)}
-.sec-t{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin:16px 0 6px}
-ul.clean,ol.clean{margin:0;padding-left:20px}
-ul.clean li,ol.clean li{margin:4px 0}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:980px;padding:7px 13px;font-size:14px;cursor:pointer}
-.chip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.tile{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;cursor:pointer;border:0;text-align:left}
-.tile .e{font-size:28px;display:block;margin-bottom:8px}
-.list button.item{display:flex;width:100%;align-items:center;gap:10px;padding:15px 18px;border:0;background:none;border-top:1px solid var(--line);text-align:left;cursor:pointer}
-.list button.item:first-child{border-top:0}
-.list{padding:0;overflow:hidden}
-.back{display:inline-flex;align-items:center;gap:4px;margin-top:18px;font-weight:500;cursor:pointer;background:none;border:0;color:var(--accent);padding:0}
-.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
-.links a{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:14px;background:var(--bg);font-weight:600;font-size:15px;color:var(--text)}
-.links a span{font-size:18px}
-.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
-.sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom))}
-@media (min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:22px}}
-@keyframes fade{from{opacity:0}}
-.empty{text-align:center;padding:36px 18px}
-.empty .e{font-size:44px}
-.hero{padding:10px 0 0}
-.hero .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
-.hero .steps div{background:var(--card);border-radius:14px;padding:14px;font-size:14px;box-shadow:var(--shadow)}
-.hero .steps b{display:block;font-size:20px;margin-bottom:4px}
-@media (max-width:520px){.hero .steps{grid-template-columns:1fr}}
-.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:40px}
-.loading{display:grid;place-items:center;min-height:60vh;color:var(--muted)}
-.hidden{display:none!important}
-.kv{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
-.diag{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.diag:first-child{border-top:0}
-.diag .t{flex:1;min-width:0}
-.diag select{width:auto;padding:6px 30px 6px 10px;font-size:13px;border-radius:9px}
-.x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px}
+a:hover{text-decoration:underline}
+button,select{font:inherit;color:inherit}
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.nav .in{max-width:1024px;margin:0 auto;padding:0 22px;height:52px;display:flex;align-items:center;gap:26px;font-size:14px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;letter-spacing:-.02em;color:var(--text)}
+.logo:hover{text-decoration:none}
+.logo svg{width:24px;height:24px}
+.nav .links{display:flex;gap:22px;flex:1}
+.nav .links a{color:var(--text);opacity:.8}
+.nav .links a:hover{opacity:1;text-decoration:none}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:980px;padding:8px 16px;font-weight:600;background:var(--accent);color:#fff;border:0;cursor:pointer;font-size:14px}
+.pill:hover{text-decoration:none;filter:brightness(1.08)}
+.pill.lg{padding:14px 26px;font-size:17px}
+.pill.ghost{background:transparent;color:var(--accent);padding-left:6px;padding-right:6px}
+@media (max-width:640px){.nav .links{display:none}.nav .in{justify-content:space-between}}
+section{padding:96px 22px}
+.wrap{max-width:1024px;margin:0 auto}
+.center{text-align:center}
+.eyebrow{color:var(--accent);font-weight:600;font-size:17px;margin:0 0 8px}
+h1{font-size:clamp(44px,8vw,80px);line-height:1.04;letter-spacing:-.035em;margin:0 0 18px;font-weight:700}
+h2{font-size:clamp(34px,5.4vw,56px);line-height:1.07;letter-spacing:-.03em;margin:0 0 16px;font-weight:700}
+h3{font-size:22px;letter-spacing:-.015em;margin:0 0 8px}
+.sub{font-size:clamp(19px,2.4vw,24px);color:var(--muted);max-width:720px;margin:0 auto 30px;line-height:1.35}
+.grad{background:linear-gradient(90deg,#0071e3,#7a5cff 50%,#e9406f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{padding-top:84px;padding-bottom:40px}
+.ctas{display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap}
+.alt{background:var(--alt)}
+/* phone mock */
+.stage{max-width:1024px;margin:56px auto 0;display:flex;justify-content:center}
+.phone{width:340px;border-radius:52px;padding:12px;background:#1d1d1f;box-shadow:0 40px 80px -20px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.06) inset}
+.screen{border-radius:42px;background:var(--alt);overflow:hidden;padding:46px 14px 18px;position:relative;min-height:600px}
+.screen:before{content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);width:96px;height:26px;border-radius:20px;background:#000}
+.m-h{font-weight:700;font-size:24px;letter-spacing:-.02em;margin:6px 4px 2px}
+.m-s{color:var(--muted);font-size:13px;margin:0 4px 12px}
+.m-card{background:var(--card);border-radius:16px;padding:13px 14px;margin:9px 0;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 12px rgba(0,0,0,.04)}
+.m-card b{display:block;font-size:15px;margin-top:4px}
+.m-card span.k{color:var(--muted);font-size:12px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:980px}
+.t3{background:var(--bad-soft);color:var(--bad)}.t2{background:var(--warn-soft);color:var(--warn)}.t1{background:var(--good-soft);color:var(--good)}
+.m-btn{display:block;text-align:center;background:var(--accent);color:#fff;border-radius:12px;padding:11px;font-weight:600;font-size:14px;margin-top:12px}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:48px;text-align:left}
+.step{background:var(--card);border-radius:24px;padding:30px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+.step .n{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;margin-bottom:18px}
+.step p{color:var(--muted);margin:0}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
+/* features */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:48px}
+.tile{background:var(--alt);border-radius:28px;padding:32px;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
+.tile .ic{font-size:40px;position:absolute;top:26px;left:30px}
+.tile p{color:var(--muted);margin:0}
+.tile.dark{background:#000;color:#f5f5f7}
+.tile.dark p{color:#a1a1a6}
+.c3{grid-column:span 3}.c2{grid-column:span 2}.c4{grid-column:span 4}
+@media (max-width:760px){.bento{grid-template-columns:1fr}.c3,.c2,.c4{grid-column:auto}}
+/* demo */
+.demo{max-width:760px;margin:40px auto 0;background:var(--card);border-radius:28px;padding:28px;box-shadow:0 10px 40px rgba(0,0,0,.08);text-align:left}
+.demo .row{display:flex;gap:12px;flex-wrap:wrap}
+.demo select{flex:1;min-width:200px;padding:13px 40px 13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 15px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+.dwp{border-top:1px solid var(--line);padding:16px 2px}
+.dwp:first-child{border-top:0}
+.dwp summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.dwp summary::-webkit-details-marker{display:none}
+.dwp summary .t{flex:1}
+.dwp summary .t b{display:block;font-size:17px}
+.dwp summary .t span{color:var(--muted);font-size:14px}
+.dwp ol{margin:10px 0 0;padding-left:22px;color:var(--text)}
+.dwp li{margin:4px 0}
+.dwp .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin-top:12px}
+.demo-out{margin-top:18px}
+.demo-more{text-align:center;margin-top:12px;color:var(--muted);font-size:15px}
+/* compare */
+.cmp{width:100%;border-collapse:collapse;margin-top:40px;font-size:16px}
+.cmp th,.cmp td{padding:16px 12px;border-bottom:1px solid var(--line);text-align:center}
+.cmp th:first-child,.cmp td:first-child{text-align:left}
+.cmp thead th{font-size:15px;color:var(--muted);font-weight:600}
+.cmp thead th.us{color:var(--accent)}
+@media (max-width:640px){.cmp{font-size:14px}.cmp th,.cmp td{padding:12px 5px}.cmp thead th{font-size:12px}}
+.cmpwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.yes{color:var(--good);font-weight:700}.no{color:var(--muted)}
+.models{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:30px}
+.models span{background:var(--card);border:1px solid var(--line);border-radius:980px;padding:8px 16px;font-size:15px}
+/* faq */
+.faq{max-width:760px;margin:36px auto 0}
+.faq details{border-bottom:1px solid var(--line);padding:20px 0}
+.faq summary{cursor:pointer;font-weight:600;font-size:19px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";color:var(--accent);font-size:24px;line-height:1}
+.faq details[open] summary:after{content:"−"}
+.faq p{color:var(--muted);margin:12px 0 0}
+.final{background:#000;color:#f5f5f7}
+.final .sub{color:#a1a1a6}
+footer{background:var(--alt);color:var(--muted);font-size:12px;padding:30px 22px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header class="top"><div class="in">
-  <a class="brand" href="#/"><i>🔧</i>Carwise</a>
-  <div class="spacer"></div>
-  <span class="who" id="who"></span>
-  <button class="btn ghost sm hidden" id="logout" type="button">Log out</button>
-</div></header>
-<main class="wrap" id="app"><div class="loading">Loading…</div></main>
-<div id="sheet"></div>
+<nav class="nav"><div class="in">
+  <a class="logo" href="#top" aria-label="Revspot home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0071e3"/><circle cx="32" cy="32" r="17" fill="none" stroke="#fff" stroke-width="5"/><circle cx="32" cy="32" r="6" fill="#fff"/></svg>Revspot</a>
+  <div class="links"><a href="#how">How it works</a><a href="#features">Features</a><a href="#try">Try it</a><a href="#faq">FAQ</a></div>
+  <a class="pill" href="app/">Open app</a>
+</div></nav>
 
-<script>
-/* ===== Carwise data — STARTER NOTES, to be reviewed by a mechanic before launch =====
-   Weak point fields:
-   id, t (title), sys (system), y [fromYear, toYear] (years most affected), yn (years/engine note),
-   sev 1-3, signs [], check [] (easy ways to confirm), notIt (how to rule it out),
-   parts [] (what to search for), diy 'Easy'|'Medium'|'Pro', cost '$'|'$$'|'$$$', tags [] (symptom ids)
-*/
-const WP = {};
-function wp(o){ WP[o.id]=o; return o.id; }
+<header class="hero center" id="top">
+  <div class="wrap">
+    <p class="eyebrow">Built by a car guy. Not a chatbot.</p>
+    <h1>Know your car's<br><span class="grad">weak spots.</span></h1>
+    <p class="sub">Enter your car and see the problems it's known for. Check each one in minutes, dig deeper by symptom, and find the exact part to fix it.</p>
+    <div class="ctas"><a class="pill lg" href="app/#/signup">Get started — it's free</a><a class="pill ghost lg" href="#try">Try it now ›</a></div>
+  </div>
+  <div class="stage reveal">
+    <div class="phone" aria-hidden="true"><div class="screen">
+      <div class="m-h">My Tucson</div>
+      <div class="m-s">2015 Hyundai Tucson · 140,000 km</div>
+      <div class="m-card"><span class="tag t3">High risk</span> <span class="k">Engine</span><b>Engine rod bearing failure</b><span class="k">2.0 / 2.4 GDI · mostly 2011–2019</span></div>
+      <div class="m-card"><span class="tag t2">Medium risk</span> <span class="k">Gearbox</span><b>Dual-clutch hesitation</b><span class="k">1.6 T-GDI · mostly 2016–2018</span></div>
+      <div class="m-card"><span class="tag t1">Low risk</span> <span class="k">Steering</span><b>Steering coupler clicking</b><span class="k">Electric power steering · 2010–2016</span></div>
+      <div class="m-card"><span class="k">How to check it</span><b style="font-weight:500;font-size:14px;margin-top:6px">Engine on, standing still: turn the wheel quickly left and right — a knock you feel in your hands is the coupler.</b></div>
+      <span class="m-btn">Find the part →</span>
+    </div></div>
+  </div>
+</header>
 
-/* ---------- shared weak points ---------- */
-wp({id:'theta2-bearing',t:'Engine rod bearing failure (Theta II engine)',sys:'Engine',y:[2011,2019],yn:'2.0 / 2.4 GDI and 2.0 turbo Theta II engines',sev:3,
- signs:['Knocking from the bottom of the engine that gets faster with revs','Check engine light, sometimes flashing','Engine using oil between changes','Stalling or loss of power while driving'],
- check:['With the engine warm, listen at idle and at 2,000–3,000 rpm: a deep knock that follows revs points to bearings','Check the oil level on the dipstick: low oil makes this much worse','Look at drained oil or the filter for shiny metal flakes','Ask a Hyundai/Kia dealer to check the VIN: many of these engines are covered by an extended engine warranty and knock-sensor software update'],
- notIt:'A light ticking at the top of the engine that does not change with load is usually injectors or valves, not bearings.',
- parts:['engine assembly (long block)','connecting rod bearings','engine oil and filter'],diy:'Pro',cost:'$$$',tags:['n_knock','l_cel','d_oilburn','d_power']});
-wp({id:'mdps-coupler',t:'Steering column coupler clicking',sys:'Steering',y:[2010,2016],yn:'Electric power steering (MDPS) models',sev:1,
- signs:['Click or clunk felt through the steering wheel','Worst when turning slowly or parking','Gets louder over time'],
- check:['Engine on, car standing still: turn the wheel quickly left and right a little — a knock you feel in your hands is the coupler','No noise with the engine off but noise when on points to the motor coupling'],
- notIt:'If the clunk comes from the wheels over bumps rather than through the wheel itself, look at suspension links instead.',
- parts:['steering column flexible coupler','MDPS coupling'],diy:'Medium',cost:'$',tags:['n_click_turn','n_clunk_bump']});
-wp({id:'jatco-cvt',t:'CVT gearbox wear (Jatco CVT)',sys:'Gearbox',y:[2007,2020],yn:'Automatic CVT models',sev:3,
- signs:['Whine or hum that rises with speed','Shudder or judder pulling away','Revs flare without the car speeding up','Limp mode or gearbox warning when hot'],
- check:['Drive gently from 0 to 60 km/h with the radio off — listen for a rising whine','Accelerate gently: revs climbing with no extra speed means the belt is slipping','Scan for codes such as P17F0, P0746 or P0776','Ask when the CVT fluid was last changed: old fluid is the biggest cause'],
- notIt:'A whine that changes with engine speed while parked is more likely a belt pulley or alternator.',
- parts:['CVT fluid (Nissan NS-2/NS-3)','CVT valve body','CVT step motor','CVT transmission assembly'],diy:'Pro',cost:'$$$',tags:['n_whine_speed','d_judder','d_shift','l_trans']});
-wp({id:'ign-coil',t:'Ignition coil misfire',sys:'Engine',y:[2000,2030],yn:'Petrol engines with coil-on-plug',sev:1,
- signs:['Rough idle or shaking','Flashing check engine light under load','Loss of power, higher fuel use'],
- check:['Scan for codes P0300–P0306: the last digit is the cylinder','Swap the coil from the misfiring cylinder to another one — if the code moves with it, the coil is bad','If the code stays on the same cylinder, check the spark plug and injector instead'],
- notIt:'If all cylinders misfire together (P0300 only), look at vacuum leaks or fuel pressure.',
- parts:['ignition coil','spark plugs'],diy:'Easy',cost:'$',tags:['d_misfire','l_cel','l_cel_flash','d_power']});
-wp({id:'engine-mount',t:'Worn engine mounts',sys:'Engine',y:[2000,2030],yn:'High mileage',sev:1,
- signs:['Vibration in the cabin at idle in Drive','Clunk when shifting between Drive and Reverse','Engine rocks when accelerating'],
- check:['Hold the brake firmly, shift between D and R and watch the engine with the bonnet open — big movement means a weak mount','Look for cracked rubber or fluid leaking from hydraulic mounts'],
- notIt:'Vibration only while moving at speed is more likely wheel balance or driveshafts.',
- parts:['engine mount','transmission mount'],diy:'Medium',cost:'$$',tags:['d_vib_idle','n_clunk_bump']});
-wp({id:'toyota-oil',t:'Excessive oil consumption (piston rings)',sys:'Engine',y:[2005,2011],yn:'Toyota 1ZZ-FE, 2AZ-FE and early 2ZR-FE engines',sev:2,
- signs:['Oil level drops more than 1 litre per 1,500 km','Blue smoke on start-up or hard acceleration','Oily, sooty spark plugs'],
- check:['On level ground with a cold engine, note the dipstick level, then check again after 1,000 km','Wipe inside the tailpipe: black oily soot means oil is burning','Remove a spark plug and look for wet oily deposits'],
- notIt:'If the level stays steady between changes, the engine is not burning oil — look for leaks underneath instead.',
- parts:['PCV valve (cheap first step)','piston ring set','valve stem seals'],diy:'Pro',cost:'$$$',tags:['d_oilburn','s_blue']});
-wp({id:'water-pump',t:'Water pump leak or noise',sys:'Cooling',y:[2000,2030],yn:'',sev:2,
- signs:['Coolant level keeps dropping','Pink, green or white crust near the pump','Whine or grinding from the belt area','Sweet smell after driving'],
- check:['Engine cold: look at the pump weep hole for dried coolant crust','Remove the drive belt and wiggle the pump pulley — any play or rough feel means a worn bearing','Put a sheet of cardboard under the engine overnight and check the drip colour'],
- notIt:'If the crust is at a hose clamp or the radiator, fix that part instead.',
- parts:['water pump','water pump gasket','coolant'],diy:'Medium',cost:'$$',tags:['k_coolant','l_temp','n_squeal']});
-wp({id:'timing-chain',t:'Timing chain stretch',sys:'Engine',y:[2007,2016],yn:'',sev:3,
- signs:['Rattle for 1–3 seconds on a cold start','Check engine light with cam/crank correlation codes','Rough running or loss of power'],
- check:['Leave the car overnight and listen at cold start with the bonnet open','Scan for P0016, P0017, P0008 or similar cam timing codes','A mechanic can read cam deviation values live with a scan tool'],
- notIt:'A rattle under the car that changes over bumps is usually a loose heat shield.',
- parts:['timing chain kit','timing chain tensioner','timing chain guides'],diy:'Pro',cost:'$$$',tags:['n_cold_rattle','l_cel']});
-wp({id:'pcv-sep',t:'PCV valve / oil separator failure',sys:'Engine',y:[2008,2030],yn:'Turbo petrol engines',sev:1,
- signs:['Whistle or hiss at idle','Rough idle, lean codes (P0171)','Oil consumption or oil leaks from seals'],
- check:['With the engine idling, carefully open the oil filler cap: strong suction or a change in whistle means the PCV has failed','Listen near the valve cover for a whistle'],
- notIt:'Light, steady suction at the oil cap is normal.',
- parts:['PCV valve','oil separator','valve cover with PCV'],diy:'Easy',cost:'$',tags:['n_hiss','d_misfire','l_cel','d_oilburn']});
+<section id="how" class="alt center">
+  <div class="wrap reveal">
+    <h2>Three steps. No guessing.</h2>
+    <p class="sub">Most problems are ones your model is already famous for. Start there.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Add your car</h3><p>Make, model, year and mileage. That's all it takes to see the weak points that matter for your car.</p></div>
+      <div class="step"><div class="n">2</div><h3>Check the weak spots</h3><p>Each one comes with the signs, a quick check you can do yourself, and how to rule it out. Not it? Dig deeper by symptom.</p></div>
+      <div class="step"><div class="n">3</div><h3>Get the right part</h3><p>The exact part name, searches on the big parts shops, the OEM number lookup and a how-to video, all in one tap.</p></div>
+    </div>
+  </div>
+</section>
 
-/* ---------- models ---------- */
-const MODELS = [
-{id:'toyota-corolla',make:'Toyota',model:'Corolla',from:2007,to:2019,wps:[ 'toyota-oil','water-pump',
- wp({id:'corolla-cvt',t:'CVT judder at low speed',sys:'Gearbox',y:[2014,2019],yn:'CVT models',sev:2,signs:['Shudder between 20 and 40 km/h','Delay pulling away','Faint whine'],check:['Accelerate gently from a stop to 40 km/h and feel for shudder','Scan for gearbox codes','Ask when the CVT fluid was last changed'],notIt:'Shudder only when braking points to brake discs.',parts:['CVT fluid (Toyota TC/FE)','CVT filter'],diy:'Pro',cost:'$$',tags:['d_judder','n_whine_speed']}),
- 'ign-coil','engine-mount']},
-{id:'toyota-camry',make:'Toyota',model:'Camry',from:2007,to:2017,wps:['toyota-oil',
- wp({id:'camry-vvt-line',t:'VVT-i oil line leak (3.5 V6)',sys:'Engine',y:[2007,2010],yn:'2GR-FE V6 with rubber oil line',sev:3,signs:['Oil spray under the engine','Sudden oil loss','Oil pressure light'],check:['Look at the back of the engine for the oil cooler line with a rubber section — wet oil there is the sign','Check if the line has been replaced with the all-metal version'],notIt:'If the line is all metal and dry, look at the valve cover gaskets.',parts:['VVT-i oil cooler line (all-metal)'],diy:'Medium',cost:'$$',tags:['k_oil','l_oil']}),
- wp({id:'camry-tc',t:'Torque converter shudder',sys:'Gearbox',y:[2012,2014],yn:'2.5 four-cylinder automatic',sev:2,signs:['Shudder like driving over rumble strips at 40–70 km/h','Happens on light throttle'],check:['Cruise at 50–70 km/h with light throttle: shudder that goes away when you press harder points to the torque converter','Ask a Toyota dealer about software updates for this'],notIt:'Vibration that grows with speed at all throttle positions is likely wheel balance.',parts:['torque converter','ATF WS fluid'],diy:'Pro',cost:'$$$',tags:['d_judder','d_vib_speed']}),
- wp({id:'camry-dash',t:'Sticky or melting dashboard',sys:'Interior',y:[2007,2011],yn:'Hot climates',sev:1,signs:['Shiny, sticky dash surface','Strong glare on the windscreen'],check:['Touch the dash top: tacky or soft means it is breaking down'],notIt:'',parts:['dashboard panel','dash cover'],diy:'Pro',cost:'$$',tags:[]}),
- 'water-pump']},
-{id:'honda-civic',make:'Honda',model:'Civic',from:2006,to:2015,wps:[
- wp({id:'civic-block',t:'Engine block crack (1.8 R18)',sys:'Engine',y:[2006,2009],yn:'1.8 R18 engine',sev:3,signs:['Coolant disappears with no visible leak','Coolant crust on the engine block','Overheating'],check:['Engine cold: look for coolant crust on the block below the exhaust manifold','Have the cooling system pressure tested','Ask a Honda dealer — many were covered by an extended warranty'],notIt:'If the crust is at a hose or the radiator, fix that part instead.',parts:['engine block (short block)'],diy:'Pro',cost:'$$$',tags:['k_coolant','l_temp']}),
- wp({id:'civic-camber',t:'Rear tyre inner-edge wear',sys:'Suspension',y:[2006,2011],yn:'',sev:1,signs:['Rear tyres worn on the inside edge','Slight wander'],check:['Run your hand over the rear tyre: inner edge much more worn than outer','Ask for an alignment printout — rear camber out of range'],notIt:'Even wear across the tyre rules this out.',parts:['rear upper control arm (adjustable camber kit)'],diy:'Medium',cost:'$$',tags:['d_pull']}),
- wp({id:'civic-ac',t:'AC compressor clutch failure',sys:'AC',y:[2006,2015],yn:'',sev:2,signs:['AC blows warm, especially when hot','Clicking from the compressor'],check:['Engine on, AC on max: watch the front plate of the compressor — if it does not spin, the clutch is not engaging','Check the AC clutch relay and fuse first (cheap)','Measure the clutch air gap'],notIt:'If the clutch spins but air is still warm, check refrigerant level for a leak.',parts:['AC compressor clutch relay','AC compressor clutch','AC compressor'],diy:'Medium',cost:'$$',tags:['d_ac']}),
- 'engine-mount']},
-{id:'honda-accord',make:'Honda',model:'Accord',from:2008,to:2012,wps:[
- wp({id:'accord-vtc',t:'VTC actuator rattle on cold start (2.4)',sys:'Engine',y:[2008,2012],yn:'2.4 K24 engine',sev:2,signs:['1–2 second grinding rattle on cold start after sitting overnight'],check:['Leave the car 8+ hours, start it with the bonnet open and listen at the top front of the engine'],notIt:'A rattle that lasts longer or happens warm may be the timing chain tensioner.',parts:['VTC actuator (cam gear)'],diy:'Medium',cost:'$$',tags:['n_cold_rattle']}),
- wp({id:'accord-vcm',t:'Oil consumption and misfires (V6 with VCM)',sys:'Engine',y:[2008,2012],yn:'3.5 V6 with cylinder deactivation',sev:2,signs:['Oil level dropping','Misfire codes','Fouled rear-bank spark plugs'],check:['Track the oil level over 1,000 km','Pull the rear spark plugs and look for oil fouling','Scan for P0300–P0306'],notIt:'Steady oil level rules this out.',parts:['spark plugs','piston rings','VCM disabler'],diy:'Pro',cost:'$$$',tags:['d_oilburn','d_misfire','l_cel']}),
- wp({id:'accord-rear-brakes',t:'Rear brakes wearing out fast',sys:'Brakes',y:[2008,2010],yn:'',sev:1,signs:['Squeal from the rear','Rear pads thin before fronts'],check:['Look through the rear wheel at the pad thickness — under 3 mm needs replacing'],notIt:'',parts:['rear brake pads','rear brake discs'],diy:'Easy',cost:'$',tags:['n_grind_brake']}),
- wp({id:'accord-ps',t:'Power steering whine or leak',sys:'Steering',y:[2008,2012],yn:'',sev:1,signs:['Whine when turning, worse when cold','Fluid level dropping'],check:['Check the fluid level and look for wetness at the pump inlet hose','Whine that goes away when warm often means air getting in at the inlet O-ring'],notIt:'',parts:['power steering pump inlet O-ring','power steering fluid','power steering pump'],diy:'Easy',cost:'$',tags:['n_whine_turn']})]},
-{id:'hyundai-elantra',make:'Hyundai',model:'Elantra',from:2011,to:2016,wps:['mdps-coupler',
- wp({id:'elantra-nu',t:'Engine knock / piston slap (1.8 Nu)',sys:'Engine',y:[2011,2013],yn:'1.8 Nu engine',sev:3,signs:['Ticking or knocking that rises with revs','Oil consumption'],check:['Listen cold and warm','Check the oil level','Ask a Hyundai dealer to check the VIN for engine campaigns'],notIt:'Ticking that stays the same at all revs is often normal injector noise.',parts:['short block engine','engine oil and filter'],diy:'Pro',cost:'$$$',tags:['n_knock','d_oilburn']}),
- 'ign-coil','engine-mount']},
-{id:'hyundai-tucson',make:'Hyundai',model:'Tucson / ix35',from:2010,to:2021,wps:['theta2-bearing','mdps-coupler',
- wp({id:'tucson-dct',t:'Dual-clutch gearbox hesitation (1.6 turbo)',sys:'Gearbox',y:[2016,2018],yn:'1.6 T-GDI with 7-speed DCT',sev:2,signs:['Hesitation pulling away','Shudder at low speed','Car rolls back on hills'],check:['Pull away gently on a slight hill and feel for slipping or shudder','Ask a dealer for gearbox software updates'],notIt:'',parts:['DCT clutch kit','TCM software update'],diy:'Pro',cost:'$$$',tags:['d_judder','d_shift']}),
- 'ign-coil']},
-{id:'kia-sportage',make:'Kia',model:'Sportage',from:2010,to:2021,wps:['theta2-bearing','mdps-coupler','engine-mount','ign-coil']},
-{id:'nissan-sunny',make:'Nissan',model:'Sunny / Versa / Almera',from:2011,to:2019,wps:['jatco-cvt','ign-coil',
- wp({id:'sunny-strut',t:'Front strut mount and control arm bush wear',sys:'Suspension',y:[2011,2019],yn:'',sev:1,signs:['Knock over bumps from the front','Creak when turning the wheel'],check:['Push down hard on each front corner and listen','With the car lifted, lever the control arm and look for bush movement'],notIt:'',parts:['front strut mount','front lower control arm bushing'],diy:'Medium',cost:'$',tags:['n_clunk_bump']}),
- 'engine-mount']},
-{id:'nissan-qashqai',make:'Nissan',model:'Qashqai / Rogue',from:2014,to:2020,wps:['jatco-cvt',
- wp({id:'qashqai-cond',t:'AC condenser punctured by stones',sys:'AC',y:[2014,2020],yn:'',sev:1,signs:['AC suddenly stops cooling','Oily mark on the condenser'],check:['Look through the lower grille with a torch for dents, holes or oily stains on the condenser'],notIt:'',parts:['AC condenser','grille protection mesh'],diy:'Medium',cost:'$$',tags:['d_ac']}),
- wp({id:'qashqai-12',t:'Oil consumption / timing chain (1.2 DIG-T)',sys:'Engine',y:[2014,2016],yn:'1.2 DIG-T petrol',sev:2,signs:['Oil level dropping','Rattle on start-up'],check:['Track the oil level','Listen at cold start'],notIt:'',parts:['timing chain kit','piston rings'],diy:'Pro',cost:'$$$',tags:['d_oilburn','n_cold_rattle']})]},
-{id:'vw-golf',make:'Volkswagen',model:'Golf (Mk6/Mk7)',from:2009,to:2020,wps:[
- wp({id:'golf-dq200',t:'DSG 7-speed (DQ200) judder',sys:'Gearbox',y:[2009,2020],yn:'7-speed dry-clutch DSG',sev:3,signs:['Jerky or juddery at low speed','Clunks between gears','Flashing gear display / gearbox warning'],check:['Drive in slow traffic: judder pulling away from 1st or 2nd is the clutch','Scan the mechatronic unit for codes'],notIt:'',parts:['DQ200 clutch kit','DSG mechatronic unit'],diy:'Pro',cost:'$$$',tags:['d_judder','d_shift','l_trans']}),
- wp(Object.assign({},WP['timing-chain'],{id:'golf-chain',t:'Timing chain stretch (1.2/1.4 TSI)',y:[2008,2012],yn:'EA111 1.2 / 1.4 TSI'})),
- wp({id:'golf-pump',t:'Water pump / thermostat housing leak',sys:'Cooling',y:[2013,2020],yn:'1.8 / 2.0 TSI and 1.4 TSI',sev:2,signs:['Coolant smell','Pink crust under the intake side','Low coolant warning'],check:['With a torch, look under the intake manifold at the back of the engine for pink crust','Check if the coolant level drops over a week'],notIt:'',parts:['water pump and thermostat housing assembly','G13 coolant'],diy:'Medium',cost:'$$',tags:['k_coolant','l_temp']}),
- wp({id:'golf-carbon',t:'Carbon build-up on intake valves',sys:'Engine',y:[2009,2020],yn:'Direct-injection TSI over 100,000 km',sev:1,signs:['Rough cold idle','Misfires','Loss of power'],check:['Scan misfire counts per cylinder','A borescope through the intake port shows the valves'],notIt:'',parts:['walnut blasting service','intake manifold gaskets'],diy:'Pro',cost:'$$',tags:['d_misfire','d_power']}),
- 'pcv-sep']},
-{id:'ford-focus',make:'Ford',model:'Focus / Fiesta',from:2011,to:2018,wps:[
- wp({id:'focus-dps6',t:'PowerShift gearbox shudder',sys:'Gearbox',y:[2011,2018],yn:'6-speed PowerShift automatic',sev:3,signs:['Shudder pulling away','Hesitation','Clunk','Transmission malfunction message'],check:['Pull away gently from a stop and feel for shudder','Scan gearbox codes'],notIt:'',parts:['PowerShift clutch kit','input shaft seals'],diy:'Pro',cost:'$$$',tags:['d_judder','d_shift','l_trans']}),
- wp({id:'focus-tcm',t:'Transmission control module failure',sys:'Gearbox',y:[2011,2016],yn:'PowerShift models',sev:2,signs:['Car stuck in neutral','Will not start','Limp mode'],check:['Scan for U0101 or P0700','Ask a Ford dealer to check the VIN for the TCM warranty extension'],notIt:'',parts:['transmission control module (TCM)'],diy:'Medium',cost:'$$',tags:['l_trans','st_crank']}),
- wp({id:'focus-ecoboost',t:'Coolant leak / overheating (1.0 EcoBoost)',sys:'Cooling',y:[2012,2018],yn:'1.0 EcoBoost',sev:3,signs:['Coolant dropping','Overheating warning','Split hose'],check:['Inspect coolant hoses, especially at the expansion tank, for splits','Have the system pressure tested'],notIt:'',parts:['coolant hose','coolant expansion tank'],diy:'Medium',cost:'$$',tags:['k_coolant','l_temp']}),
- wp({id:'focus-latch',t:'Door latch failure',sys:'Body',y:[2011,2018],yn:'',sev:2,signs:['Door will not latch','Door ajar light on','Door bounces back open'],check:['Close the door and check the door ajar light'],notIt:'',parts:['door latch actuator'],diy:'Medium',cost:'$$',tags:[]})]},
-{id:'chevrolet-cruze',make:'Chevrolet',model:'Cruze',from:2011,to:2016,wps:[
- wp(Object.assign({},WP['pcv-sep'],{id:'cruze-pcv',t:'PCV valve in the valve cover (1.4 turbo)',y:[2011,2016],yn:'1.4 turbo',parts:['valve cover with integrated PCV']})),
- wp({id:'cruze-coolant',t:'Coolant leaks (thermostat housing / reservoir)',sys:'Cooling',y:[2011,2016],yn:'',sev:2,signs:['Sweet smell','Coolant crust near the thermostat housing','Low coolant message'],check:['Look for crust around the thermostat housing and water outlet','Check the reservoir for cracks and the cap seal'],notIt:'',parts:['thermostat housing','water outlet','coolant reservoir','coolant reservoir cap'],diy:'Easy',cost:'$',tags:['k_coolant','l_temp']}),
- wp({id:'cruze-oilcooler',t:'Oil cooler gasket leak',sys:'Engine',y:[2011,2016],yn:'1.4 turbo and 1.8',sev:2,signs:['Oil leak at the front/side of the engine','Oil in coolant (rare)'],check:['Look for oil around the oil cooler housing near the oil filter'],notIt:'',parts:['oil cooler gasket','oil cooler housing'],diy:'Medium',cost:'$$',tags:['k_oil']})]},
-{id:'mercedes-c',make:'Mercedes-Benz',model:'C-Class (W204)',from:2007,to:2014,wps:[
- wp({id:'w204-esl',t:'Electronic steering lock failure',sys:'Electrical',y:[2007,2014],yn:'',sev:3,signs:['Key will not turn','Car will not start','Beeping from the dash'],check:['Turn the key and listen for the lock motor whir near the steering column — silence means a failed lock'],notIt:'',parts:['electronic steering lock (ELV) module'],diy:'Medium',cost:'$$$',tags:['st_key']}),
- wp(Object.assign({},WP['timing-chain'],{id:'w204-cam',t:'Camshaft adjuster rattle (1.8 Kompressor)',y:[2007,2009],yn:'M271 engine',parts:['camshaft adjuster','timing chain kit']})),
- wp({id:'w204-balance',t:'Balance shaft gear wear (V6)',sys:'Engine',y:[2005,2008],yn:'M272 V6',sev:3,signs:['Check engine light (P0016/P0017)','Rough running'],check:['Scan codes and check the engine serial number for the affected range'],notIt:'',parts:['balance shaft','timing chain kit'],diy:'Pro',cost:'$$$',tags:['l_cel']}),
- 'engine-mount']},
-{id:'bmw-3',make:'BMW',model:'3 Series (E90/F30)',from:2005,to:2019,wps:[
- wp({id:'bmw-ofhg',t:'Oil filter housing / valve cover gasket leak',sys:'Engine',y:[2005,2019],yn:'N52, N20, N55 petrol',sev:2,signs:['Burning oil smell','Oil on the side of the engine','Oil on the drive belt'],check:['Look around the oil filter housing and valve cover edges for wet oil'],notIt:'',parts:['oil filter housing gasket','valve cover gasket'],diy:'Medium',cost:'$$',tags:['k_oil']}),
- wp({id:'bmw-pump',t:'Electric water pump failure',sys:'Cooling',y:[2005,2016],yn:'N52, N54, N55, N20',sev:3,signs:['Sudden overheating warning','Fans running hard','Limp mode'],check:['Scan for water pump codes','Turn ignition on and listen for the pump running'],notIt:'',parts:['electric water pump','thermostat'],diy:'Medium',cost:'$$$',tags:['l_temp']}),
- wp(Object.assign({},WP['timing-chain'],{id:'bmw-n20',t:'Timing chain guide failure (N20 / N47)',y:[2007,2015],yn:'N20 petrol and N47 diesel',parts:['timing chain kit with updated guides']})),
- wp({id:'bmw-tank',t:'Cracked coolant expansion tank',sys:'Cooling',y:[2005,2019],yn:'',sev:1,signs:['Coolant smell','Low coolant warning'],check:['Look at the tank seams and neck for cracks and crust'],notIt:'',parts:['coolant expansion tank'],diy:'Easy',cost:'$',tags:['k_coolant']})]},
-{id:'toyota-hilux',make:'Toyota',model:'Hilux',from:2005,to:2022,wps:[
- wp({id:'hilux-dpf',t:'DPF clogging (2.4 / 2.8 GD)',sys:'Exhaust',y:[2016,2020],yn:'GD diesel engines',sev:2,signs:['DPF warning light','White smoke','Loss of power','Frequent regenerations'],check:['Drive at highway speed for 20 minutes and see if the light clears','Scan the soot load'],notIt:'',parts:['DPF cleaning','exhaust pressure sensor'],diy:'Pro',cost:'$$',tags:['l_dpf','s_white','d_power']}),
- wp({id:'hilux-inj',t:'Injector seal leak (D-4D)',sys:'Engine',y:[2005,2015],yn:'1KD / 2KD diesel',sev:2,signs:['Puffing/ticking noise at the injectors','Exhaust smell in cabin','Black smoke'],check:['Listen at the injectors for puffing','Look for black carbon tar around the injector bases'],notIt:'',parts:['injector copper washers','injector seals','diesel injectors'],diy:'Medium',cost:'$$',tags:['n_tick','s_black']}),
- wp({id:'hilux-leaf',t:'Rear leaf spring sag',sys:'Suspension',y:[2005,2022],yn:'',sev:1,signs:['Rear sits low','Bottoms out under load'],check:['Measure ride height at both sides'],notIt:'',parts:['rear leaf springs'],diy:'Medium',cost:'$$',tags:['n_clunk_bump']})]},
-{id:'peugeot',make:'Peugeot',model:'301 / 308 / 208',from:2007,to:2016,wps:[
- wp(Object.assign({},WP['timing-chain'],{id:'pug-chain',t:'Timing chain stretch (1.6 VTi / THP)',y:[2007,2013],yn:'1.6 VTi / THP petrol',parts:['timing chain kit']})),
- wp({id:'pug-al4',t:'AL4 automatic gearbox faults',sys:'Gearbox',y:[2000,2013],yn:'4-speed AL4 automatic',sev:2,signs:['Harsh shifts','Limp mode with flashing S/snowflake','Slipping'],check:['Scan for gearbox codes','Ask when the ATF was last changed'],notIt:'',parts:['pressure modulating solenoid (EPDE)','sequence solenoids','ATF'],diy:'Medium',cost:'$$',tags:['d_shift','l_trans']}),
- wp({id:'pug-thermo',t:'Thermostat housing coolant leak',sys:'Cooling',y:[2007,2016],yn:'',sev:2,signs:['Coolant leak at the housing','Overheating'],check:['Look for crust around the thermostat housing'],notIt:'',parts:['thermostat housing'],diy:'Medium',cost:'$$',tags:['k_coolant','l_temp']})]},
-{id:'ford-f150',make:'Ford',model:'F-150',from:2004,to:2017,wps:[
- wp(Object.assign({},WP['timing-chain'],{id:'f150-chain',t:'Timing chain stretch (3.5 EcoBoost)',y:[2011,2017],yn:'3.5 EcoBoost',parts:['timing chain kit','cam phasers']})),
- wp({id:'f150-ic',t:'Intercooler condensation stumble',sys:'Engine',y:[2011,2013],yn:'3.5 EcoBoost',sev:2,signs:['Stumble or shudder under hard acceleration in humid weather','Misfire codes'],check:['Accelerate hard after cruising in humid weather'],notIt:'',parts:['intercooler','air deflector'],diy:'Medium',cost:'$$',tags:['d_misfire','d_power']}),
- wp({id:'f150-iwe',t:'4x4 front hub (IWE) grinding',sys:'Drivetrain',y:[2009,2017],yn:'4x4 models',sev:1,signs:['Grinding from the front in 2WD'],check:['Listen for grinding in 2WD that stops in 4WD'],notIt:'',parts:['IWE solenoid','vacuum check valve','vacuum lines'],diy:'Easy',cost:'$',tags:['n_whine_speed']}),
- wp({id:'f150-phaser',t:'Cam phaser knock (5.4 V8)',sys:'Engine',y:[2004,2010],yn:'5.4 Triton V8',sev:2,signs:['Ticking or knocking at idle'],check:['Listen at warm idle'],notIt:'',parts:['cam phasers','VCT solenoids'],diy:'Pro',cost:'$$$',tags:['n_tick','n_knock']})]}
-];
-MODELS.forEach(m=>{ m.wps = m.wps.filter(Boolean); });
+<section id="features">
+  <div class="wrap reveal">
+    <div class="center"><h2>Everything between<br>"what's that noise?" and fixed.</h2></div>
+    <div class="bento">
+      <div class="tile c4 dark"><div class="ic">🎯</div><h3>Model-specific weak points</h3><p>53 known problems across 17 popular models, ranked by risk and by whether they actually apply to your year.</p></div>
+      <div class="tile c2"><div class="ic">🩺</div><h3>Quick checks</h3><p>Simple tests anyone can do: listen, look, feel.</p></div>
+      <div class="tile c2"><div class="ic">🔎</div><h3>Dig deeper</h3><p>41 symptoms — noises, lights, leaks, smoke, starting, driving feel.</p></div>
+      <div class="tile c2"><div class="ic">🔩</div><h3>Part finder</h3><p>Exact part names plus Amazon, eBay, AliExpress, Google Shopping and shops near you.</p></div>
+      <div class="tile c2"><div class="ic">🚗</div><h3>Your garage</h3><p>Save every car and keep a log of what you found, ruled out and fixed.</p></div>
+      <div class="tile c3"><div class="ic">🌍</div><h3>Works with any car</h3><p>Model not listed yet? The symptom guide still walks you to the cause.</p></div>
+      <div class="tile c3"><div class="ic">🌙</div><h3>Made for your phone</h3><p>Fast, clean and works in light or dark mode. No app store needed.</p></div>
+    </div>
+  </div>
+</section>
 
-/* ---------- Dig deeper: symptoms -> general causes ---------- */
-function c(t,check,parts,diy,cost){ return {t,check,parts:parts||[],diy:diy||'',cost:cost||''}; }
-const SYMPTOM_GROUPS = [
-{id:'noise',t:'A noise',icon:'🔊',items:[
- {id:'n_cold_rattle',t:'Rattle for a few seconds on a cold start',causes:[
-  c('Timing chain or tensioner wear','Listen at the front/top of the engine on a cold start after sitting overnight. Scan for cam timing codes (P0016–P0019).',['timing chain kit','timing chain tensioner'],'Pro','$$$'),
-  c('Cam phaser / VVT actuator','A short grinding rattle that stops once oil pressure builds.',['cam phaser','VVT actuator'],'Pro','$$'),
-  c('Loose exhaust heat shield','Tap the exhaust shields under the car with your hand: a matching rattle means a loose shield.',['exhaust heat shield clamp'],'Easy','$')]},
- {id:'n_knock',t:'Knocking from the engine that gets faster with revs',causes:[
-  c('Low oil / bearing wear','Check the dipstick first. A deep knock that grows with load is serious: stop driving and get it checked.',['engine oil and filter','connecting rod bearings'],'Pro','$$$'),
-  c('Wrong or low-quality fuel (pinging)','A light metallic rattle when accelerating uphill. Try a tank of the recommended octane.',['fuel system cleaner'],'Easy','$'),
-  c('Knock sensor or carbon build-up','Scan for knock sensor codes (P0325–P0334).',['knock sensor'],'Medium','$')]},
- {id:'n_tick',t:'Ticking at idle',causes:[
-  c('Normal injector noise (direct injection)','A light, even tick that sounds the same on every similar car is normal.',[],'',''),
-  c('Exhaust manifold leak','Ticking that is loudest when cold and fades as metal expands. Look for black soot at the manifold.',['exhaust manifold gasket','exhaust manifold studs'],'Medium','$$'),
-  c('Valve clearance or hydraulic lifter','Listen at the valve cover with a long screwdriver to your ear.',['hydraulic lifters','valve cover gasket'],'Pro','$$')]},
- {id:'n_squeal',t:'Squeal or chirp from the belt area',causes:[
-  c('Worn drive belt','Look for cracks or a glazed, shiny belt. Squeal on start or with AC on.',['serpentine belt (drive belt)'],'Easy','$'),
-  c('Belt tensioner or idler pulley','With the engine off, spin each pulley by hand: roughness or wobble means a worn bearing.',['belt tensioner','idler pulley'],'Easy','$'),
-  c('Water pump or alternator bearing','Remove the belt and wiggle each pulley for play.',['water pump','alternator'],'Medium','$$')]},
- {id:'n_hiss',t:'Hiss or whistle at idle',causes:[
-  c('Vacuum leak','Listen around the intake for a hiss. Spray soapy water on hoses: bubbles or idle change show the leak.',['vacuum hose','intake manifold gasket'],'Easy','$'),
-  c('PCV valve / oil separator','Open the oil filler cap at idle: strong suction or a whistle change means a failed PCV.',['PCV valve','oil separator'],'Easy','$'),
-  c('Turbo boost hose leak (turbo cars)','Whistle under boost. Look for oily, split intercooler hoses.',['intercooler hose','boost pipe'],'Easy','$')]},
- {id:'n_whine_speed',t:'Whine or hum that changes with road speed',causes:[
-  c('Wheel bearing','A hum that gets louder when you swerve gently left or right. Lift the car and rock each wheel at top and bottom for play.',['wheel bearing / hub assembly'],'Medium','$$'),
-  c('Tyre noise (uneven wear)','Run your hand over the tread: saw-tooth edges mean cupping.',['tyres'],'Easy','$$'),
-  c('Gearbox or differential bearing','Whine that changes when you accelerate vs coast. Check the gearbox oil level.',['gearbox oil','differential oil'],'Pro','$$$')]},
- {id:'n_whine_turn',t:'Whine when turning the steering wheel',causes:[
-  c('Low power steering fluid','Check the reservoir level and look for leaks at the hoses and rack.',['power steering fluid','power steering hose'],'Easy','$'),
-  c('Power steering pump wear','Whine that stays after topping up, worse when cold.',['power steering pump'],'Medium','$$')]},
- {id:'n_grind_brake',t:'Grinding or squealing when braking',causes:[
-  c('Worn brake pads','Look through the wheel: under 3 mm of pad left, or metal-on-metal grinding, means replace now.',['brake pads','brake discs (rotors)'],'Easy','$'),
-  c('Stuck caliper','One wheel much hotter than the others after a drive, or the car pulls when braking.',['brake caliper','caliper slide pin kit'],'Medium','$$'),
-  c('Stone stuck in the brake','A sudden scraping noise that started after gravel roads.',[],'Easy','')]},
- {id:'n_clunk_bump',t:'Clunk or knock over bumps',causes:[
-  c('Anti-roll bar links','Grab each link with the car on the ground and shake it: play means worn.',['sway bar link (stabilizer link)'],'Easy','$'),
-  c('Control arm bushes or ball joints','Lift the car and lever the arm with a bar, watching for movement.',['control arm','ball joint','control arm bushing'],'Medium','$$'),
-  c('Shock absorber or strut mount','Push down hard on each corner: more than one bounce, or a knock from the top mount, means worn.',['shock absorber','strut mount'],'Medium','$$')]},
- {id:'n_click_turn',t:'Clicking when turning at full lock',causes:[
-  c('Outer CV joint','Drive in a tight circle slowly: rhythmic clicking that speeds up with speed. Look for a torn rubber boot and grease spray.',['CV joint / driveshaft','CV boot kit'],'Medium','$$'),
-  c('Steering column coupler','A knock you feel through the steering wheel while turning slowly.',['steering column coupler'],'Medium','$')]}
-]},
-{id:'light',t:'A warning light',icon:'⚠️',items:[
- {id:'l_cel',t:'Check engine light on (steady)',causes:[
-  c('Read the code first','A cheap OBD2 Bluetooth reader shows the code on your phone. The code tells you which system to look at.',['OBD2 scanner'],'Easy','$'),
-  c('Loose fuel cap','Re-tighten the cap until it clicks; the light can take a few drives to clear.',['fuel cap'],'Easy','$'),
-  c('Oxygen sensor or catalytic converter','Codes P0130–P0167 or P0420. Higher fuel use.',['oxygen sensor','catalytic converter'],'Medium','$$')]},
- {id:'l_cel_flash',t:'Check engine light flashing',causes:[
-  c('Active misfire — reduce load now','A flashing light means unburnt fuel is damaging the catalytic converter. Drive gently and get it checked.',[],'',''),
-  c('Ignition coil or spark plug','Scan for P0301–P0306 and swap the coil to another cylinder to see if the fault moves.',['ignition coil','spark plugs'],'Easy','$')]},
- {id:'l_oil',t:'Oil pressure light',causes:[
-  c('Low oil level — stop the engine','Stop safely and check the dipstick. Driving with no oil pressure destroys an engine in minutes.',['engine oil'],'Easy','$'),
-  c('Faulty oil pressure switch','If the oil level is fine and the light flickers, a mechanic can test with a gauge.',['oil pressure switch'],'Easy','$'),
-  c('Worn oil pump or blocked pickup','Confirmed low pressure on a gauge with correct oil level.',['oil pump','oil pickup tube'],'Pro','$$$')]},
- {id:'l_batt',t:'Battery / charging light',causes:[
-  c('Alternator not charging','Measure battery voltage with the engine running: under 13.2 V means not charging.',['alternator'],'Medium','$$'),
-  c('Broken or slipping drive belt','Look at the belt: if it is missing or loose, the alternator is not turning.',['serpentine belt (drive belt)'],'Easy','$'),
-  c('Corroded battery terminals','Look for white or green crust at the terminals.',['battery terminals'],'Easy','$')]},
- {id:'l_temp',t:'Temperature high / overheating',causes:[
-  c('Low coolant (leak)','When cold, check the reservoir. Look for drips and crust at hoses, radiator and water pump.',['coolant','radiator hose'],'Easy','$'),
-  c('Thermostat stuck closed','Engine heats up fast and the upper radiator hose stays cold.',['thermostat'],'Easy','$'),
-  c('Cooling fan not working','At idle when hot, the fan should come on. Check fan fuse and relay.',['radiator fan','fan relay'],'Medium','$$'),
-  c('Water pump failure','Coolant crust at the pump, or no flow when the thermostat is open.',['water pump'],'Medium','$$')]},
- {id:'l_abs',t:'ABS or brake warning light',causes:[
-  c('Low brake fluid','Check the reservoir. Low fluid can mean worn pads or a leak.',['brake fluid'],'Easy','$'),
-  c('ABS wheel speed sensor','Scan for ABS codes: they show which wheel. Check the wire for damage.',['ABS wheel speed sensor'],'Easy','$')]},
- {id:'l_trans',t:'Gearbox warning / limp mode',causes:[
-  c('Low or old gearbox fluid','Check the level if there is a dipstick, and ask when it was last changed.',['transmission fluid (ATF / CVT fluid)'],'Medium','$'),
-  c('Solenoid or valve body fault','Scan gearbox codes (P07xx).',['transmission solenoid','valve body'],'Pro','$$'),
-  c('Gearbox control module','Communication codes (U0101) or stuck in one gear.',['transmission control module (TCM)'],'Medium','$$')]},
- {id:'l_dpf',t:'DPF light (diesel)',causes:[
-  c('Too many short trips','Drive at a steady highway speed for 20–30 minutes to let it regenerate.',[],'Easy',''),
-  c('Faulty DPF pressure sensor','Scan for P2002/P2452. The sensor or its hoses often fail.',['DPF differential pressure sensor'],'Easy','$'),
-  c('Clogged DPF','Needs a forced regeneration or cleaning.',['DPF cleaning','diesel particulate filter'],'Pro','$$$')]},
- {id:'l_airbag',t:'Airbag light',causes:[
-  c('Seat connector under the front seat','Ignition off, check the yellow connectors under the seats are firmly plugged in.',['seat airbag connector'],'Easy','$'),
-  c('Clock spring','Horn or steering wheel buttons also stopped working.',['clock spring (spiral cable)'],'Medium','$$')]}
-]},
-{id:'leak',t:'A leak or puddle',icon:'💧',items:[
- {id:'k_coolant',t:'Green, pink or orange puddle — sweet smell',causes:[
-  c('Radiator hose or clamp','Look along each hose for wet spots or crust. Squeeze hoses when cold — soft or cracked means replace.',['radiator hose','hose clamp'],'Easy','$'),
-  c('Radiator','Look for crust on the radiator core or plastic end tanks.',['radiator'],'Medium','$$'),
-  c('Water pump','Crust at the pump weep hole.',['water pump'],'Medium','$$')]},
- {id:'k_oil',t:'Brown or black oily drip',causes:[
-  c('Valve cover gasket','Oil along the top edge of the engine.',['valve cover gasket'],'Easy','$'),
-  c('Oil pan gasket or drain plug','Oil at the bottom of the engine. Check the drain plug washer first.',['oil drain plug washer','oil pan gasket'],'Easy','$'),
-  c('Oil filter or filter housing','Oil around the filter area.',['oil filter','oil filter housing gasket'],'Easy','$')]},
- {id:'k_atf',t:'Red or pink oily drip (front/middle)',causes:[
-  c('Gearbox oil pan or cooler line','Look under the gearbox for wetness.',['transmission pan gasket','transmission cooler line'],'Medium','$$'),
-  c('Power steering hose (older cars)','Leak near the steering rack or pump.',['power steering hose'],'Medium','$')]},
- {id:'k_water',t:'Clear water under the front passenger side',causes:[
-  c('Normal AC condensation','Clear, odourless water after using the AC is normal — no fix needed.',[],'',''),
-  c('Blocked AC drain (water inside the car)','If the passenger footwell is wet instead, the AC drain tube is blocked.',['AC drain tube'],'Easy','$')]},
- {id:'k_brake',t:'Clear-yellow oily fluid near a wheel',causes:[
-  c('Brake fluid leak — do not drive','Brake fluid near a wheel or the master cylinder is a safety risk. Check the reservoir level.',['brake hose','brake caliper','brake master cylinder'],'Pro','$$')]}
-]},
-{id:'smoke',t:'Smoke from the exhaust',icon:'💨',items:[
- {id:'s_blue',t:'Blue / grey smoke',causes:[
-  c('Worn valve stem seals','Puff of blue smoke on start-up after sitting.',['valve stem seals'],'Pro','$$'),
-  c('Worn piston rings','Blue smoke under acceleration and oil level dropping.',['piston ring set'],'Pro','$$$'),
-  c('Turbo seal leak (turbo cars)','Blue smoke under boost; oil inside intercooler pipes.',['turbocharger'],'Pro','$$$')]},
- {id:'s_white',t:'Thick white smoke, sweet smell',causes:[
-  c('Head gasket','Coolant dropping with no leak, bubbles in the reservoir, white sweet smoke. A combustion leak test confirms it.',['head gasket set','cylinder head bolts'],'Pro','$$$'),
-  c('Normal condensation','Thin white vapour on a cold morning that disappears when warm is normal.',[],'',''),
-  c('DPF regeneration (diesel)','Short bursts during regeneration can be normal.',[],'','')]},
- {id:'s_black',t:'Black smoke',causes:[
-  c('Dirty air filter','Pull the air filter: dark and clogged means replace.',['air filter'],'Easy','$'),
-  c('Leaking or worn injectors','Black smoke and rough idle, worse on diesels.',['fuel injectors','injector seals'],'Pro','$$'),
-  c('Faulty MAF sensor','Scan for MAF codes (P0100–P0104).',['MAF sensor'],'Easy','$')]}
-]},
-{id:'start',t:'Starting problems',icon:'🔑',items:[
- {id:'st_click',t:'Clicks but will not crank',causes:[
-  c('Weak battery','Headlights dim when you try to start. Measure: under 12.2 V when off means low.',['car battery'],'Easy','$$'),
-  c('Corroded terminals','Clean the terminals and tighten the clamps.',['battery terminals'],'Easy','$'),
-  c('Starter motor','Battery is good but you hear one click. Tapping the starter may get one more start.',['starter motor'],'Medium','$$')]},
- {id:'st_crank',t:'Cranks but will not start',causes:[
-  c('No fuel pressure','Turn the key to ON and listen for the fuel pump humming for 2 seconds.',['fuel pump','fuel pump relay','fuel filter'],'Medium','$$'),
-  c('Crankshaft position sensor','Rev counter does not move while cranking.',['crankshaft position sensor'],'Easy','$'),
-  c('Immobiliser / key','Security light flashing. Try the spare key.',['key transponder','key battery'],'Easy','$')]},
- {id:'st_slow',t:'Cranks slowly',causes:[
-  c('Battery going weak','Battery older than 4–5 years. Get a free load test at a parts shop.',['car battery'],'Easy','$$'),
-  c('Bad earth strap','Check the engine-to-body earth cable for corrosion.',['ground strap'],'Easy','$')]},
- {id:'st_key',t:'Key will not turn / steering locked',causes:[
-  c('Steering lock under tension','Wiggle the steering wheel while turning the key.',[],'Easy',''),
-  c('Worn key or ignition barrel','Try the spare key.',['ignition lock cylinder'],'Medium','$$'),
-  c('Electronic steering lock','No motor sound when turning the key (some European cars).',['electronic steering lock module'],'Medium','$$$')]}
-]},
-{id:'drive',t:'How it drives',icon:'🛞',items:[
- {id:'d_vib_speed',t:'Vibration at higher speed',causes:[
-  c('Wheel balance','Vibration in the steering wheel at 90–120 km/h. A tyre shop can balance them.',['wheel balancing'],'Easy','$'),
-  c('Bent rim or tyre bulge','Look at each tyre for bulges and spin the wheel to see wobble.',['tyre','wheel rim'],'Easy','$$'),
-  c('Worn inner CV joint / driveshaft','Vibration under acceleration that goes away when coasting.',['CV joint / driveshaft'],'Medium','$$')]},
- {id:'d_vib_brake',t:'Vibration when braking',causes:[
-  c('Warped brake discs','Steering wheel shakes when braking from speed.',['brake discs (rotors)','brake pads'],'Easy','$$')]},
- {id:'d_vib_idle',t:'Vibration at idle',causes:[
-  c('Engine mounts','Watch the engine rock while shifting between D and R with the brake held.',['engine mount'],'Medium','$$'),
-  c('Misfire','Scan for misfire codes.',['ignition coil','spark plugs'],'Easy','$')]},
- {id:'d_pull',t:'Pulls to one side',causes:[
-  c('Tyre pressure','Check all four pressures against the sticker in the door frame.',[],'Easy',''),
-  c('Wheel alignment','Uneven tyre wear on one edge.',['wheel alignment'],'Easy','$'),
-  c('Sticking brake caliper','Pulls more when braking; one wheel hot.',['brake caliper'],'Medium','$$')]},
- {id:'d_shift',t:'Harsh shifts or slipping',causes:[
-  c('Low or old gearbox fluid','Check level and condition: dark or burnt smell means change it.',['transmission fluid (ATF / CVT fluid)'],'Medium','$'),
-  c('Shift solenoid','Scan gearbox codes.',['transmission solenoid'],'Pro','$$'),
-  c('Worn clutch (manual)','Revs rise in a high gear without speeding up.',['clutch kit'],'Pro','$$')]},
- {id:'d_judder',t:'Shudder when pulling away',causes:[
-  c('Clutch judder (manual or dual-clutch)','Shudder in 1st gear from a stop.',['clutch kit','dual mass flywheel'],'Pro','$$$'),
-  c('Engine or gearbox mounts','Clunk and shudder on take-off.',['engine mount','transmission mount'],'Medium','$$'),
-  c('Torque converter / CVT','Automatic shudder on light throttle.',['transmission fluid (ATF / CVT fluid)','torque converter'],'Pro','$$$')]},
- {id:'d_misfire',t:'Rough idle or misfiring',causes:[
-  c('Ignition coil or spark plugs','Scan for P0301–P0306 and swap coils between cylinders.',['ignition coil','spark plugs'],'Easy','$'),
-  c('Vacuum leak','Hissing; lean codes P0171/P0174.',['vacuum hose','intake manifold gasket'],'Easy','$'),
-  c('Dirty throttle body','Idle hunting up and down. Clean with throttle body cleaner.',['throttle body cleaner'],'Easy','$')]},
- {id:'d_power',t:'Loss of power',causes:[
-  c('Clogged air filter','Pull and inspect the air filter.',['air filter'],'Easy','$'),
-  c('Fuel filter or pump','Power drops at high speed or uphill.',['fuel filter','fuel pump'],'Medium','$$'),
-  c('Turbo boost leak or limp mode','Scan codes; look for split boost hoses.',['intercooler hose','turbocharger'],'Medium','$$')]},
- {id:'d_ac',t:'AC not blowing cold',causes:[
-  c('Low refrigerant (leak)','A shop can test pressure and add UV dye to find the leak.',['AC refrigerant','AC O-ring kit'],'Medium','$'),
-  c('Compressor clutch not engaging','Engine on, AC max: the front plate of the compressor should spin.',['AC compressor clutch relay','AC compressor'],'Medium','$$'),
-  c('Blocked cabin filter or condenser','Weak airflow or condenser full of dirt.',['cabin air filter','AC condenser'],'Easy','$')]},
- {id:'d_oilburn',t:'Using oil between changes',causes:[
-  c('External leak','Look under the car for drips first.',['valve cover gasket','oil pan gasket'],'Easy','$'),
-  c('PCV valve','A cheap first fix before anything major.',['PCV valve'],'Easy','$'),
-  c('Worn rings or valve seals','Blue smoke and sooty plugs.',['piston ring set','valve stem seals'],'Pro','$$$')]}
-]}
-];
-const SYMPTOMS = {}; SYMPTOM_GROUPS.forEach(g=>g.items.forEach(s=>{ s.group=g.id; SYMPTOMS[s.id]=s; }));
+<section id="try" class="alt center">
+  <div class="wrap reveal">
+    <p class="eyebrow">Try it — no sign-up</p>
+    <h2>What's your car known for?</h2>
+    <p class="sub">Pick your model and see its weak spots right now.</p>
+    <div class="demo">
+      <div class="row">
+        <select id="d-model" aria-label="Choose your car"><option value="">Choose your car…</option></select>
+        <select id="d-year" aria-label="Year"><option value="">Any year</option></select>
+      </div>
+      <div class="demo-out" id="d-out"><p class="demo-more">Your car's weak spots will show up here.</p></div>
+    </div>
+  </div>
+</section>
 
-</script>
+<section>
+  <div class="wrap reveal center">
+    <h2>Why Revspot?</h2>
+    <p class="sub">Most car apps guess with generic AI. Revspot starts with what your exact model is known for.</p>
+    <div class="cmpwrap"><table class="cmp">
+      <thead><tr><th></th><th class="us">Revspot</th><th>Generic AI apps</th><th>Forums &amp; videos</th></tr></thead>
+      <tbody>
+        <tr><td>Starts with your model's known problems</td><td class="yes">✓</td><td class="no">—</td><td class="no">Sometimes</td></tr>
+        <tr><td>Step-by-step checks to confirm or rule out</td><td class="yes">✓</td><td class="no">Varies</td><td class="no">—</td></tr>
+        <tr><td>Exact part name + where to buy</td><td class="yes">✓</td><td class="no">Varies</td><td class="no">—</td></tr>
+        <tr><td>Saves your cars and diagnosis history</td><td class="yes">✓</td><td class="no">Varies</td><td class="no">—</td></tr>
+        <tr><td>Free to start, no subscription wall</td><td class="yes">✓</td><td class="no">Often paid</td><td class="yes">✓</td></tr>
+      </tbody>
+    </table></div>
+    <h3 style="margin-top:56px">Covered models</h3>
+    <div class="models" id="models"></div>
+  </div>
+</section>
+
+<section id="faq" class="alt">
+  <div class="wrap reveal">
+    <h2 class="center">Questions</h2>
+    <div class="faq">
+      <details><summary>Is Revspot free?</summary><p>Yes. Creating an account, adding cars, checking weak points and finding parts are all free.</p></details>
+      <details><summary>Does it replace a mechanic?</summary><p>No. Revspot helps you understand what's likely wrong and what to ask for, so you walk into the garage informed. Always have safety-critical work (brakes, steering, suspension) checked by a qualified mechanic.</p></details>
+      <details><summary>My car isn't listed. Can I still use it?</summary><p>Yes. Add it as "not listed" and use Dig deeper: pick what you hear, see, smell or feel to get the most likely causes and the parts involved. More models are added regularly.</p></details>
+      <details><summary>How do I know the part fits?</summary><p>Revspot gives you the exact part name and searches for your car. Before buying, confirm fitment with your VIN (chassis number), because parts can change within the same model year.</p></details>
+      <details><summary>Do I need an OBD scanner?</summary><p>No. Most checks only need your eyes, ears and hands. A cheap OBD2 reader helps for warning lights, and Revspot tells you which codes to look for.</p></details>
+      <details><summary>What happens to my data?</summary><p>Your cars and diagnosis log are private to your account. Your email is only used to confirm your account and reset your password.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final center">
+  <div class="wrap reveal">
+    <h2>Stop guessing.<br>Start with the weak spots.</h2>
+    <p class="sub">Add your car in under a minute.</p>
+    <a class="pill lg" href="app/#/signup">Get started — it's free</a>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <span>© <span id="yr"></span> Revspot. General guidance only — always confirm a fault and part fitment with a qualified mechanic.</span>
+  <span><a href="app/">Open app</a> · <a href="#faq">FAQ</a></span>
+</div></footer>
+
+<script src="data.js"></script>
 <script>
 "use strict";
-const SUPABASE_URL = 'https://asluondpnvgnmfcqglax.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_oO415oKguzixLSZjCXBUOQ_htgR0raq';
-const CDNS = ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
-const SITE_URL = location.origin + location.pathname;
-const $app = document.getElementById('app');
-const $sheet = document.getElementById('sheet');
-let sb = null, session = null, cars = [], diags = [], loaded = false, recovering = false;
-const ui = { authTab:'login', open:{}, authMsg:null };
-
-/* ---------- helpers ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const modelById = id => MODELS.find(m => m.id === id);
-const MAKES = [...new Set(MODELS.map(m => m.make))].sort();
-const sevLabel = s => s === 3 ? 'High risk' : s === 2 ? 'Medium risk' : 'Low risk';
-const STATUS = {suspected:'Maybe', confirmed:'Found it', ruled_out:'Ruled out', fixed:'Fixed'};
-const fmtKm = n => n == null ? '' : Number(n).toLocaleString() + ' km';
-const carName = c => [c.year, c.make, c.model].filter(Boolean).join(' ');
-const carIcon = c => { const m = (c.make||'').toLowerCase(); return /hilux|f-150/i.test(c.model||'') ? '🛻' : /tucson|sportage|qashqai|rogue/i.test(c.model||'') ? '🚙' : m ? '🚗' : '🚗'; };
-function toast(text, kind='ok'){ const d=document.createElement('div'); d.className='msg '+kind; d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;box-shadow:0 6px 24px rgba(0,0,0,.15);max-width:90vw'; d.textContent=text; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
-function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
-function friendly(err){
-  const m = (err && (err.message || err.error_description || err.error)) || String(err || '');
-  if (/failed to fetch|networkerror|load failed|network request failed/i.test(m)) return "Can't reach the server. Check your internet connection and try again.";
-  if (/invalid login|invalid_credentials/i.test(m)) return 'Wrong username/email or password.';
-  if (/email_not_confirmed|not confirmed/i.test(m)) return 'Please confirm your email first — check your inbox for the link.';
-  if (/rate|too many/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
-  if (/already registered|already exists/i.test(m)) return 'An account with this email already exists. Try logging in.';
-  if (/database error saving new user|valid username/i.test(m)) return 'That username is taken or not allowed. Try another one.';
-  if (/password should be|at least/i.test(m)) return 'Password must be at least 8 characters.';
-  return m || 'Something went wrong. Please try again.';
-}
-function wpYearFit(w, car){ if (!car.year || !w.y) return true; return car.year >= w.y[0] - 1 && car.year <= w.y[1] + 1; }
-function latestDiag(carId, source, refId){ return diags.find(d => d.car_id === carId && d.source === source && d.ref_id === refId); }
-
-/* ---------- boot ---------- */
-async function boot(){
-  for (const src of CDNS) { try { await loadScript(src); if (window.supabase) break; } catch(e){} }
-  if (!window.supabase) { $app.innerHTML = `<div class="card empty"><div class="e">📡</div><h2>Can't connect</h2><p class="muted">Carwise couldn't load. Check your internet connection and refresh the page.</p><button class="btn" onclick="location.reload()">Try again</button></div>`; return; }
-  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
-  sb.auth.onAuthStateChange((event, s) => {
-    if (event === 'PASSWORD_RECOVERY') { recovering = true; session = s; render(); return; }
-    const was = session && session.user && session.user.id;
-    session = s;
-    const now = s && s.user && s.user.id;
-    if (was !== now) { cars = []; diags = []; loaded = false; if (now) loadData(); else render(); }
-  });
-  try { const { data } = await sb.auth.getSession(); session = data.session; } catch(e){ session = null; }
-  if (session) await loadData(); else render();
-  window.addEventListener('hashchange', render);
-}
-async function loadData(){
-  if (!session) return render();
-  try {
-    const [c, d] = await Promise.all([
-      sb.from('cars').select('*').order('created_at', { ascending:false }),
-      sb.from('diagnoses').select('*').order('updated_at', { ascending:false })
-    ]);
-    if (c.error) throw c.error; if (d.error) throw d.error;
-    cars = c.data || []; diags = d.data || []; loaded = true;
-  } catch(e){ loaded = true; toast(friendly(e), 'err'); }
-  render();
-}
-
-/* ---------- router ---------- */
-function route(){ const h = (location.hash || '#/').slice(2).split('/').filter(Boolean); return h; }
-function go(path){ location.hash = '#/' + path; }
-function render(){
-  const who = document.getElementById('who'), lo = document.getElementById('logout');
-  const uname = session && session.user && (session.user.user_metadata && session.user.user_metadata.username);
-  who.textContent = session && !recovering ? (uname ? '@' + uname : '') : '';
-  lo.classList.toggle('hidden', !session || recovering);
-  if (recovering) return renderRecovery();
-  if (!session) return renderAuth();
-  if (!loaded) { $app.innerHTML = '<div class="loading">Loading your garage…</div>'; return; }
-  const r = route();
-  window.scrollTo(0, 0);
-  if (r[0] === 'add') return renderCarForm(null);
-  if (r[0] === 'edit' && r[1]) return renderCarForm(cars.find(c => c.id === r[1]));
-  if (r[0] === 'car' && r[1]) {
-    const car = cars.find(c => c.id === r[1]);
-    if (!car) return renderGarage();
-    if (r[2] === 'deeper') return renderDeeper(car, r[3], r[4]);
-    return renderCar(car);
-  }
-  return renderGarage();
-}
-
-/* ---------- auth ---------- */
-function renderAuth(){
-  const t = ui.authTab, m = ui.authMsg;
-  $app.innerHTML = `
-  <section class="hero">
-    <h1>Know your car's weak spots before they cost you.</h1>
-    <p class="lead">Enter your car, see the problems it's known for, check them in minutes, and find the exact part.</p>
-    <div class="steps"><div><b>1</b>Add your car</div><div><b>2</b>Check its known weak points</div><div><b>3</b>Find the part to fix it</div></div>
-  </section>
-  <div class="card">
-    ${t === 'forgot' ? '' : `<div class="seg"><button type="button" data-act="tab" data-v="login" class="${t==='login'?'on':''}">Log in</button><button type="button" data-act="tab" data-v="signup" class="${t==='signup'?'on':''}">Create account</button></div>`}
-    ${m ? `<div class="msg ${m.kind}">${esc(m.text)}</div>` : ''}
-    ${t === 'login' ? `
-      <form id="f-login" novalidate>
-        <label for="l-id">Username or email</label><input id="l-id" autocomplete="username" required>
-        <label for="l-pw">Password</label><input id="l-pw" type="password" autocomplete="current-password" required>
-        <button class="btn block" style="margin-top:18px" type="submit">Log in</button>
-        <div style="text-align:center;margin-top:10px"><button type="button" class="btn ghost sm" data-act="tab" data-v="forgot">Forgot password?</button></div>
-      </form>` : t === 'signup' ? `
-      <form id="f-signup" novalidate>
-        <label for="s-user">Username</label><input id="s-user" autocomplete="username" maxlength="20" placeholder="e.g. ahmed_92" required>
-        <div class="hint" id="s-user-hint">3–20 characters: lowercase letters, numbers or _</div>
-        <label for="s-email">Email</label><input id="s-email" type="email" autocomplete="email" required>
-        <div class="hint">Private. Only used to confirm your account and reset your password.</div>
-        <label for="s-pw">Password</label><input id="s-pw" type="password" autocomplete="new-password" minlength="8" required>
-        <div class="hint">At least 8 characters.</div>
-        <button class="btn block" style="margin-top:18px" type="submit">Create account</button>
-      </form>` : `
-      <h2 style="margin-top:6px">Reset your password</h2>
-      <form id="f-forgot" novalidate>
-        <label for="r-email">Your account email</label><input id="r-email" type="email" autocomplete="email" required>
-        <button class="btn block" style="margin-top:18px" type="submit">Send reset link</button>
-        <div style="text-align:center;margin-top:10px"><button type="button" class="btn ghost sm" data-act="tab" data-v="login">Back to log in</button></div>
-      </form>`}
-  </div>
-  <p class="foot">Carwise gives general guidance only. Always confirm a fault and part fitment with a qualified mechanic.</p>`;
-  const su = document.getElementById('s-user');
-  if (su) {
-    let timer;
-    su.addEventListener('input', () => {
-      su.value = su.value.toLowerCase().replace(/\s/g, '');
-      const v = su.value, hint = document.getElementById('s-user-hint');
-      clearTimeout(timer);
-      if (!/^[a-z0-9_]{3,20}$/.test(v)) { hint.className = 'hint' + (v ? ' err' : ''); hint.textContent = '3–20 characters: lowercase letters, numbers or _'; return; }
-      hint.className = 'hint'; hint.textContent = 'Checking…';
-      timer = setTimeout(async () => {
-        try { const { data, error } = await sb.rpc('username_available', { p_username: v });
-          if (su.value !== v) return;
-          if (error) throw error;
-          hint.className = 'hint ' + (data ? 'ok' : 'err'); hint.textContent = data ? '✓ Available' : 'That username is taken';
-        } catch(e){ hint.className = 'hint'; hint.textContent = ''; }
-      }, 350);
-    });
-  }
-}
-async function doLogin(form){
-  const id = form.querySelector('#l-id').value.trim(), pw = form.querySelector('#l-pw').value;
-  if (!id || !pw) return setAuthMsg('Enter your username or email and password.', 'err');
-  busy(form, true);
-  try {
-    if (id.includes('@')) {
-      const { error } = await sb.auth.signInWithPassword({ email: id, password: pw });
-      if (error) throw error;
-    } else {
-      const { data, error } = await sb.functions.invoke('login', { body: { username: id.toLowerCase(), password: pw } });
-      if (error) {
-        let code = '';
-        try { const j = await error.context.json(); code = j.error; } catch(e){ code = error.message; }
-        throw new Error(code || 'invalid_credentials');
-      }
-      if (!data || !data.session) throw new Error('invalid_credentials');
-      const { error: e2 } = await sb.auth.setSession(data.session);
-      if (e2) throw e2;
-    }
-    ui.authMsg = null;
-  } catch(e){ busy(form, false); setAuthMsg(friendly(e), 'err'); }
-}
-async function doSignup(form){
-  const u = form.querySelector('#s-user').value.trim().toLowerCase(), em = form.querySelector('#s-email').value.trim(), pw = form.querySelector('#s-pw').value;
-  if (!/^[a-z0-9_]{3,20}$/.test(u)) return setAuthMsg('Choose a username of 3–20 lowercase letters, numbers or _.', 'err');
-  if (!/^\S+@\S+\.\S+$/.test(em)) return setAuthMsg('Enter a valid email address.', 'err');
-  if (pw.length < 8) return setAuthMsg('Password must be at least 8 characters.', 'err');
-  busy(form, true);
-  try {
-    const { data: avail } = await sb.rpc('username_available', { p_username: u });
-    if (avail === false) throw new Error('That username is taken. Try another one.');
-    const { data, error } = await sb.auth.signUp({ email: em, password: pw, options: { data: { username: u }, emailRedirectTo: SITE_URL } });
-    if (error) throw error;
-    if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error('already registered');
-    if (!data.session) { ui.authTab = 'login'; setAuthMsg('Account created! Check your email and click the link to confirm, then log in.', 'ok'); }
-  } catch(e){ busy(form, false); setAuthMsg(friendly(e), 'err'); }
-}
-async function doForgot(form){
-  const em = form.querySelector('#r-email').value.trim();
-  if (!/^\S+@\S+\.\S+$/.test(em)) return setAuthMsg('Enter a valid email address.', 'err');
-  busy(form, true);
-  try { const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: SITE_URL }); if (error) throw error;
-    ui.authTab = 'login'; setAuthMsg('If that email has an account, a reset link is on its way.', 'ok');
-  } catch(e){ busy(form, false); setAuthMsg(friendly(e), 'err'); }
-}
-function renderRecovery(){
-  $app.innerHTML = `<h1>Choose a new password</h1><div class="card"><form id="f-newpw" novalidate>
-    <label for="n-pw">New password</label><input id="n-pw" type="password" autocomplete="new-password" minlength="8">
-    <div class="hint">At least 8 characters.</div><div id="n-msg"></div>
-    <button class="btn block" style="margin-top:18px" type="submit">Save password</button></form></div>`;
-}
-function setAuthMsg(text, kind){ ui.authMsg = { text, kind }; renderAuth(); }
-function busy(form, on){ form.querySelectorAll('button,input').forEach(el => el.disabled = on); }
-
-/* ---------- garage ---------- */
-function renderGarage(){
-  const open = id => diags.filter(d => d.car_id === id && (d.status === 'confirmed' || d.status === 'suspected')).length;
-  $app.innerHTML = `
-  <h1>My cars</h1>
-  <p class="lead">Pick a car to see its weak points or work out a problem.</p>
-  ${cars.length ? cars.map(c => `
-    <div class="card carcard" data-act="open-car" data-id="${esc(c.id)}" role="button" tabindex="0">
-      <div class="ic">${carIcon(c)}</div>
-      <div class="meta"><h3>${esc(c.nickname || carName(c))}</h3>
-        <div class="muted small">${esc(c.nickname ? carName(c) : '')}${c.nickname && c.mileage_km != null ? ' · ' : ''}${esc(fmtKm(c.mileage_km))}${c.engine ? ' · ' + esc(c.engine) : ''}</div></div>
-      ${open(c.id) ? `<span class="pill st-suspected">${open(c.id)} open</span>` : ''}
-      <span class="chev">›</span>
-    </div>`).join('') : `
-    <div class="card empty"><div class="e">🚗</div><h2 style="margin-top:8px">Add your first car</h2>
-    <p class="muted">We'll show the problems your model is known for and how to check each one.</p></div>`}
-  <button class="btn block" style="margin-top:8px" data-act="add-car">+ Add a car</button>
-  <p class="foot">Carwise gives general guidance only. Always confirm a fault and part fitment with a qualified mechanic.</p>`;
-}
-
-/* ---------- car form ---------- */
-function renderCarForm(car){
-  const editing = !!car;
-  const m = car && car.model_id ? modelById(car.model_id) : null;
-  const make = car ? (m ? m.make : '__other') : '';
-  $app.innerHTML = `
-  <button class="back" data-act="back">‹ Back</button>
-  <h1>${editing ? 'Edit car' : 'Add a car'}</h1>
-  <div class="card"><form id="f-car" novalidate>
-    <label for="c-make">Make</label>
-    <select id="c-make"><option value="">Choose a make</option>${MAKES.map(x => `<option ${make===x?'selected':''}>${esc(x)}</option>`).join('')}<option value="__other" ${make==='__other'?'selected':''}>Other / not listed</option></select>
-    <div id="c-model-wrap"></div>
-    <div class="grid2">
-      <div><label for="c-year">Year</label><input id="c-year" type="number" inputmode="numeric" min="1950" max="2100" value="${esc(car && car.year || '')}" placeholder="e.g. 2015"></div>
-      <div><label for="c-km">Mileage (km)</label><input id="c-km" type="number" inputmode="numeric" min="0" value="${esc(car && car.mileage_km != null ? car.mileage_km : '')}" placeholder="e.g. 120000"></div>
-    </div>
-    <label for="c-engine">Engine <span class="muted">(optional)</span></label><input id="c-engine" maxlength="60" value="${esc(car && car.engine || '')}" placeholder="e.g. 1.6 petrol, automatic">
-    <label for="c-nick">Nickname <span class="muted">(optional)</span></label><input id="c-nick" maxlength="40" value="${esc(car && car.nickname || '')}" placeholder="e.g. Dad's car">
-    <div id="c-msg"></div>
-    <button class="btn block" style="margin-top:20px" type="submit">${editing ? 'Save changes' : 'Add car'}</button>
-  </form></div>`;
-  const sel = document.getElementById('c-make');
-  const drawModels = () => {
-    const v = sel.value, wrap = document.getElementById('c-model-wrap');
-    if (!v) { wrap.innerHTML = ''; return; }
-    if (v === '__other') {
-      wrap.innerHTML = `<div class="grid2"><div><label for="c-omake">Make</label><input id="c-omake" maxlength="40" value="${esc(car && !m ? car.make : '')}"></div><div><label for="c-omodel">Model</label><input id="c-omodel" maxlength="60" value="${esc(car && !m ? car.model : '')}"></div></div>
-      <div class="hint">We don't have weak-point notes for this model yet, but you can still diagnose by symptom.</div>`;
-      return;
-    }
-    const opts = MODELS.filter(x => x.make === v);
-    wrap.innerHTML = `<label for="c-model">Model</label><select id="c-model">${opts.map(x => `<option value="${esc(x.id)}" ${m && m.id===x.id?'selected':''}>${esc(x.model)} (${x.from}–${x.to})</option>`).join('')}<option value="__other">My model is not listed</option></select><div id="c-model-other"></div>`;
-    const ms = document.getElementById('c-model');
-    const drawOther = () => { document.getElementById('c-model-other').innerHTML = ms.value === '__other' ? `<label for="c-omodel">Model name</label><input id="c-omodel" maxlength="60" value="${esc(car && !m ? car.model : '')}">` : ''; };
-    if (car && !m && car.make === v) ms.value = '__other';
-    ms.addEventListener('change', drawOther); drawOther();
-  };
-  sel.addEventListener('change', drawModels); drawModels();
-}
-async function saveCar(form){
-  const r = route(), editing = r[0] === 'edit' ? cars.find(c => c.id === r[1]) : null;
-  const msg = t => document.getElementById('c-msg').innerHTML = `<div class="msg err">${esc(t)}</div>`;
-  const mk = form.querySelector('#c-make').value;
-  let row = {};
-  if (!mk) return msg('Choose a make.');
-  if (mk === '__other') {
-    row.make = (form.querySelector('#c-omake') || {}).value?.trim(); row.model = (form.querySelector('#c-omodel') || {}).value?.trim(); row.model_id = null;
-  } else {
-    const mid = form.querySelector('#c-model').value;
-    if (mid === '__other') { row.make = mk; row.model = (form.querySelector('#c-omodel') || {}).value?.trim(); row.model_id = null; }
-    else { const m = modelById(mid); row.make = m.make; row.model = m.model; row.model_id = m.id; }
-  }
-  if (!row.make || !row.model) return msg('Enter the make and model.');
-  const yr = form.querySelector('#c-year').value, km = form.querySelector('#c-km').value;
-  row.year = yr ? parseInt(yr, 10) : null; row.mileage_km = km ? parseInt(km, 10) : null;
-  if (row.year != null && (row.year < 1950 || row.year > new Date().getFullYear() + 1)) return msg('Enter a valid year.');
-  if (row.mileage_km != null && (row.mileage_km < 0 || row.mileage_km > 3000000)) return msg('Enter a valid mileage.');
-  row.engine = form.querySelector('#c-engine').value.trim() || null;
-  row.nickname = form.querySelector('#c-nick').value.trim() || null;
-  busy(form, true);
-  try {
-    if (editing) {
-      const { data, error } = await sb.from('cars').update(row).eq('id', editing.id).select().single();
-      if (error) throw error; Object.assign(editing, data); toast('Saved'); go('car/' + editing.id);
-    } else {
-      const { data, error } = await sb.from('cars').insert(row).select().single();
-      if (error) throw error; cars.unshift(data); go('car/' + data.id);
-    }
-  } catch(e){ busy(form, false); msg(friendly(e)); }
-}
-
-/* ---------- car page ---------- */
-function renderCar(car){
-  const m = car.model_id ? modelById(car.model_id) : null;
-  const wps = m ? m.wps.map(id => WP[id]).filter(Boolean) : [];
-  wps.sort((a, b) => (wpYearFit(b, car) - wpYearFit(a, car)) || (b.sev - a.sev));
-  const mine = diags.filter(d => d.car_id === car.id);
-  $app.innerHTML = `
-  <button class="back" data-act="home">‹ My cars</button>
-  <div class="card" style="margin-top:14px">
-    <div class="carcard" style="cursor:default"><div class="ic">${carIcon(car)}</div>
-      <div class="meta"><h3 style="font-size:20px">${esc(car.nickname || carName(car))}</h3>
-      <div class="kv">${car.nickname ? `<span>${esc(carName(car))}</span>` : ''}${car.mileage_km != null ? `<span>${esc(fmtKm(car.mileage_km))}</span>` : ''}${car.engine ? `<span>${esc(car.engine)}</span>` : ''}</div></div>
-      <button class="btn sec sm" data-act="edit-car" data-id="${esc(car.id)}">Edit</button></div>
-  </div>
-  ${m ? `
-    <h2>Known weak points</h2>
-    <p class="muted small" style="margin-top:-4px">Problems commonly reported on the ${esc(m.make)} ${esc(m.model)}. Tap one to see how to check it.</p>
-    ${wps.map(w => wpCard(w, car)).join('')}
-  ` : `<div class="card"><h3>No weak-point notes for this model yet</h3><p class="muted small" style="margin-bottom:0">Tell us what you're noticing and we'll narrow it down by symptom.</p></div>`}
-  <div class="card" style="text-align:center;margin-top:20px">
-    <h3>${m ? 'None of these match?' : 'What are you noticing?'}</h3>
-    <p class="muted small">Dig deeper by what you can hear, see, smell or feel.</p>
-    <button class="btn block" data-act="deeper" data-id="${esc(car.id)}">🔎 Dig deeper by symptom</button>
-  </div>
-  ${mine.length ? `<h2>Diagnosis log</h2><div class="card">${mine.map(d => `
-    <div class="diag"><div class="t"><div style="font-weight:600">${esc(d.title)}</div>${d.part ? `<div class="muted small">Part: ${esc(d.part)}</div>` : ''}</div>
-      <select data-act="set-status" data-id="${esc(d.id)}" aria-label="Status">${Object.keys(STATUS).map(k => `<option value="${k}" ${d.status===k?'selected':''}>${STATUS[k]}</option>`).join('')}</select>
-      <button class="x" data-act="del-diag" data-id="${esc(d.id)}" aria-label="Remove">×</button></div>`).join('')}</div>` : ''}
-  <div style="text-align:center;margin-top:30px"><button class="btn danger sm" data-act="del-car" data-id="${esc(car.id)}">Delete this car</button></div>`;
-}
-function wpCard(w, car){
-  const open = ui.open[car.id + w.id];
-  const d = latestDiag(car.id, 'weakpoint', w.id);
-  const fits = wpYearFit(w, car);
-  return `<div class="card wp ${fits ? '' : 'dim'}" id="wp-${esc(w.id)}">
-    <button class="hd" type="button" data-act="toggle" data-k="${esc(car.id + w.id)}" aria-expanded="${open ? 'true' : 'false'}">
-      <div class="t"><div class="row" style="gap:6px;margin-bottom:4px"><span class="pill sev${w.sev}">${sevLabel(w.sev)}</span><span class="muted small">${esc(w.sys)}</span>${d ? `<span class="pill st-${d.status}">${STATUS[d.status]}</span>` : ''}</div>
-        <h3>${esc(w.t)}</h3>
-        <div class="muted small">${w.yn ? esc(w.yn) + ' · ' : ''}${w.y && w.y[1] < 2030 ? 'mostly ' + w.y[0] + '–' + w.y[1] : 'any year, high mileage'}${fits ? '' : ' · less likely for your year'}</div></div>
-      <span class="chev">${open ? '⌃' : '⌄'}</span>
-    </button>
-    ${open ? `<div class="bd">
-      <div class="sec-t">Signs to look for</div><ul class="clean">${w.signs.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
-      <div class="sec-t">How to check it</div><ol class="clean">${w.check.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
-      ${w.notIt ? `<div class="sec-t">Probably not this if…</div><p style="margin:0">${esc(w.notIt)}</p>` : ''}
-      <div class="sec-t">Fix</div><div class="kv"><span>DIY: <b>${esc(w.diy)}</b></span><span>Cost: <b>${esc(w.cost)}</b></span></div>
-      <div class="sec-t">Does this match your car?</div>
-      <div class="row">
-        <button class="btn good sm" data-act="mark" data-src="weakpoint" data-ref="${esc(w.id)}" data-st="confirmed">✓ Yes, that's it</button>
-        <button class="btn sec sm" data-act="mark" data-src="weakpoint" data-ref="${esc(w.id)}" data-st="suspected">Maybe</button>
-        <button class="btn sec sm" data-act="mark" data-src="weakpoint" data-ref="${esc(w.id)}" data-st="ruled_out">✕ Not it</button>
-        <button class="btn ghost sm" data-act="parts" data-src="weakpoint" data-ref="${esc(w.id)}">Find the part →</button>
-      </div>
-    </div>` : ''}
-  </div>`;
-}
-
-/* ---------- dig deeper ---------- */
-function renderDeeper(car, groupId, symId){
-  const base = 'car/' + car.id + '/deeper';
-  if (symId && SYMPTOMS[symId]) return renderSymptom(car, SYMPTOMS[symId]);
-  const g = SYMPTOM_GROUPS.find(x => x.id === groupId);
-  if (!g) {
-    $app.innerHTML = `<button class="back" data-act="nav" data-to="car/${esc(car.id)}">‹ ${esc(car.nickname || carName(car))}</button>
-      <h1>What are you noticing?</h1><p class="lead">Pick the closest one.</p>
-      <div class="tiles">${SYMPTOM_GROUPS.map(x => `<button class="tile" data-act="nav" data-to="${base}/${x.id}"><span class="e">${x.icon}</span><b>${esc(x.t)}</b></button>`).join('')}</div>`;
-    return;
-  }
-  $app.innerHTML = `<button class="back" data-act="nav" data-to="${base}">‹ Back</button>
-    <h1>${g.icon} ${esc(g.t)}</h1><p class="lead">Which sounds most like it?</p>
-    <div class="card list">${g.items.map(s => `<button class="item" data-act="nav" data-to="${base}/${g.id}/${s.id}"><span style="flex:1">${esc(s.t)}</span><span class="chev">›</span></button>`).join('')}</div>`;
-}
-function renderSymptom(car, s){
-  const m = car.model_id ? modelById(car.model_id) : null;
-  const matches = m ? m.wps.map(id => WP[id]).filter(w => w && w.tags.includes(s.id)) : [];
-  $app.innerHTML = `<button class="back" data-act="nav" data-to="car/${esc(car.id)}/deeper/${esc(s.group)}">‹ Back</button>
-    <h1>${esc(s.t)}</h1>
-    <p class="lead">Work through these from the top: the easiest and most likely checks come first.</p>
-    ${matches.length ? `<h2>Known on your ${esc(m.make)} ${esc(m.model)}</h2>${matches.map(w => wpCard(w, car)).join('')}` : ''}
-    <h2>${matches.length ? 'Other common causes' : 'Common causes'}</h2>
-    ${s.causes.map((c, i) => {
-      const ref = s.id + ':' + i, d = latestDiag(car.id, 'symptom', ref);
-      return `<div class="card">
-        <div class="row" style="gap:6px;margin-bottom:4px">${c.diy ? `<span class="muted small">DIY: ${esc(c.diy)}${c.cost ? ' · ' + esc(c.cost) : ''}</span>` : ''}${d ? `<span class="pill st-${d.status}">${STATUS[d.status]}</span>` : ''}</div>
-        <h3>${esc(c.t)}</h3>
-        <p style="margin:8px 0 0">${esc(c.check)}</p>
-        ${c.parts.length ? `<div class="row" style="margin-top:14px">
-          <button class="btn good sm" data-act="mark" data-src="symptom" data-ref="${esc(ref)}" data-st="confirmed">✓ That's it</button>
-          <button class="btn sec sm" data-act="mark" data-src="symptom" data-ref="${esc(ref)}" data-st="ruled_out">✕ Not it</button>
-          <button class="btn ghost sm" data-act="parts" data-src="symptom" data-ref="${esc(ref)}">Find the part →</button></div>` : ''}
-      </div>`; }).join('')}
-    <div class="card" style="text-align:center"><h3>Still not sure?</h3><p class="muted small">Try another symptom, or take these notes to a mechanic.</p>
-      <button class="btn sec" data-act="nav" data-to="car/${esc(car.id)}/deeper">Pick another symptom</button></div>`;
-}
-
-/* ---------- diagnosis + parts ---------- */
-function issueFor(src, ref){
-  if (src === 'weakpoint') { const w = WP[ref]; return w ? { title: w.t, parts: w.parts, diy: w.diy, cost: w.cost } : null; }
-  const [sid, i] = ref.split(':'); const s = SYMPTOMS[sid]; const c = s && s.causes[+i];
-  return c ? { title: c.t + ' — ' + s.t, parts: c.parts, diy: c.diy, cost: c.cost } : null;
-}
-async function mark(car, src, ref, status, part){
-  const is = issueFor(src, ref); if (!is) return null;
-  const ex = latestDiag(car.id, src, ref);
-  try {
-    if (ex) {
-      const upd = { status }; if (part !== undefined) upd.part = part;
-      const { data, error } = await sb.from('diagnoses').update(upd).eq('id', ex.id).select().single();
-      if (error) throw error; Object.assign(ex, data);
-      diags.splice(diags.indexOf(ex), 1); diags.unshift(ex);
-      return ex;
-    }
-    const row = { car_id: car.id, source: src, ref_id: ref, title: is.title.slice(0, 160), status, part: part || null };
-    const { data, error } = await sb.from('diagnoses').insert(row).select().single();
-    if (error) throw error; diags.unshift(data); return data;
-  } catch(e){ toast(friendly(e), 'err'); return null; }
-}
-function partLinks(q){
-  const e = encodeURIComponent(q);
-  return [
-    ['🛒', 'Amazon', 'https://www.amazon.com/s?k=' + e],
-    ['🏷️', 'eBay', 'https://www.ebay.com/sch/i.html?_nkw=' + e],
-    ['🔍', 'Google Shopping', 'https://www.google.com/search?tbm=shop&q=' + e],
-    ['📦', 'AliExpress', 'https://www.aliexpress.com/wholesale?SearchText=' + e],
-    ['🔢', 'Find OEM number', 'https://www.google.com/search?q=' + encodeURIComponent(q + ' OEM part number')],
-    ['▶️', 'How-to video', 'https://www.youtube.com/results?search_query=' + encodeURIComponent('how to replace ' + q)],
-    ['📍', 'Parts shops near me', 'https://www.google.com/maps/search/' + encodeURIComponent('auto parts store near me')]
-  ];
-}
-function openParts(car, src, ref){
-  const is = issueFor(src, ref); if (!is) return;
-  const d = latestDiag(car.id, src, ref);
-  let part = (d && d.part && is.parts.includes(d.part)) ? d.part : is.parts[0];
-  const carQ = [car.year, car.make, car.model.replace(/\s*\(.*?\)/, '').split(' / ')[0], car.engine].filter(Boolean).join(' ');
-  const draw = () => {
-    const q = carQ + ' ' + part;
-    $sheet.innerHTML = `<div class="sheet-bg" data-act="close-sheet"><div class="sheet" role="dialog" aria-modal="true" aria-label="Find the part">
-      <div class="row"><h2 style="margin:0;flex:1">Find the part</h2><button class="x" data-act="close-sheet" aria-label="Close">×</button></div>
-      <p class="muted small" style="margin:4px 0 0">${esc(is.title)}</p>
-      <div class="sec-t">Which part?</div>
-      <div class="chips">${is.parts.map(p => `<button class="chip ${p===part?'on':''}" data-act="pick-part" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>
-      <label for="p-q">Search for</label><input id="p-q" value="${esc(q)}">
-      <div class="links" id="p-links">${partLinks(q).map(([i, n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span>${i}</span>${esc(n)}</a>`).join('')}</div>
-      <div class="msg info small" style="margin-top:16px">Before you buy, check the part fits using your VIN (chassis number). Parts can change within the same model year.</div>
-      ${is.diy ? `<div class="kv"><span>DIY: <b>${esc(is.diy)}</b></span><span>Cost: <b>${esc(is.cost)}</b></span></div>` : ''}
-      <button class="btn block" style="margin-top:16px" data-act="save-part">Save to my diagnosis log</button>
-    </div></div>`;
-    const qi = document.getElementById('p-q');
-    qi.addEventListener('input', () => { document.getElementById('p-links').innerHTML = partLinks(qi.value).map(([i, n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span>${i}</span>${esc(n)}</a>`).join(''); });
-  };
-  $sheet.onclick = async ev => {
-    const t = ev.target.closest('[data-act]'); if (!t) return;
-    if (t.dataset.act === 'close-sheet' && (t === ev.target || t.classList.contains('x'))) { $sheet.innerHTML = ''; $sheet.onclick = null; }
-    if (t.dataset.act === 'pick-part') { part = t.dataset.p; draw(); }
-    if (t.dataset.act === 'save-part') {
-      t.disabled = true;
-      const cur = latestDiag(car.id, src, ref);
-      const r = await mark(car, src, ref, cur ? (cur.status === 'ruled_out' ? 'confirmed' : cur.status) : 'confirmed', part);
-      if (r) { $sheet.innerHTML = ''; $sheet.onclick = null; toast('Saved to your diagnosis log'); render(); } else t.disabled = false;
-    }
-  };
-  draw();
-}
-
-/* ---------- events ---------- */
-document.addEventListener('submit', ev => {
-  ev.preventDefault();
-  const f = ev.target;
-  if (f.id === 'f-login') doLogin(f);
-  else if (f.id === 'f-signup') doSignup(f);
-  else if (f.id === 'f-forgot') doForgot(f);
-  else if (f.id === 'f-car') saveCar(f);
-  else if (f.id === 'f-newpw') (async () => {
-    const pw = f.querySelector('#n-pw').value, box = document.getElementById('n-msg');
-    if (pw.length < 8) { box.innerHTML = '<div class="msg err">Password must be at least 8 characters.</div>'; return; }
-    busy(f, true);
-    const { error } = await sb.auth.updateUser({ password: pw });
-    if (error) { busy(f, false); box.innerHTML = `<div class="msg err">${esc(friendly(error))}</div>`; return; }
-    recovering = false; history.replaceState(null, '', SITE_URL + '#/'); toast('Password updated'); loadData();
-  })();
+document.getElementById('yr').textContent = new Date().getFullYear();
+const dm = document.getElementById('d-model'), dy = document.getElementById('d-year'), out = document.getElementById('d-out');
+MODELS.slice().sort((a,b) => (a.make + a.model).localeCompare(b.make + b.model)).forEach(m => {
+  const o = document.createElement('option'); o.value = m.id; o.textContent = m.make + ' ' + m.model + ' (' + m.from + '–' + m.to + ')'; dm.appendChild(o);
 });
-$app.addEventListener('click', async ev => {
-  const t = ev.target.closest('[data-act]'); if (!t || t.tagName === 'SELECT') return;
-  const a = t.dataset.act, r = route(), car = r[0] === 'car' ? cars.find(c => c.id === r[1]) : null;
-  if (a === 'tab') { ui.authTab = t.dataset.v; ui.authMsg = null; renderAuth(); }
-  else if (a === 'open-car') go('car/' + t.dataset.id);
-  else if (a === 'add-car') go('add');
-  else if (a === 'edit-car') go('edit/' + t.dataset.id);
-  else if (a === 'home') go('');
-  else if (a === 'back') history.length > 1 ? history.back() : go('');
-  else if (a === 'nav') go(t.dataset.to);
-  else if (a === 'deeper') go('car/' + t.dataset.id + '/deeper');
-  else if (a === 'toggle') { ui.open[t.dataset.k] = !ui.open[t.dataset.k]; const y = window.scrollY; render(); window.scrollTo(0, y); }
-  else if (a === 'mark' && car) {
-    t.disabled = true;
-    const res = await mark(car, t.dataset.src, t.dataset.ref, t.dataset.st);
-    const y = window.scrollY; render(); window.scrollTo(0, y);
-    if (res && t.dataset.st === 'confirmed') openParts(car, t.dataset.src, t.dataset.ref);
-    else if (res && t.dataset.st === 'ruled_out') toast('Ruled out. Check the next one, or dig deeper.', 'info');
-  }
-  else if (a === 'parts' && car) openParts(car, t.dataset.src, t.dataset.ref);
-  else if (a === 'del-diag') {
-    const d = diags.find(x => x.id === t.dataset.id); if (!d) return;
-    const { error } = await sb.from('diagnoses').delete().eq('id', d.id);
-    if (error) return toast(friendly(error), 'err');
-    diags = diags.filter(x => x !== d); render();
-  }
-  else if (a === 'del-car') {
-    const c = cars.find(x => x.id === t.dataset.id); if (!c) return;
-    if (t.dataset.confirm !== '1') { t.dataset.confirm = '1'; t.textContent = 'Tap again to delete ' + (c.nickname || carName(c)) + ' and its log'; return; }
-    const { error } = await sb.from('cars').delete().eq('id', c.id);
-    if (error) return toast(friendly(error), 'err');
-    cars = cars.filter(x => x !== c); diags = diags.filter(x => x.car_id !== c.id); toast('Car deleted'); go('');
-  }
-});
-$app.addEventListener('change', async ev => {
-  const t = ev.target; if (t.dataset.act !== 'set-status') return;
-  const d = diags.find(x => x.id === t.dataset.id); if (!d) return;
-  const { data, error } = await sb.from('diagnoses').update({ status: t.value }).eq('id', d.id).select().single();
-  if (error) { toast(friendly(error), 'err'); t.value = d.status; return; }
-  Object.assign(d, data); render();
-});
-$app.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('[role=button]')) { ev.preventDefault(); ev.target.click(); } });
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $sheet.innerHTML) { $sheet.innerHTML = ''; $sheet.onclick = null; } });
-document.getElementById('logout').addEventListener('click', async () => { await sb.auth.signOut(); session = null; cars = []; diags = []; ui.authTab = 'login'; ui.authMsg = null; go(''); render(); });
-boot();
+document.getElementById('models').innerHTML = MODELS.map(m => '<span>' + esc(m.make + ' ' + m.model) + '</span>').join('');
+const sev = s => s === 3 ? ['t3','High risk'] : s === 2 ? ['t2','Medium risk'] : ['t1','Low risk'];
+function drawYears(){
+  const m = MODELS.find(x => x.id === dm.value);
+  dy.innerHTML = '<option value="">Any year</option>' + (m ? Array.from({length: m.to - m.from + 1}, (_, i) => m.to - i).map(y => '<option>' + y + '</option>').join('') : '');
+}
+function draw(){
+  const m = MODELS.find(x => x.id === dm.value);
+  if (!m) { out.innerHTML = '<p class="demo-more">Your car\'s weak spots will show up here.</p>'; return; }
+  const yr = parseInt(dy.value, 10);
+  const fits = w => !yr || !w.y || (yr >= w.y[0] - 1 && yr <= w.y[1] + 1);
+  const list = m.wps.map(id => WP[id]).filter(Boolean).sort((a,b) => (fits(b) - fits(a)) || (b.sev - a.sev));
+  out.innerHTML = list.map((w, i) => {
+    const [c, l] = sev(w.sev);
+    const years = w.y && w.y[1] < 2030 ? 'mostly ' + w.y[0] + '–' + w.y[1] : 'any year, high mileage';
+    return '<details class="dwp"' + (i === 0 ? ' open' : '') + '><summary><div class="t"><span class="tag ' + c + '">' + l + '</span> <span>' + esc(w.sys) + '</span><b>' + esc(w.t) + '</b><span>' + (w.yn ? esc(w.yn) + ' · ' : '') + years + (fits(w) ? '' : ' · less likely for your year') + '</span></div></summary>' +
+      '<div class="lbl">How to check it</div><ol>' + w.check.slice(0, 2).map(s => '<li>' + esc(s) + '</li>').join('') + '</ol></details>';
+  }).join('') + '<p class="demo-more">Save your car to get every check, the "dig deeper" guide and the part finder. <a href="app/#/signup">Create a free account ›</a></p>';
+}
+dm.addEventListener('change', () => { drawYears(); draw(); });
+dy.addEventListener('change', draw);
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 }) : null;
+document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
 </script>
 </body>
 </html>

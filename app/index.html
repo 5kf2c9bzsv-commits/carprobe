@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Revspot — Know your car's weak spots</title>
+<meta name="description" content="Enter your car, see its known weak points, check them in minutes and find the right part.">
+<meta name="theme-color" content="#f5f5f7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230071e3'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='white' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--accent:#0071e3;--accent-soft:#e8f1fc;--good:#1f8a3b;--good-soft:#e6f4ea;--warn:#b25000;--warn-soft:#fdf0e3;--bad:#c9302c;--bad-soft:#fbe9e8;--radius:18px;--shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--muted:#98989d;--line:#2c2c2e;--accent:#2997ff;--accent-soft:#0c2a4a;--good:#30d158;--good-soft:#0f2e19;--warn:#ff9f0a;--warn-soft:#3a2508;--bad:#ff453a;--bad-soft:#3b1210;--shadow:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px 80px}
+header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+header.top .in{max-width:720px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px}
+.brand{font-weight:700;font-size:19px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;color:var(--text)}
+.brand i{width:26px;height:26px;border-radius:7px;background:var(--accent);display:inline-grid;place-items:center;color:#fff;font-style:normal;font-size:14px}
+.spacer{flex:1}
+.who{color:var(--muted);font-size:14px}
+h1{font-size:32px;letter-spacing:-.025em;line-height:1.1;margin:28px 0 6px}
+h2{font-size:21px;letter-spacing:-.015em;margin:30px 0 10px}
+h3{font-size:17px;margin:0}
+p.lead{color:var(--muted);margin:0 0 20px;font-size:17px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin:12px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:980px;padding:11px 20px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;transition:opacity .15s,transform .1s;text-align:center}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.sec{background:var(--accent-soft);color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--accent);padding:8px 12px}
+.btn.danger{background:var(--bad-soft);color:var(--bad)}
+.btn.good{background:var(--good-soft);color:var(--good)}
+.btn.block{width:100%}
+.btn.sm{padding:7px 14px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}h1{font-size:28px}}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);outline:none;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.hint{font-size:13px;color:var(--muted);margin-top:5px}
+.hint.ok{color:var(--good)}.hint.err{color:var(--bad)}
+.msg{padding:12px 14px;border-radius:12px;margin:12px 0;font-size:15px}
+.msg.err{background:var(--bad-soft);color:var(--bad)}
+.msg.ok{background:var(--good-soft);color:var(--good)}
+.msg.info{background:var(--accent-soft);color:var(--accent)}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;margin:18px 0 4px}
+.seg button{flex:1;border:0;background:transparent;padding:9px;border-radius:9px;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:980px;letter-spacing:.01em;white-space:nowrap}
+.sev3{background:var(--bad-soft);color:var(--bad)}.sev2{background:var(--warn-soft);color:var(--warn)}.sev1{background:var(--good-soft);color:var(--good)}
+.st-confirmed{background:var(--bad-soft);color:var(--bad)}.st-suspected{background:var(--warn-soft);color:var(--warn)}.st-ruled_out{background:var(--line);color:var(--muted)}.st-fixed{background:var(--good-soft);color:var(--good)}
+.carcard{display:flex;align-items:center;gap:14px;cursor:pointer}
+.carcard .ic{width:48px;height:48px;border-radius:14px;background:var(--accent-soft);display:grid;place-items:center;font-size:24px;flex:none}
+.carcard .meta{flex:1;min-width:0}
+.chev{color:var(--muted);font-size:22px}
+.wp{padding:0;overflow:hidden}
+.wp .hd{padding:16px 18px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;width:100%;border:0;background:none;text-align:left}
+.wp .hd .t{flex:1}
+.wp .bd{padding:0 18px 18px;border-top:1px solid var(--line)}
+.wp.dim .hd .t h3{color:var(--muted)}
+.sec-t{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin:16px 0 6px}
+ul.clean,ol.clean{margin:0;padding-left:20px}
+ul.clean li,ol.clean li{margin:4px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:980px;padding:7px 13px;font-size:14px;cursor:pointer}
+.chip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;cursor:pointer;border:0;text-align:left}
+.tile .e{font-size:28px;display:block;margin-bottom:8px}
+.list button.item{display:flex;width:100%;align-items:center;gap:10px;padding:15px 18px;border:0;background:none;border-top:1px solid var(--line);text-align:left;cursor:pointer}
+.list button.item:first-child{border-top:0}
+.list{padding:0;overflow:hidden}
+.back{display:inline-flex;align-items:center;gap:4px;margin-top:18px;font-weight:500;cursor:pointer;background:none;border:0;color:var(--accent);padding:0}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.links a{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:14px;background:var(--bg);font-weight:600;font-size:15px;color:var(--text)}
+.links a span{font-size:18px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:22px}}
+@keyframes fade{from{opacity:0}}
+.empty{text-align:center;padding:36px 18px}
+.empty .e{font-size:44px}
+.hero{padding:10px 0 0}
+.hero .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.hero .steps div{background:var(--card);border-radius:14px;padding:14px;font-size:14px;box-shadow:var(--shadow)}
+.hero .steps b{display:block;font-size:20px;margin-bottom:4px}
+@media (max-width:520px){.hero .steps{grid-template-columns:1fr}}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:40px}
+.loading{display:grid;place-items:center;min-height:60vh;color:var(--muted)}
+.hidden{display:none!important}
+.kv{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.diag{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.diag:first-child{border-top:0}
+.diag .t{flex:1;min-width:0}
+.diag select{width:auto;padding:6px 30px 6px 10px;font-size:13px;border-radius:9px}
+.x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="#/"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:26px;height:26px"><rect width="64" height="64" rx="15" fill="#0071e3"/><circle cx="32" cy="32" r="17" fill="none" stroke="#fff" stroke-width="5"/><circle cx="32" cy="32" r="6" fill="#fff"/></svg>Revspot</a>
+  <div class="spacer"></div>
+  <span class="who" id="who"></span>
+  <button class="btn ghost sm hidden" id="logout" type="button">Log out</button>
+</div></header>
+<main class="wrap" id="app"><div class="loading">Loading…</div></main>
+<div id="sheet"></div>
+
+<script src="../data.js"></script>
+<script>
+"use strict";
+const SUPABASE_URL = 'https://asluondpnvgnmfcqglax.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_oO415oKguzixLSZjCXBUOQ_htgR0raq';
+const CDNS = ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
+const SITE_URL = location.origin + location.pathname;
+const $app = document.getElementById('app');
+const $sheet = document.getElementById('sheet');
+let sb = null, session = null, cars = [], diags = [], loaded = false, recovering = false;
+const ui = { authTab: /^#\/signup/.test(location.hash) ? 'signup' : 'login', open:{}, authMsg:null };
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const modelById = id => MODELS.find(m => m.id === id);
+const MAKES = [...new Set(MODELS.map(m => m.make))].sort();
+const sevLabel = s => s === 3 ? 'High risk' : s === 2 ? 'Medium risk' : 'Low risk';
+const STATUS = {suspected:'Maybe', confirmed:'Found it', ruled_out:'Ruled out', fixed:'Fixed'};
+const fmtKm = n => n == null ? '' : Number(n).toLocaleString() + ' km';
+const carName = c => [c.year, c.make, c.model].filter(Boolean).join(' ');
+const carIcon = c => { const m = (c.make||'').toLowerCase(); return /hilux|f-150/i.test(c.model||'') ? '🛻' : /tucson|sportage|qashqai|rogue/i.test(c.model||'') ? '🚙' : m ? '🚗' : '🚗'; };
+function toast(text, kind='ok'){ const d=document.createElement('div'); d.className='msg '+kind; d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;box-shadow:0 6px 24px rgba(0,0,0,.15);max-width:90vw'; d.textContent=text; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+function friendly(err){
+  const m = (err && (err.message || err.error_description || err.error)) || String(err || '');
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(m)) return "Can't reach the server. Check your internet connection and try again.";
+  if (/invalid login|invalid_credentials/i.test(m)) return 'Wrong username/email or password.';
+  if (/email_not_confirmed|not confirmed/i.test(m)) return 'Please confirm your email first — check your inbox for the link.';
+  if (/rate|too many/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
+  if (/already registered|already exists/i.test(m)) return 'An account with this email already exists. Try logging in.';
+  if (/database error saving new user|valid username/i.test(m)) return 'That username is taken or not allowed. Try another one.';
+  if (/password should be|at least/i.test(m)) return 'Password must be at least 8 characters.';
+  return m || 'Something went wrong. Please try again.';
+}
+function wpYearFit(w, car){ if (!car.year || !w.y) return true; return car.year >= w.y[0] - 1 && car.year <= w.y[1] + 1; }
+function latestDiag(carId, source, refId){ return diags.find(d => d.car_id === carId && d.source === source && d.ref_id === refId); }
+
+/* ---------- boot ---------- */
+async function boot(){
+  for (const src of CDNS) { try { await loadScript(src); if (window.supabase) break; } catch(e){} }
+  if (!window.supabase) { $app.innerHTML = `<div class="card empty"><div class="e">📡</div><h2>Can't connect</h2><p class="muted">Revspot couldn't load. Check your internet connection and refresh the page.</p><button class="btn" onclick="location.reload()">Try again</button></div>`; return; }
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
+  sb.auth.onAuthStateChange((event, s) => {
+    if (event === 'PASSWORD_RECOVERY') { recovering = true; session = s; render(); return; }
+    const was = session && session.user && session.user.id;
+    session = s;
+    const now = s && s.user && s.user.id;
+    if (was !== now) { cars = []; diags = []; loaded = false; if (now) loadData(); else render(); }
+  });
+  try { const { data } = await sb.auth.getSession(); session = data.session; } catch(e){ session = null; }
+  if (session) await loadData(); else render();
+  window.addEventListener('hashchange', render);
+}
+async function loadData(){
+  if (!session) return render();
+  try {
+    const [c, d] = await Promise.all([
+      sb.from('cars').select('*').order('created_at', { ascending:false }),
+      sb.from('diagnoses').select('*').order('updated_at', { ascending:false })
+    ]);
+    if (c.error) throw c.error; if (d.error) throw d.error;
+    cars = c.data || []; diags = d.data || []; loaded = true;
+  } catch(e){ loaded = true; toast(friendly(e), 'err'); }
+  render();
+}
+
+/* ---------- router ---------- */
+function route(){ const h = (location.hash || '#/').slice(2).split('/').filter(Boolean); return h; }
+function go(path){ location.hash = '#/' + path; }
+function render(){
+  const who = document.getElementById('who'), lo = document.getElementById('logout');
+  const uname = session && session.user && (session.user.user_metadata && session.user.user_metadata.username);
+  who.textContent = session && !recovering ? (uname ? '@' + uname : '') : '';
+  lo.classList.toggle('hidden', !session || recovering);
+  if (recovering) return renderRecovery();
+  if (!session) return renderAuth();
+  if (!loaded) { $app.innerHTML = '<div class="loading">Loading your garage…</div>'; return; }
+  const r = route();
+  window.scrollTo(0, 0);
+  if (r[0] === 'add') return renderCarForm(null);
+  if (r[0] === 'edit' && r[1]) return renderCarForm(cars.find(c => c.id === r[1]));
+  if (r[0] === 'car' && r[1]) {
+    const car = cars.find(c => c.id === r[1]);
+    if (!car) return renderGarage();
+    if (r[2] === 'deeper') return renderDeeper(car, r[3], r[4]);
+    return renderCar(car);
+  }
+  return renderGarage();
+}
+
+/* ---------- auth ---------- */
+function renderAuth(){
+  const t = ui.authTab, m = ui.authMsg;
+  $app.innerHTML = `
+  <section class="hero">
+    <h1>Know your car's weak spots before they cost you.</h1>
+    <p class="lead">Enter your car, see the problems it's known for, check them in minutes, and find the exact part.</p>
+    <div class="steps"><div><b>1</b>Add your car</div><div><b>2</b>Check its known weak points</div><div><b>3</b>Find the part to fix it</div></div>
+  </section>
+  <div class="card">
+    ${t === 'forgot' ? '' : `<div class="seg"><button type="button" data-act="tab" data-v="login" class="${t==='login'?'on':''}">Log in</button><button type="button" data-act="tab" data-v="signup" class="${t==='signup'?'on':''}">Create account</button></div>`}
+    ${m ? `<div class="msg ${m.kind}">${esc(m.text)}</div>` : ''}
+    ${t === 'login' ? `
+      <form id="f-login" novalidate>
+        <label for="l-id">Username or email</label><input id="l-id" autocomplete="username" required>
+        <label for="l-pw">Password</label><input id="l-pw" type="password" autocomplete="current-password" required>
+        <button class="btn block" style="margin-top:18px" type="submit">Log in</button>
+        <div style="text-align:center;margin-top:10px"><button type="button" class="btn ghost sm" data-act="tab" data-v="forgot">Forgot password?</button></div>
+      </form>` : t === 'signup' ? `
+      <form id="f-signup" novalidate>
+        <label for="s-user">Username</label><input id="s-user" autocomplete="username" maxlength="20" placeholder="e.g. ahmed_92" required>
+        <div class="hint" id="s-user-hint">3–20 characters: lowercase letters, numbers or _</div>
+        <label for="s-email">Email</label><input id="s-email" type="email" autocomplete="email" required>
+        <div class="hint">Private. Only used to confirm your account and reset your password.</div>
+        <label for="s-pw">Password</label><input id="s-pw" type="password" autocomplete="new-password" minlength="8" required>
+        <div class="hint">At least 8 characters.</div>
+        <button class="btn block" style="margin-top:18px" type="submit">Create account</button>
+      </form>` : `
+      <h2 style="margin-top:6px">Reset your password</h2>
+      <form id="f-forgot" novalidate>
+        <label for="r-email">Your account email</label><input id="r-email" type="email" autocomplete="email" required>
+        <button class="btn block" style="margin-top:18px" type="submit">Send reset link</button>
+        <div style="text-align:center;margin-top:10px"><button type="button" class="btn ghost sm" data-act="tab" data-v="login">Back to log in</button></div>
+      </form>`}
+  </div>
+  <p class="foot">Revspot gives general guidance only. Always confirm a fault and part fitment with a qualified mechanic.</p>`;
+  const su = document.getElementById('s-user');
+  if (su) {
+    let timer;
+    su.addEventListener('input', () => {
+      su.value = su.value.toLowerCase().replace(/\s/g, '');
+      const v = su.value, hint = document.getElementById('s-user-hint');
+      clearTimeout(timer);
+      if (!/^[a-z0-9_]{3,20}$/.test(v)) { hint.className = 'hint' + (v ? ' err' : ''); hint.textContent = '3–20 characters: lowercase letters, numbers or _'; return; }
+      hint.className = 'hint'; hint.textContent = 'Checking…';
+      timer = setTimeout(async () => {
+        try { const { data, error } = await sb.rpc('username_available', { p_username: v });
+          if (su.value !== v) return;
+          if (error) throw error;
+          hint.className = 'hint ' + (data ? 'ok' : 'err'); hint.textContent = data ? '✓ Available' : 'That username is taken';
+        } catch(e){ hint.className = 'hint'; hint.textContent = ''; }
+      }, 350);
+    });
+  }
+}
+async function doLogin(form){
+  const id = form.querySelector('#l-id').value.trim(), pw = form.querySelector('#l-pw').value;
+  if (!id || !pw) return setAuthMsg('Enter your username or email and password.', 'err');
+  busy(form, true);
+  try {
+    if (id.includes('@')) {
+      const { error } = await sb.auth.signInWithPassword({ email: id, password: pw });
+      if (error) throw error;
+    } else {
+      const { data, error } = await sb.functions.invoke('login', { body: { username: id.toLowerCase(), password: pw } });
+      if (error) {
+        let code = '';
+        try { const j = await error.context.json(); code = j.error; } catch(e){ code = error.message; }
+        throw new Error(code || 'invalid_credentials');
+      }
+      if (!data || !data.session) throw new Error('invalid_credentials');
+      const { error: e2 } = await sb.auth.setSession(data.session);
+      if (e2) throw e2;
+    }
+    ui.authMsg = null;
+  } catch(e){ busy(form, false); setAuthMsg(friendly(e), 'err'); }
+}
+async function doSignup(form){
+  const u = form.querySelector('#s-user').value.trim().toLowerCase(), em = form.querySelector('#s-email').value.trim(), pw = form.querySelector('#s-pw').value;
+  if (!/^[a-z0-9_]{3,20}$/.test(u)) return setAuthMsg('Choose a username of 3–20 lowercase letters, numbers or _.', 'err');
+  if (!/^\S+@\S+\.\S+$/.test(em)) return setAuthMsg('Enter a valid email address.', 'err');
+  if (pw.length < 8) return setAuthMsg('Password must be at least 8 characters.', 'err');
+  busy(form, true);
+  try {
+    const { data: avail } = await sb.rpc('username_available', { p_username: u });
+    if (avail === false) throw new Error('That username is taken. Try another one.');
+    const { data, error } = await sb.auth.signUp({ email: em, password: pw, options: { data: { username: u }, emailRedirectTo: SITE_URL } });
+    if (error) throw error;
+    if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error('already registered');
+    if (!data.session) { ui.authTab = 'login'; setAuthMsg('Account created! Check your email and click the link to confirm, then log in.', 'ok'); }
+  } catch(e){ busy(form, false); setAuthMsg(friendly(e), 'err'); }
+}
+async function doForgot(form){
+  const em = form.querySelector('#r-email').value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(em)) return setAuthMsg('Enter a valid email address.', 'err');
+  busy(form, true);
+  try { const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: SITE_URL }); if (error) throw error;
+    ui.authTab = 'login'; setAuthMsg('If that email has an account, a reset link is on its way.', 'ok');
+  } catch(e){ busy(form, false); setAuthMsg(friendly(e), 'err'); }
+}
+function renderRecovery(){
+  $app.innerHTML = `<h1>Choose a new password</h1><div class="card"><form id="f-newpw" novalidate>
+    <label for="n-pw">New password</label><input id="n-pw" type="password" autocomplete="new-password" minlength="8">
+    <div class="hint">At least 8 characters.</div><div id="n-msg"></div>
+    <button class="btn block" style="margin-top:18px" type="submit">Save password</button></form></div>`;
+}
+function setAuthMsg(text, kind){ ui.authMsg = { text, kind }; renderAuth(); }
+function busy(form, on){ form.querySelectorAll('button,input').forEach(el => el.disabled = on); }
+
+/* ---------- garage ---------- */
+function renderGarage(){
+  const open = id => diags.filter(d => d.car_id === id && (d.status === 'confirmed' || d.status === 'suspected')).length;
+  $app.innerHTML = `
+  <h1>My cars</h1>
+  <p class="lead">Pick a car to see its weak points or work out a problem.</p>
+  ${cars.length ? cars.map(c => `
+    <div class="card carcard" data-act="open-car" data-id="${esc(c.id)}" role="button" tabindex="0">
+      <div class="ic">${carIcon(c)}</div>
+      <div class="meta"><h3>${esc(c.nickname || carName(c))}</h3>
+        <div class="muted small">${esc(c.nickname ? carName(c) : '')}${c.nickname && c.mileage_km != null ? ' · ' : ''}${esc(fmtKm(c.mileage_km))}${c.engine ? ' · ' + esc(c.engine) : ''}</div></div>
+      ${open(c.id) ? `<span class="pill st-suspected">${open(c.id)} open</span>` : ''}
+      <span class="chev">›</span>
+    </div>`).join('') : `
+    <div class="card empty"><div class="e">🚗</div><h2 style="margin-top:8px">Add your first car</h2>
+    <p class="muted">We'll show the problems your model is known for and how to check each one.</p></div>`}
+  <button class="btn block" style="margin-top:8px" data-act="add-car">+ Add a car</button>
+  <p class="foot">Revspot gives general guidance only. Always confirm a fault and part fitment with a qualified mechanic.</p>`;
+}
+
+/* ---------- car form ---------- */
+function renderCarForm(car){
+  const editing = !!car;
+  const m = car && car.model_id ? modelById(car.model_id) : null;
+  const make = car ? (m ? m.make : '__other') : '';
+  $app.innerHTML = `
+  <button class="back" data-act="back">‹ Back</button>
+  <h1>${editing ? 'Edit car' : 'Add a car'}</h1>
+  <div class="card"><form id="f-car" novalidate>
+    <label for="c-make">Make</label>
+    <select id="c-make"><option value="">Choose a make</option>${MAKES.map(x => `<option ${make===x?'selected':''}>${esc(x)}</option>`).join('')}<option value="__other" ${make==='__other'?'selected':''}>Other / not listed</option></select>
+    <div id="c-model-wrap"></div>
+    <div class="grid2">
+      <div><label for="c-year">Year</label><input id="c-year" type="number" inputmode="numeric" min="1950" max="2100" value="${esc(car && car.year || '')}" placeholder="e.g. 2015"></div>
+      <div><label for="c-km">Mileage (km)</label><input id="c-km" type="number" inputmode="numeric" min="0" value="${esc(car && car.mileage_km != null ? car.mileage_km : '')}" placeholder="e.g. 120000"></div>
+    </div>
+    <label for="c-engine">Engine <span class="muted">(optional)</span></label><input id="c-engine" maxlength="60" value="${esc(car && car.engine || '')}" placeholder="e.g. 1.6 petrol, automatic">
+    <label for="c-nick">Nickname <span class="muted">(optional)</span></label><input id="c-nick" maxlength="40" value="${esc(car && car.nickname || '')}" placeholder="e.g. Dad's car">
+    <div id="c-msg"></div>
+    <button class="btn block" style="margin-top:20px" type="submit">${editing ? 'Save changes' : 'Add car'}</button>
+  </form></div>`;
+  const sel = document.getElementById('c-make');
+  const drawModels = () => {
+    const v = sel.value, wrap = document.getElementById('c-model-wrap');
+    if (!v) { wrap.innerHTML = ''; return; }
+    if (v === '__other') {
+      wrap.innerHTML = `<div class="grid2"><div><label for="c-omake">Make</label><input id="c-omake" maxlength="40" value="${esc(car && !m ? car.make : '')}"></div><div><label for="c-omodel">Model</label><input id="c-omodel" maxlength="60" value="${esc(car && !m ? car.model : '')}"></div></div>
+      <div class="hint">We don't have weak-point notes for this model yet, but you can still diagnose by symptom.</div>`;
+      return;
+    }
+    const opts = MODELS.filter(x => x.make === v);
+    wrap.innerHTML = `<label for="c-model">Model</label><select id="c-model">${opts.map(x => `<option value="${esc(x.id)}" ${m && m.id===x.id?'selected':''}>${esc(x.model)} (${x.from}–${x.to})</option>`).join('')}<option value="__other">My model is not listed</option></select><div id="c-model-other"></div>`;
+    const ms = document.getElementById('c-model');
+    const drawOther = () => { document.getElementById('c-model-other').innerHTML = ms.value === '__other' ? `<label for="c-omodel">Model name</label><input id="c-omodel" maxlength="60" value="${esc(car && !m ? car.model : '')}">` : ''; };
+    if (car && !m && car.make === v) ms.value = '__other';
+    ms.addEventListener('change', drawOther); drawOther();
+  };
+  sel.addEventListener('change', drawModels); drawModels();
+}
+async function saveCar(form){
+  const r = route(), editing = r[0] === 'edit' ? cars.find(c => c.id === r[1]) : null;
+  const msg = t => document.getElementById('c-msg').innerHTML = `<div class="msg err">${esc(t)}</div>`;
+  const mk = form.querySelector('#c-make').value;
+  let row = {};
+  if (!mk) return msg('Choose a make.');
+  if (mk === '__other') {
+    row.make = (form.querySelector('#c-omake') || {}).value?.trim(); row.model = (form.querySelector('#c-omodel') || {}).value?.trim(); row.model_id = null;
+  } else {
+    const mid = form.querySelector('#c-model').value;
+    if (mid === '__other') { row.make = mk; row.model = (form.querySelector('#c-omodel') || {}).value?.trim(); row.model_id = null; }
+    else { const m = modelById(mid); row.make = m.make; row.model = m.model; row.model_id = m.id; }
+  }
+  if (!row.make || !row.model) return msg('Enter the make and model.');
+  const yr = form.querySelector('#c-year').value, km = form.querySelector('#c-km').value;
+  row.year = yr ? parseInt(yr, 10) : null; row.mileage_km = km ? parseInt(km, 10) : null;
+  if (row.year != null && (row.year < 1950 || row.year > new Date().getFullYear() + 1)) return msg('Enter a valid year.');
+  if (row.mileage_km != null && (row.mileage_km < 0 || row.mileage_km > 3000000)) return msg('Enter a valid mileage.');
+  row.engine = form.querySelector('#c-engine').value.trim() || null;
+  row.nickname = form.querySelector('#c-nick').value.trim() || null;
+  busy(form, true);
+  try {
+    if (editing) {
+      const { data, error } = await sb.from('cars').update(row).eq('id', editing.id).select().single();
+      if (error) throw error; Object.assign(editing, data); toast('Saved'); go('car/' + editing.id);
+    } else {
+      const { data, error } = await sb.from('cars').insert(row).select().single();
+      if (error) throw error; cars.unshift(data); go('car/' + data.id);
+    }
+  } catch(e){ busy(form, false); msg(friendly(e)); }
+}
+
+/* ---------- car page ---------- */
+function renderCar(car){
+  const m = car.model_id ? modelById(car.model_id) : null;
+  const wps = m ? m.wps.map(id => WP[id]).filter(Boolean) : [];
+  wps.sort((a, b) => (wpYearFit(b, car) - wpYearFit(a, car)) || (b.sev - a.sev));
+  const mine = diags.filter(d => d.car_id === car.id);
+  $app.innerHTML = `
+  <button class="back" data-act="home">‹ My cars</button>
+  <div class="card" style="margin-top:14px">
+    <div class="carcard" style="cursor:default"><div class="ic">${carIcon(car)}</div>
+      <div class="meta"><h3 style="font-size:20px">${esc(car.nickname || carName(car))}</h3>
+      <div class="kv">${car.nickname ? `<span>${esc(carName(car))}</span>` : ''}${car.mileage_km != null ? `<span>${esc(fmtKm(car.mileage_km))}</span>` : ''}${car.engine ? `<span>${esc(car.engine)}</span>` : ''}</div></div>
+      <button class="btn sec sm" data-act="edit-car" data-id="${esc(car.id)}">Edit</button></div>
+  </div>
+  ${m ? `
+    <h2>Known weak points</h2>
+    <p class="muted small" style="margin-top:-4px">Problems commonly reported on the ${esc(m.make)} ${esc(m.model)}. Tap one to see how to check it.</p>
+    ${wps.map(w => wpCard(w, car)).join('')}
+  ` : `<div class="card"><h3>No weak-point notes for this model yet</h3><p class="muted small" style="margin-bottom:0">Tell us what you're noticing and we'll narrow it down by symptom.</p></div>`}
+  <div class="card" style="text-align:center;margin-top:20px">
+    <h3>${m ? 'None of these match?' : 'What are you noticing?'}</h3>
+    <p class="muted small">Dig deeper by what you can hear, see, smell or feel.</p>
+    <button class="btn block" data-act="deeper" data-id="${esc(car.id)}">🔎 Dig deeper by symptom</button>
+  </div>
+  ${mine.length ? `<h2>Diagnosis log</h2><div class="card">${mine.map(d => `
+    <div class="diag"><div class="t"><div style="font-weight:600">${esc(d.title)}</div>${d.part ? `<div class="muted small">Part: ${esc(d.part)}</div>` : ''}</div>
+      <select data-act="set-status" data-id="${esc(d.id)}" aria-label="Status">${Object.keys(STATUS).map(k => `<option value="${k}" ${d.status===k?'selected':''}>${STATUS[k]}</option>`).join('')}</select>
+      <button class="x" data-act="del-diag" data-id="${esc(d.id)}" aria-label="Remove">×</button></div>`).join('')}</div>` : ''}
+  <div style="text-align:center;margin-top:30px"><button class="btn danger sm" data-act="del-car" data-id="${esc(car.id)}">Delete this car</button></div>`;
+}
+function wpCard(w, car){
+  const open = ui.open[car.id + w.id];
+  const d = latestDiag(car.id, 'weakpoint', w.id);
+  const fits = wpYearFit(w, car);
+  return `<div class="card wp ${fits ? '' : 'dim'}" id="wp-${esc(w.id)}">
+    <button class="hd" type="button" data-act="toggle" data-k="${esc(car.id + w.id)}" aria-expanded="${open ? 'true' : 'false'}">
+      <div class="t"><div class="row" style="gap:6px;margin-bottom:4px"><span class="pill sev${w.sev}">${sevLabel(w.sev)}</span><span class="muted small">${esc(w.sys)}</span>${d ? `<span class="pill st-${d.status}">${STATUS[d.status]}</span>` : ''}</div>
+        <h3>${esc(w.t)}</h3>
+        <div class="muted small">${w.yn ? esc(w.yn) + ' · ' : ''}${w.y && w.y[1] < 2030 ? 'mostly ' + w.y[0] + '–' + w.y[1] : 'any year, high mileage'}${fits ? '' : ' · less likely for your year'}</div></div>
+      <span class="chev">${open ? '⌃' : '⌄'}</span>
+    </button>
+    ${open ? `<div class="bd">
+      <div class="sec-t">Signs to look for</div><ul class="clean">${w.signs.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+      <div class="sec-t">How to check it</div><ol class="clean">${w.check.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+      ${w.notIt ? `<div class="sec-t">Probably not this if…</div><p style="margin:0">${esc(w.notIt)}</p>` : ''}
+      <div class="sec-t">Fix</div><div class="kv"><span>DIY: <b>${esc(w.diy)}</b></span><span>Cost: <b>${esc(w.cost)}</b></span></div>
+      <div class="sec-t">Does this match your car?</div>
+      <div class="row">
+        <button class="btn good sm" data-act="mark" data-src="weakpoint" data-ref="${esc(w.id)}" data-st="confirmed">✓ Yes, that's it</button>
+        <button class="btn sec sm" data-act="mark" data-src="weakpoint" data-ref="${esc(w.id)}" data-st="suspected">Maybe</button>
+        <button class="btn sec sm" data-act="mark" data-src="weakpoint" data-ref="${esc(w.id)}" data-st="ruled_out">✕ Not it</button>
+        <button class="btn ghost sm" data-act="parts" data-src="weakpoint" data-ref="${esc(w.id)}">Find the part →</button>
+      </div>
+    </div>` : ''}
+  </div>`;
+}
+
+/* ---------- dig deeper ---------- */
+function renderDeeper(car, groupId, symId){
+  const base = 'car/' + car.id + '/deeper';
+  if (symId && SYMPTOMS[symId]) return renderSymptom(car, SYMPTOMS[symId]);
+  const g = SYMPTOM_GROUPS.find(x => x.id === groupId);
+  if (!g) {
+    $app.innerHTML = `<button class="back" data-act="nav" data-to="car/${esc(car.id)}">‹ ${esc(car.nickname || carName(car))}</button>
+      <h1>What are you noticing?</h1><p class="lead">Pick the closest one.</p>
+      <div class="tiles">${SYMPTOM_GROUPS.map(x => `<button class="tile" data-act="nav" data-to="${base}/${x.id}"><span class="e">${x.icon}</span><b>${esc(x.t)}</b></button>`).join('')}</div>`;
+    return;
+  }
+  $app.innerHTML = `<button class="back" data-act="nav" data-to="${base}">‹ Back</button>
+    <h1>${g.icon} ${esc(g.t)}</h1><p class="lead">Which sounds most like it?</p>
+    <div class="card list">${g.items.map(s => `<button class="item" data-act="nav" data-to="${base}/${g.id}/${s.id}"><span style="flex:1">${esc(s.t)}</span><span class="chev">›</span></button>`).join('')}</div>`;
+}
+function renderSymptom(car, s){
+  const m = car.model_id ? modelById(car.model_id) : null;
+  const matches = m ? m.wps.map(id => WP[id]).filter(w => w && w.tags.includes(s.id)) : [];
+  $app.innerHTML = `<button class="back" data-act="nav" data-to="car/${esc(car.id)}/deeper/${esc(s.group)}">‹ Back</button>
+    <h1>${esc(s.t)}</h1>
+    <p class="lead">Work through these from the top: the easiest and most likely checks come first.</p>
+    ${matches.length ? `<h2>Known on your ${esc(m.make)} ${esc(m.model)}</h2>${matches.map(w => wpCard(w, car)).join('')}` : ''}
+    <h2>${matches.length ? 'Other common causes' : 'Common causes'}</h2>
+    ${s.causes.map((c, i) => {
+      const ref = s.id + ':' + i, d = latestDiag(car.id, 'symptom', ref);
+      return `<div class="card">
+        <div class="row" style="gap:6px;margin-bottom:4px">${c.diy ? `<span class="muted small">DIY: ${esc(c.diy)}${c.cost ? ' · ' + esc(c.cost) : ''}</span>` : ''}${d ? `<span class="pill st-${d.status}">${STATUS[d.status]}</span>` : ''}</div>
+        <h3>${esc(c.t)}</h3>
+        <p style="margin:8px 0 0">${esc(c.check)}</p>
+        ${c.parts.length ? `<div class="row" style="margin-top:14px">
+          <button class="btn good sm" data-act="mark" data-src="symptom" data-ref="${esc(ref)}" data-st="confirmed">✓ That's it</button>
+          <button class="btn sec sm" data-act="mark" data-src="symptom" data-ref="${esc(ref)}" data-st="ruled_out">✕ Not it</button>
+          <button class="btn ghost sm" data-act="parts" data-src="symptom" data-ref="${esc(ref)}">Find the part →</button></div>` : ''}
+      </div>`; }).join('')}
+    <div class="card" style="text-align:center"><h3>Still not sure?</h3><p class="muted small">Try another symptom, or take these notes to a mechanic.</p>
+      <button class="btn sec" data-act="nav" data-to="car/${esc(car.id)}/deeper">Pick another symptom</button></div>`;
+}
+
+/* ---------- diagnosis + parts ---------- */
+function issueFor(src, ref){
+  if (src === 'weakpoint') { const w = WP[ref]; return w ? { title: w.t, parts: w.parts, diy: w.diy, cost: w.cost } : null; }
+  const [sid, i] = ref.split(':'); const s = SYMPTOMS[sid]; const c = s && s.causes[+i];
+  return c ? { title: c.t + ' — ' + s.t, parts: c.parts, diy: c.diy, cost: c.cost } : null;
+}
+async function mark(car, src, ref, status, part){
+  const is = issueFor(src, ref); if (!is) return null;
+  const ex = latestDiag(car.id, src, ref);
+  try {
+    if (ex) {
+      const upd = { status }; if (part !== undefined) upd.part = part;
+      const { data, error } = await sb.from('diagnoses').update(upd).eq('id', ex.id).select().single();
+      if (error) throw error; Object.assign(ex, data);
+      diags.splice(diags.indexOf(ex), 1); diags.unshift(ex);
+      return ex;
+    }
+    const row = { car_id: car.id, source: src, ref_id: ref, title: is.title.slice(0, 160), status, part: part || null };
+    const { data, error } = await sb.from('diagnoses').insert(row).select().single();
+    if (error) throw error; diags.unshift(data); return data;
+  } catch(e){ toast(friendly(e), 'err'); return null; }
+}
+function partLinks(q){
+  const e = encodeURIComponent(q);
+  return [
+    ['🛒', 'Amazon', 'https://www.amazon.com/s?k=' + e],
+    ['🏷️', 'eBay', 'https://www.ebay.com/sch/i.html?_nkw=' + e],
+    ['🔍', 'Google Shopping', 'https://www.google.com/search?tbm=shop&q=' + e],
+    ['📦', 'AliExpress', 'https://www.aliexpress.com/wholesale?SearchText=' + e],
+    ['🔢', 'Find OEM number', 'https://www.google.com/search?q=' + encodeURIComponent(q + ' OEM part number')],
+    ['▶️', 'How-to video', 'https://www.youtube.com/results?search_query=' + encodeURIComponent('how to replace ' + q)],
+    ['📍', 'Parts shops near me', 'https://www.google.com/maps/search/' + encodeURIComponent('auto parts store near me')]
+  ];
+}
+function openParts(car, src, ref){
+  const is = issueFor(src, ref); if (!is) return;
+  const d = latestDiag(car.id, src, ref);
+  let part = (d && d.part && is.parts.includes(d.part)) ? d.part : is.parts[0];
+  const carQ = [car.year, car.make, car.model.replace(/\s*\(.*?\)/, '').split(' / ')[0], car.engine].filter(Boolean).join(' ');
+  const draw = () => {
+    const q = carQ + ' ' + part;
+    $sheet.innerHTML = `<div class="sheet-bg" data-act="close-sheet"><div class="sheet" role="dialog" aria-modal="true" aria-label="Find the part">
+      <div class="row"><h2 style="margin:0;flex:1">Find the part</h2><button class="x" data-act="close-sheet" aria-label="Close">×</button></div>
+      <p class="muted small" style="margin:4px 0 0">${esc(is.title)}</p>
+      <div class="sec-t">Which part?</div>
+      <div class="chips">${is.parts.map(p => `<button class="chip ${p===part?'on':''}" data-act="pick-part" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+      <label for="p-q">Search for</label><input id="p-q" value="${esc(q)}">
+      <div class="links" id="p-links">${partLinks(q).map(([i, n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span>${i}</span>${esc(n)}</a>`).join('')}</div>
+      <div class="msg info small" style="margin-top:16px">Before you buy, check the part fits using your VIN (chassis number). Parts can change within the same model year.</div>
+      ${is.diy ? `<div class="kv"><span>DIY: <b>${esc(is.diy)}</b></span><span>Cost: <b>${esc(is.cost)}</b></span></div>` : ''}
+      <button class="btn block" style="margin-top:16px" data-act="save-part">Save to my diagnosis log</button>
+    </div></div>`;
+    const qi = document.getElementById('p-q');
+    qi.addEventListener('input', () => { document.getElementById('p-links').innerHTML = partLinks(qi.value).map(([i, n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span>${i}</span>${esc(n)}</a>`).join(''); });
+  };
+  $sheet.onclick = async ev => {
+    const t = ev.target.closest('[data-act]'); if (!t) return;
+    if (t.dataset.act === 'close-sheet' && (t === ev.target || t.classList.contains('x'))) { $sheet.innerHTML = ''; $sheet.onclick = null; }
+    if (t.dataset.act === 'pick-part') { part = t.dataset.p; draw(); }
+    if (t.dataset.act === 'save-part') {
+      t.disabled = true;
+      const cur = latestDiag(car.id, src, ref);
+      const r = await mark(car, src, ref, cur ? (cur.status === 'ruled_out' ? 'confirmed' : cur.status) : 'confirmed', part);
+      if (r) { $sheet.innerHTML = ''; $sheet.onclick = null; toast('Saved to your diagnosis log'); render(); } else t.disabled = false;
+    }
+  };
+  draw();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('submit', ev => {
+  ev.preventDefault();
+  const f = ev.target;
+  if (f.id === 'f-login') doLogin(f);
+  else if (f.id === 'f-signup') doSignup(f);
+  else if (f.id === 'f-forgot') doForgot(f);
+  else if (f.id === 'f-car') saveCar(f);
+  else if (f.id === 'f-newpw') (async () => {
+    const pw = f.querySelector('#n-pw').value, box = document.getElementById('n-msg');
+    if (pw.length < 8) { box.innerHTML = '<div class="msg err">Password must be at least 8 characters.</div>'; return; }
+    busy(f, true);
+    const { error } = await sb.auth.updateUser({ password: pw });
+    if (error) { busy(f, false); box.innerHTML = `<div class="msg err">${esc(friendly(error))}</div>`; return; }
+    recovering = false; history.replaceState(null, '', SITE_URL + '#/'); toast('Password updated'); loadData();
+  })();
+});
+$app.addEventListener('click', async ev => {
+  const t = ev.target.closest('[data-act]'); if (!t || t.tagName === 'SELECT') return;
+  const a = t.dataset.act, r = route(), car = r[0] === 'car' ? cars.find(c => c.id === r[1]) : null;
+  if (a === 'tab') { ui.authTab = t.dataset.v; ui.authMsg = null; renderAuth(); }
+  else if (a === 'open-car') go('car/' + t.dataset.id);
+  else if (a === 'add-car') go('add');
+  else if (a === 'edit-car') go('edit/' + t.dataset.id);
+  else if (a === 'home') go('');
+  else if (a === 'back') history.length > 1 ? history.back() : go('');
+  else if (a === 'nav') go(t.dataset.to);
+  else if (a === 'deeper') go('car/' + t.dataset.id + '/deeper');
+  else if (a === 'toggle') { ui.open[t.dataset.k] = !ui.open[t.dataset.k]; const y = window.scrollY; render(); window.scrollTo(0, y); }
+  else if (a === 'mark' && car) {
+    t.disabled = true;
+    const res = await mark(car, t.dataset.src, t.dataset.ref, t.dataset.st);
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+    if (res && t.dataset.st === 'confirmed') openParts(car, t.dataset.src, t.dataset.ref);
+    else if (res && t.dataset.st === 'ruled_out') toast('Ruled out. Check the next one, or dig deeper.', 'info');
+  }
+  else if (a === 'parts' && car) openParts(car, t.dataset.src, t.dataset.ref);
+  else if (a === 'del-diag') {
+    const d = diags.find(x => x.id === t.dataset.id); if (!d) return;
+    const { error } = await sb.from('diagnoses').delete().eq('id', d.id);
+    if (error) return toast(friendly(error), 'err');
+    diags = diags.filter(x => x !== d); render();
+  }
+  else if (a === 'del-car') {
+    const c = cars.find(x => x.id === t.dataset.id); if (!c) return;
+    if (t.dataset.confirm !== '1') { t.dataset.confirm = '1'; t.textContent = 'Tap again to delete ' + (c.nickname || carName(c)) + ' and its log'; return; }
+    const { error } = await sb.from('cars').delete().eq('id', c.id);
+    if (error) return toast(friendly(error), 'err');
+    cars = cars.filter(x => x !== c); diags = diags.filter(x => x.car_id !== c.id); toast('Car deleted'); go('');
+  }
+});
+$app.addEventListener('change', async ev => {
+  const t = ev.target; if (t.dataset.act !== 'set-status') return;
+  const d = diags.find(x => x.id === t.dataset.id); if (!d) return;
+  const { data, error } = await sb.from('diagnoses').update({ status: t.value }).eq('id', d.id).select().single();
+  if (error) { toast(friendly(error), 'err'); t.value = d.status; return; }
+  Object.assign(d, data); render();
+});
+$app.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('[role=button]')) { ev.preventDefault(); ev.target.click(); } });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $sheet.innerHTML) { $sheet.innerHTML = ''; $sheet.onclick = null; } });
+document.getElementById('logout').addEventListener('click', async () => { await sb.auth.signOut(); session = null; cars = []; diags = []; ui.authTab = 'login'; ui.authMsg = null; go(''); render(); });
+boot();
+</script>
+</body>
+</html>
