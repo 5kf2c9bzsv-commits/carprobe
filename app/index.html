@@ -101,6 +101,7 @@ ul.clean li,ol.clean li{margin:4px 0}
 .diag .t{flex:1;min-width:0}
 .diag select{width:auto;padding:6px 30px 6px 10px;font-size:13px;border-radius:9px}
 .pw{position:relative}.pw input{padding-right:70px}.pw .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent);font-weight:600;font-size:14px;padding:8px 10px;cursor:pointer;border-radius:8px}
+.rules{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:13px;color:var(--muted)}.rules li.ok{color:var(--good)}.rules li span[aria-hidden]{display:inline-block;width:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}@media (max-width:520px){.rules{grid-template-columns:1fr}}
 .x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px}
 </style>
 </head>
@@ -145,7 +146,8 @@ function friendly(err){
   if (/rate|too many/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
   if (/already registered|already exists/i.test(m)) return 'An account with this email already exists. Try logging in.';
   if (/database error saving new user|valid username/i.test(m)) return 'That username is taken or not allowed. Try another one.';
-  if (/password should be|at least/i.test(m)) return 'Password must be at least 8 characters.';
+  if (/password should|weak|at least|character/i.test(m)) return 'Choose a stronger password: at least 12 characters with upper and lower case letters, a number and a symbol.';
+  if (/same.*password|different from the old/i.test(m)) return 'Choose a password you haven\'t used before.';
   return m || 'Something went wrong. Please try again.';
 }
 function wpYearFit(w, car){ if (!car.year || !w.y) return true; return car.year >= w.y[0] - 1 && car.year <= w.y[1] + 1; }
@@ -228,8 +230,8 @@ function renderAuth(){
         <div class="hint" id="s-user-hint">3–20 characters: lowercase letters, numbers or _</div>
         <label for="s-email">Email</label><input id="s-email" type="email" autocomplete="email" required>
         <div class="hint">Private. Only used to confirm your account and reset your password.</div>
-        <label for="s-pw">Password</label><input id="s-pw" type="password" autocomplete="new-password" minlength="8" required>
-        <div class="hint">At least 8 characters.</div>
+        <label for="s-pw">Password</label><input id="s-pw" type="password" autocomplete="new-password" minlength="12" required aria-describedby="s-pw-rules">
+        <ul class="rules" id="s-pw-rules" aria-live="polite"></ul>
         <button class="btn block" style="margin-top:18px" type="submit">Create account</button>
       </form>` : `
       <h2 style="margin-top:6px">Reset your password</h2>
@@ -241,6 +243,7 @@ function renderAuth(){
   </div>
   <p class="foot">CarProbe gives general guidance only. Always confirm a fault and part fitment with a qualified mechanic.</p>`;
   addPwToggles();
+  wirePwRules('s-pw', 's-pw-rules', () => [(document.getElementById('s-user') || {}).value, ((document.getElementById('s-email') || {}).value || '').split('@')[0]]);
   const su = document.getElementById('s-user');
   if (su) {
     let timer;
@@ -286,7 +289,8 @@ async function doSignup(form){
   const u = form.querySelector('#s-user').value.trim().toLowerCase(), em = form.querySelector('#s-email').value.trim(), pw = form.querySelector('#s-pw').value;
   if (!/^[a-z0-9_]{3,20}$/.test(u)) return setAuthMsg('Choose a username of 3–20 lowercase letters, numbers or _.', 'err');
   if (!/^\S+@\S+\.\S+$/.test(em)) return setAuthMsg('Enter a valid email address.', 'err');
-  if (pw.length < 8) return setAuthMsg('Password must be at least 8 characters.', 'err');
+  const bad = pwFailures(pw, [u, em.split('@')[0]]);
+  if (bad.length) return setAuthMsg('Your password needs: ' + bad.map(r => r.toLowerCase()).join(', ') + '.', 'err');
   busy(form, true);
   try {
     const { data: avail } = await sb.rpc('username_available', { p_username: u });
@@ -307,10 +311,39 @@ async function doForgot(form){
 }
 function renderRecovery(){
   $app.innerHTML = `<h1>Choose a new password</h1><div class="card"><form id="f-newpw" novalidate>
-    <label for="n-pw">New password</label><input id="n-pw" type="password" autocomplete="new-password" minlength="8">
-    <div class="hint">At least 8 characters.</div><div id="n-msg"></div>
+    <label for="n-pw">New password</label><input id="n-pw" type="password" autocomplete="new-password" minlength="12" aria-describedby="n-pw-rules">
+    <ul class="rules" id="n-pw-rules" aria-live="polite"></ul><div id="n-msg"></div>
     <button class="btn block" style="margin-top:18px" type="submit">Save password</button></form></div>`;
   addPwToggles();
+  wirePwRules('n-pw', 'n-pw-rules', () => [session && session.user && session.user.user_metadata && session.user.user_metadata.username, (session && session.user && session.user.email || '').split('@')[0]]);
+}
+const COMMON_PW = ['password','123456','qwerty','letmein','welcome','admin','iloveyou','monkey','dragon','football','baseball','abc123','111111','sunshine','princess','master','shadow','superman','trustno1','passw0rd','carprobe','12345678','qwertyuiop','zaq12wsx','asdfgh'];
+function pwRules(pw, avoid){
+  const low = pw.toLowerCase();
+  const personal = (avoid || []).filter(s => s && s.length >= 3).some(s => low.includes(String(s).toLowerCase()));
+  return [
+    ['At least 12 characters', pw.length >= 12],
+    ['An uppercase letter (A–Z)', /[A-Z]/.test(pw)],
+    ['A lowercase letter (a–z)', /[a-z]/.test(pw)],
+    ['A number (0–9)', /[0-9]/.test(pw)],
+    ['A symbol (like ! @ # ?)', /[^A-Za-z0-9\s]/.test(pw)],
+    ['No spaces', pw.length > 0 && !/\s/.test(pw)],
+    ['No 3 of the same character in a row', pw.length > 0 && !/(.)\1\1/.test(pw)],
+    ['Not your username or email', pw.length > 0 && !personal],
+    ['Not a common password', pw.length > 0 && !COMMON_PW.some(c => low.includes(c))]
+  ];
+}
+function pwFailures(pw, avoid){ return pwRules(pw, avoid).filter(r => !r[1]).map(r => r[0]); }
+function wirePwRules(inputId, listId, avoidFn){
+  const inp = document.getElementById(inputId), list = document.getElementById(listId);
+  if (!inp || !list) return;
+  const draw = () => {
+    const rules = pwRules(inp.value, avoidFn());
+    list.innerHTML = rules.map(([t, ok]) => `<li class="${ok ? 'ok' : ''}"><span aria-hidden="true">${ok ? '✓' : '•'}</span> ${esc(t)}<span class="sr"> ${ok ? '(done)' : '(missing)'}</span></li>`).join('');
+  };
+  inp.addEventListener('input', draw);
+  ['s-user','s-email'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', draw); });
+  draw();
 }
 function addPwToggles(){
   document.querySelectorAll('input[type=password]').forEach(inp => {
@@ -595,7 +628,9 @@ document.addEventListener('submit', ev => {
   else if (f.id === 'f-car') saveCar(f);
   else if (f.id === 'f-newpw') (async () => {
     const pw = f.querySelector('#n-pw').value, box = document.getElementById('n-msg');
-    if (pw.length < 8) { box.innerHTML = '<div class="msg err">Password must be at least 8 characters.</div>'; return; }
+    const em0 = (session && session.user && session.user.email || '').split('@')[0], un0 = session && session.user && session.user.user_metadata && session.user.user_metadata.username;
+    const bad = pwFailures(pw, [un0, em0]);
+    if (bad.length) { box.innerHTML = '<div class="msg err">' + esc('Your password needs: ' + bad.map(r => r.toLowerCase()).join(', ') + '.') + '</div>'; return; }
     busy(f, true);
     const { error } = await sb.auth.updateUser({ password: pw });
     if (error) { busy(f, false); box.innerHTML = `<div class="msg err">${esc(friendly(error))}</div>`; return; }
