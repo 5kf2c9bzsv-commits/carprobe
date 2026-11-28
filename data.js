@@ -1,4 +1,4 @@
-/* ===== Revspot data — STARTER NOTES, to be reviewed by a mechanic before launch =====
+/* ===== CarProbe data — STARTER NOTES, to be reviewed by a mechanic before launch =====
    Weak point fields:
    id, t (title), sys (system), y [fromYear, toYear] (years most affected), yn (years/engine note),
    sev 1-3, signs [], check [] (easy ways to confirm), notIt (how to rule it out),
