@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f5f5f7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230071e3'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='white' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='white'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--accent:#0071e3;--accent-soft:#e8f1fc;--good:#1f8a3b;--good-soft:#e6f4ea;--warn:#b25000;--warn-soft:#fdf0e3;--bad:#c9302c;--bad-soft:#fbe9e8;--radius:18px;--shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05)}
+:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--accent:#0071e3;--accent-soft:#e8f1fc;--good:#1f8a3b;--good-soft:#e6f4ea;--warn:#b25000;--warn-soft:#fdf0e3;--bad:#c9302c;--bad-soft:#fbe9e8;--radius:18px;--shadow:none}
 @media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--muted:#98989d;--line:#2c2c2e;--accent:#2997ff;--accent-soft:#0c2a4a;--good:#30d158;--good-soft:#0f2e19;--warn:#ff9f0a;--warn-soft:#3a2508;--bad:#ff453a;--bad-soft:#3b1210;--shadow:none}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -57,7 +57,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 .sev3{background:var(--bad-soft);color:var(--bad)}.sev2{background:var(--warn-soft);color:var(--warn)}.sev1{background:var(--good-soft);color:var(--good)}
 .st-confirmed{background:var(--bad-soft);color:var(--bad)}.st-suspected{background:var(--warn-soft);color:var(--warn)}.st-ruled_out{background:var(--line);color:var(--muted)}.st-fixed{background:var(--good-soft);color:var(--good)}
 .carcard{display:flex;align-items:center;gap:14px;cursor:pointer}
-.carcard .ic{width:48px;height:48px;border-radius:14px;background:var(--accent-soft);display:grid;place-items:center;font-size:24px;flex:none}
+.carcard .ic{width:48px;height:48px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:20px;font-weight:700;flex:none}
 .carcard .meta{flex:1;min-width:0}
 .chev{color:var(--muted);font-size:22px}
 .wp{padding:0;overflow:hidden}
@@ -73,14 +73,14 @@ ul.clean li,ol.clean li{margin:4px 0}
 .chip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .tile{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;cursor:pointer;border:0;text-align:left}
-.tile .e{font-size:28px;display:block;margin-bottom:8px}
+
 .list button.item{display:flex;width:100%;align-items:center;gap:10px;padding:15px 18px;border:0;background:none;border-top:1px solid var(--line);text-align:left;cursor:pointer}
 .list button.item:first-child{border-top:0}
 .list{padding:0;overflow:hidden}
 .back{display:inline-flex;align-items:center;gap:4px;margin-top:18px;font-weight:500;cursor:pointer;background:none;border:0;color:var(--accent);padding:0}
 .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
 .links a{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:14px;background:var(--bg);font-weight:600;font-size:15px;color:var(--text)}
-.links a span{font-size:18px}
+.links a{justify-content:space-between}.links a .arr{color:var(--muted);font-weight:400}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
 .sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom))}
 @media (min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:22px}}
@@ -133,7 +133,7 @@ const sevLabel = s => s === 3 ? 'High risk' : s === 2 ? 'Medium risk' : 'Low ris
 const STATUS = {suspected:'Maybe', confirmed:'Found it', ruled_out:'Ruled out', fixed:'Fixed'};
 const fmtKm = n => n == null ? '' : Number(n).toLocaleString() + ' km';
 const carName = c => [c.year, c.make, c.model].filter(Boolean).join(' ');
-const carIcon = c => { const m = (c.make||'').toLowerCase(); return /hilux|f-150/i.test(c.model||'') ? '🛻' : /tucson|sportage|qashqai|rogue/i.test(c.model||'') ? '🚙' : m ? '🚗' : '🚗'; };
+const carIcon = c => esc(((c.make||'?')[0] || '?').toUpperCase());
 function toast(text, kind='ok'){ const d=document.createElement('div'); d.className='msg '+kind; d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;box-shadow:0 6px 24px rgba(0,0,0,.15);max-width:90vw'; d.textContent=text; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
 function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
 function friendly(err){
@@ -153,7 +153,7 @@ function latestDiag(carId, source, refId){ return diags.find(d => d.car_id === c
 /* ---------- boot ---------- */
 async function boot(){
   for (const src of CDNS) { try { await loadScript(src); if (window.supabase) break; } catch(e){} }
-  if (!window.supabase) { $app.innerHTML = `<div class="card empty"><div class="e">📡</div><h2>Can't connect</h2><p class="muted">Revspot couldn't load. Check your internet connection and refresh the page.</p><button class="btn" onclick="location.reload()">Try again</button></div>`; return; }
+  if (!window.supabase) { $app.innerHTML = `<div class="card empty"><h2>Can't connect</h2><p class="muted">Revspot couldn't load. Check your internet connection and refresh the page.</p><button class="btn" onclick="location.reload()">Try again</button></div>`; return; }
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
   sb.auth.onAuthStateChange((event, s) => {
     if (event === 'PASSWORD_RECOVERY') { recovering = true; session = s; render(); return; }
@@ -210,7 +210,7 @@ function renderAuth(){
   <section class="hero">
     <h1>Know your car's weak spots before they cost you.</h1>
     <p class="lead">Enter your car, see the problems it's known for, check them in minutes, and find the exact part.</p>
-    <div class="steps"><div><b>1</b>Add your car</div><div><b>2</b>Check its known weak points</div><div><b>3</b>Find the part to fix it</div></div>
+    
   </section>
   <div class="card">
     ${t === 'forgot' ? '' : `<div class="seg"><button type="button" data-act="tab" data-v="login" class="${t==='login'?'on':''}">Log in</button><button type="button" data-act="tab" data-v="signup" class="${t==='signup'?'on':''}">Create account</button></div>`}
@@ -326,7 +326,7 @@ function renderGarage(){
       ${open(c.id) ? `<span class="pill st-suspected">${open(c.id)} open</span>` : ''}
       <span class="chev">›</span>
     </div>`).join('') : `
-    <div class="card empty"><div class="e">🚗</div><h2 style="margin-top:8px">Add your first car</h2>
+    <div class="card empty"><h2 style="margin-top:8px">Add your first car</h2>
     <p class="muted">We'll show the problems your model is known for and how to check each one.</p></div>`}
   <button class="btn block" style="margin-top:8px" data-act="add-car">+ Add a car</button>
   <p class="foot">Revspot gives general guidance only. Always confirm a fault and part fitment with a qualified mechanic.</p>`;
@@ -425,7 +425,7 @@ function renderCar(car){
   <div class="card" style="text-align:center;margin-top:20px">
     <h3>${m ? 'None of these match?' : 'What are you noticing?'}</h3>
     <p class="muted small">Dig deeper by what you can hear, see, smell or feel.</p>
-    <button class="btn block" data-act="deeper" data-id="${esc(car.id)}">🔎 Dig deeper by symptom</button>
+    <button class="btn block" data-act="deeper" data-id="${esc(car.id)}">Dig deeper by symptom</button>
   </div>
   ${mine.length ? `<h2>Diagnosis log</h2><div class="card">${mine.map(d => `
     <div class="diag"><div class="t"><div style="font-weight:600">${esc(d.title)}</div>${d.part ? `<div class="muted small">Part: ${esc(d.part)}</div>` : ''}</div>
@@ -451,9 +451,9 @@ function wpCard(w, car){
       <div class="sec-t">Fix</div><div class="kv"><span>DIY: <b>${esc(w.diy)}</b></span><span>Cost: <b>${esc(w.cost)}</b></span></div>
       <div class="sec-t">Does this match your car?</div>
       <div class="row">
-        <button class="btn good sm" data-act="mark" data-src="weakpoint" data-ref="${esc(w.id)}" data-st="confirmed">✓ Yes, that's it</button>
+        <button class="btn good sm" data-act="mark" data-src="weakpoint" data-ref="${esc(w.id)}" data-st="confirmed">Yes, that's it</button>
         <button class="btn sec sm" data-act="mark" data-src="weakpoint" data-ref="${esc(w.id)}" data-st="suspected">Maybe</button>
-        <button class="btn sec sm" data-act="mark" data-src="weakpoint" data-ref="${esc(w.id)}" data-st="ruled_out">✕ Not it</button>
+        <button class="btn sec sm" data-act="mark" data-src="weakpoint" data-ref="${esc(w.id)}" data-st="ruled_out">Not it</button>
         <button class="btn ghost sm" data-act="parts" data-src="weakpoint" data-ref="${esc(w.id)}">Find the part →</button>
       </div>
     </div>` : ''}
@@ -468,11 +468,11 @@ function renderDeeper(car, groupId, symId){
   if (!g) {
     $app.innerHTML = `<button class="back" data-act="nav" data-to="car/${esc(car.id)}">‹ ${esc(car.nickname || carName(car))}</button>
       <h1>What are you noticing?</h1><p class="lead">Pick the closest one.</p>
-      <div class="tiles">${SYMPTOM_GROUPS.map(x => `<button class="tile" data-act="nav" data-to="${base}/${x.id}"><span class="e">${x.icon}</span><b>${esc(x.t)}</b></button>`).join('')}</div>`;
+      <div class="tiles">${SYMPTOM_GROUPS.map(x => `<button class="tile" data-act="nav" data-to="${base}/${x.id}"><b>${esc(x.t)}</b></button>`).join('')}</div>`;
     return;
   }
   $app.innerHTML = `<button class="back" data-act="nav" data-to="${base}">‹ Back</button>
-    <h1>${g.icon} ${esc(g.t)}</h1><p class="lead">Which sounds most like it?</p>
+    <h1>${esc(g.t)}</h1><p class="lead">Which sounds most like it?</p>
     <div class="card list">${g.items.map(s => `<button class="item" data-act="nav" data-to="${base}/${g.id}/${s.id}"><span style="flex:1">${esc(s.t)}</span><span class="chev">›</span></button>`).join('')}</div>`;
 }
 function renderSymptom(car, s){
@@ -490,8 +490,8 @@ function renderSymptom(car, s){
         <h3>${esc(c.t)}</h3>
         <p style="margin:8px 0 0">${esc(c.check)}</p>
         ${c.parts.length ? `<div class="row" style="margin-top:14px">
-          <button class="btn good sm" data-act="mark" data-src="symptom" data-ref="${esc(ref)}" data-st="confirmed">✓ That's it</button>
-          <button class="btn sec sm" data-act="mark" data-src="symptom" data-ref="${esc(ref)}" data-st="ruled_out">✕ Not it</button>
+          <button class="btn good sm" data-act="mark" data-src="symptom" data-ref="${esc(ref)}" data-st="confirmed">That's it</button>
+          <button class="btn sec sm" data-act="mark" data-src="symptom" data-ref="${esc(ref)}" data-st="ruled_out">Not it</button>
           <button class="btn ghost sm" data-act="parts" data-src="symptom" data-ref="${esc(ref)}">Find the part →</button></div>` : ''}
       </div>`; }).join('')}
     <div class="card" style="text-align:center"><h3>Still not sure?</h3><p class="muted small">Try another symptom, or take these notes to a mechanic.</p>
@@ -523,13 +523,13 @@ async function mark(car, src, ref, status, part){
 function partLinks(q){
   const e = encodeURIComponent(q);
   return [
-    ['🛒', 'Amazon', 'https://www.amazon.com/s?k=' + e],
-    ['🏷️', 'eBay', 'https://www.ebay.com/sch/i.html?_nkw=' + e],
-    ['🔍', 'Google Shopping', 'https://www.google.com/search?tbm=shop&q=' + e],
-    ['📦', 'AliExpress', 'https://www.aliexpress.com/wholesale?SearchText=' + e],
-    ['🔢', 'Find OEM number', 'https://www.google.com/search?q=' + encodeURIComponent(q + ' OEM part number')],
-    ['▶️', 'How-to video', 'https://www.youtube.com/results?search_query=' + encodeURIComponent('how to replace ' + q)],
-    ['📍', 'Parts shops near me', 'https://www.google.com/maps/search/' + encodeURIComponent('auto parts store near me')]
+    ['', 'Amazon', 'https://www.amazon.com/s?k=' + e],
+    ['', 'eBay', 'https://www.ebay.com/sch/i.html?_nkw=' + e],
+    ['', 'Google Shopping', 'https://www.google.com/search?tbm=shop&q=' + e],
+    ['', 'AliExpress', 'https://www.aliexpress.com/wholesale?SearchText=' + e],
+    ['', 'Find OEM number', 'https://www.google.com/search?q=' + encodeURIComponent(q + ' OEM part number')],
+    ['', 'How-to video', 'https://www.youtube.com/results?search_query=' + encodeURIComponent('how to replace ' + q)],
+    ['', 'Parts shops near me', 'https://www.google.com/maps/search/' + encodeURIComponent('auto parts store near me')]
   ];
 }
 function openParts(car, src, ref){
@@ -545,13 +545,13 @@ function openParts(car, src, ref){
       <div class="sec-t">Which part?</div>
       <div class="chips">${is.parts.map(p => `<button class="chip ${p===part?'on':''}" data-act="pick-part" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>
       <label for="p-q">Search for</label><input id="p-q" value="${esc(q)}">
-      <div class="links" id="p-links">${partLinks(q).map(([i, n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span>${i}</span>${esc(n)}</a>`).join('')}</div>
+      <div class="links" id="p-links">${partLinks(q).map(([i, n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}<span class="arr">↗</span></a>`).join('')}</div>
       <div class="msg info small" style="margin-top:16px">Before you buy, check the part fits using your VIN (chassis number). Parts can change within the same model year.</div>
       ${is.diy ? `<div class="kv"><span>DIY: <b>${esc(is.diy)}</b></span><span>Cost: <b>${esc(is.cost)}</b></span></div>` : ''}
       <button class="btn block" style="margin-top:16px" data-act="save-part">Save to my diagnosis log</button>
     </div></div>`;
     const qi = document.getElementById('p-q');
-    qi.addEventListener('input', () => { document.getElementById('p-links').innerHTML = partLinks(qi.value).map(([i, n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span>${i}</span>${esc(n)}</a>`).join(''); });
+    qi.addEventListener('input', () => { document.getElementById('p-links').innerHTML = partLinks(qi.value).map(([i, n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}<span class="arr">↗</span></a>`).join(''); });
   };
   $sheet.onclick = async ev => {
     const t = ev.target.closest('[data-act]'); if (!t) return;
