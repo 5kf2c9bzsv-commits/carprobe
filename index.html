@@ -152,7 +152,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   <div class="wrap">
     <div class="center"><h2>From the first noise<br>to the right part.</h2></div>
     <div class="bento">
-      <div class="tile c4"><h3>Model-specific weak points</h3><p>53 known problems across 17 popular models, ranked by risk and by whether they actually apply to your year.</p></div>
+      <div class="tile c4"><h3>Model-specific weak points</h3><p><span data-n="wps">60</span> known problems across <span data-n="models">39</span> popular models, ranked by risk and by whether they actually apply to your year.</p></div>
       <div class="tile c2"><h3>Quick checks</h3><p>Simple tests anyone can do: listen, look, feel.</p></div>
       <div class="tile c2"><h3>Dig deeper</h3><p>41 symptoms — noises, lights, leaks, smoke, starting, driving feel.</p></div>
       <div class="tile c2"><h3>Part finder</h3><p>Exact part names plus Amazon, eBay, AliExpress, Google Shopping and shops near you.</p></div>
@@ -228,6 +228,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 "use strict";
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('yr').textContent = new Date().getFullYear();
+document.querySelectorAll('[data-n=models]').forEach(e => e.textContent = MODELS.length);
+document.querySelectorAll('[data-n=wps]').forEach(e => e.textContent = new Set(MODELS.flatMap(m => m.wps)).size);
 const dm = document.getElementById('d-model'), dy = document.getElementById('d-year'), out = document.getElementById('d-out');
 MODELS.slice().sort((a,b) => (a.make + a.model).localeCompare(b.make + b.model)).forEach(m => {
   const o = document.createElement('option'); o.value = m.id; o.textContent = m.make + ' ' + m.model + ' (' + m.from + '–' + m.to + ')'; dm.appendChild(o);

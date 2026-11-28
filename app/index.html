@@ -102,6 +102,10 @@ ul.clean li,ol.clean li{margin:4px 0}
 .diag select{width:auto;padding:6px 30px 6px 10px;font-size:13px;border-radius:9px}
 .pw{position:relative}.pw input{padding-right:70px}.pw .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent);font-weight:600;font-size:14px;padding:8px 10px;cursor:pointer;border-radius:8px}
 .rules{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:13px;color:var(--muted)}.rules li.ok{color:var(--good)}.rules li span[aria-hidden]{display:inline-block;width:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}@media (max-width:520px){.rules{grid-template-columns:1fr}}
+.combo{position:relative}.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;list-style:none;margin:0;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;max-height:320px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.sugg li{padding:10px 12px;border-radius:9px;cursor:pointer}.sugg li.on,.sugg li:hover{background:var(--accent-soft)}.sugg li.man{color:var(--accent);font-weight:600;border-top:1px solid var(--line);border-radius:0 0 9px 9px;margin-top:4px}
+.picked{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:12px}.picked>div{flex:1}
+.vinbox{margin-top:16px}.vinbox summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent)}
 .x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px}
 </style>
 </head>
@@ -384,57 +388,148 @@ function renderGarage(){
 }
 
 /* ---------- car form ---------- */
+const VPIC = 'https://vpic.nhtsa.dot.gov/api/vehicles/';
+const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function searchModels(q){
+  const toks = norm(q).split(' ').filter(Boolean);
+  const year = (toks.find(t => /^(19|20)\d\d$/.test(t)) || '');
+  const words = toks.filter(t => t !== year);
+  if (!words.length) return { year, list: [] };
+  const list = MODELS.map(m => {
+    const hay = norm([m.make, m.model, (m.aka || []).join(' ')].join(' '));
+    const hayWords = hay.split(' ');
+    let score = 0;
+    for (const w of words) {
+      if (hayWords.some(h => h === w)) score += 3;
+      else if (hayWords.some(h => h.startsWith(w))) score += 2;
+      else if (hay.includes(w)) score += 1;
+      else return null;
+    }
+    if (year && (+year < m.from - 1 || +year > m.to + 1)) score -= 2;
+    return { m, score };
+  }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 8).map(x => x.m);
+  return { year, list };
+}
+const carSel = { mode: 'none', id: null };
 function renderCarForm(car){
   const editing = !!car;
   const m = car && car.model_id ? modelById(car.model_id) : null;
-  const make = car ? (m ? m.make : '__other') : '';
+  carSel.mode = car ? (m ? 'list' : 'manual') : 'none'; carSel.id = m ? m.id : null;
   $app.innerHTML = `
   <button class="back" data-act="back">‹ Back</button>
   <h1>${editing ? 'Edit car' : 'Add a car'}</h1>
-  <div class="card"><form id="f-car" novalidate>
-    <label for="c-make">Make</label>
-    <select id="c-make"><option value="">Choose a make</option>${MAKES.map(x => `<option ${make===x?'selected':''}>${esc(x)}</option>`).join('')}<option value="__other" ${make==='__other'?'selected':''}>Other / not listed</option></select>
-    <div id="c-model-wrap"></div>
+  <div class="card"><form id="f-car" novalidate autocomplete="off">
+    <div id="c-pick"></div>
     <div class="grid2">
       <div><label for="c-year">Year</label><input id="c-year" type="number" inputmode="numeric" min="1950" max="2100" value="${esc(car && car.year || '')}" placeholder="e.g. 2015"></div>
       <div><label for="c-km">Mileage (km)</label><input id="c-km" type="number" inputmode="numeric" min="0" value="${esc(car && car.mileage_km != null ? car.mileage_km : '')}" placeholder="e.g. 120000"></div>
     </div>
     <label for="c-engine">Engine <span class="muted">(optional)</span></label><input id="c-engine" maxlength="60" value="${esc(car && car.engine || '')}" placeholder="e.g. 1.6 petrol, automatic">
     <label for="c-nick">Nickname <span class="muted">(optional)</span></label><input id="c-nick" maxlength="40" value="${esc(car && car.nickname || '')}" placeholder="e.g. Dad's car">
+    <details class="vinbox" ${car && car.vin ? 'open' : ''}><summary>Add VIN <span class="muted">(optional, fills in details for you)</span></summary>
+      <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="c-vin" maxlength="17" value="${esc(car && car.vin || '')}" placeholder="17 characters, on your registration or windscreen" style="text-transform:uppercase;flex:1"><button type="button" class="btn sec sm" data-vin="1">Fill in</button></div>
+      <div class="hint" id="c-vin-msg">Decoded with the free NHTSA vehicle database. Works best for cars built for the US market.</div>
+    </details>
     <div id="c-msg"></div>
     <button class="btn block" style="margin-top:20px" type="submit">${editing ? 'Save changes' : 'Add car'}</button>
   </form></div>`;
-  const sel = document.getElementById('c-make');
-  const drawModels = () => {
-    const v = sel.value, wrap = document.getElementById('c-model-wrap');
-    if (!v) { wrap.innerHTML = ''; return; }
-    if (v === '__other') {
-      wrap.innerHTML = `<div class="grid2"><div><label for="c-omake">Make</label><input id="c-omake" maxlength="40" value="${esc(car && !m ? car.make : '')}"></div><div><label for="c-omodel">Model</label><input id="c-omodel" maxlength="60" value="${esc(car && !m ? car.model : '')}"></div></div>
-      <div class="hint">We don't have weak-point notes for this model yet, but you can still diagnose by symptom.</div>`;
-      return;
-    }
-    const opts = MODELS.filter(x => x.make === v);
-    wrap.innerHTML = `<label for="c-model">Model</label><select id="c-model">${opts.map(x => `<option value="${esc(x.id)}" ${m && m.id===x.id?'selected':''}>${esc(x.model)} (${x.from}–${x.to})</option>`).join('')}<option value="__other">My model is not listed</option></select><div id="c-model-other"></div>`;
-    const ms = document.getElementById('c-model');
-    const drawOther = () => { document.getElementById('c-model-other').innerHTML = ms.value === '__other' ? `<label for="c-omodel">Model name</label><input id="c-omodel" maxlength="60" value="${esc(car && !m ? car.model : '')}">` : ''; };
-    if (car && !m && car.make === v) ms.value = '__other';
-    ms.addEventListener('change', drawOther); drawOther();
+  drawPicker(car && !m ? { make: car.make, model: car.model } : null);
+  const vinBtn = document.querySelector('[data-vin]');
+  vinBtn.addEventListener('click', decodeVin);
+}
+function drawPicker(manualVals){
+  const box = document.getElementById('c-pick');
+  if (carSel.mode === 'list') {
+    const m = modelById(carSel.id);
+    box.innerHTML = `<label>Your car</label><div class="picked"><div><b>${esc(m.make + ' ' + m.model)}</b><div class="muted small">${m.from}–${m.to} · ${m.wps.length} known weak points</div></div><button type="button" class="btn ghost sm" id="c-change">Change</button></div>`;
+    document.getElementById('c-change').onclick = () => { carSel.mode = 'none'; carSel.id = null; drawPicker(); document.getElementById('c-search').focus(); };
+    return;
+  }
+  if (carSel.mode === 'manual') {
+    box.innerHTML = `<div class="grid2"><div><label for="c-omake">Make</label><input id="c-omake" maxlength="40" list="c-makes" value="${esc(manualVals && manualVals.make || '')}" placeholder="e.g. Fiat"></div>
+      <div><label for="c-omodel">Model</label><input id="c-omodel" maxlength="60" list="c-models" value="${esc(manualVals && manualVals.model || '')}" placeholder="e.g. Tipo"></div></div>
+      <datalist id="c-makes">${MAKES.map(x => `<option value="${esc(x)}">`).join('')}</datalist><datalist id="c-models"></datalist>
+      <div class="hint" id="c-model-hint">We don't have weak-point notes for this model yet, but you can still diagnose by symptom.</div>
+      <button type="button" class="btn ghost sm" id="c-back-search" style="padding-left:0">‹ Search the list instead</button>`;
+    document.getElementById('c-back-search').onclick = () => { carSel.mode = 'none'; drawPicker(); };
+    const mk = document.getElementById('c-omake');
+    const loadModels = async () => {
+      const v = mk.value.trim(); const dl = document.getElementById('c-models'); if (!v || !dl) return;
+      try {
+        const r = await fetch(VPIC + 'GetModelsForMake/' + encodeURIComponent(v) + '?format=json');
+        const j = await r.json(); const names = [...new Set((j.Results || []).map(x => x.Model_Name).filter(Boolean))].sort();
+        if (document.getElementById('c-omake') && document.getElementById('c-omake').value.trim() === v) {
+          dl.innerHTML = names.slice(0, 300).map(n => `<option value="${esc(n)}">`).join('');
+          const hint = document.getElementById('c-model-hint');
+          if (hint && names.length) hint.textContent = 'Start typing the model — suggestions come from the NHTSA vehicle database.';
+        }
+      } catch(e) {}
+    };
+    mk.addEventListener('change', loadModels); mk.addEventListener('blur', loadModels);
+    if (mk.value) loadModels();
+    return;
+  }
+  box.innerHTML = `<label for="c-search">Your car</label>
+    <div class="combo"><input id="c-search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="c-sugg" placeholder="Type your car, e.g. Corolla 2015 or Optra" autocomplete="off">
+    <ul id="c-sugg" role="listbox" class="sugg hidden"></ul></div>
+    <div class="hint">${MODELS.length} models with weak-point notes. Any other car works too.</div>`;
+  const inp = document.getElementById('c-search'), ul = document.getElementById('c-sugg');
+  let items = [], active = -1, yr = '';
+  const close = () => { ul.classList.add('hidden'); inp.setAttribute('aria-expanded', 'false'); active = -1; };
+  const choose = i => {
+    const it = items[i]; if (!it) return;
+    if (it.manual) { const parts = inp.value.trim().replace(/\b(19|20)\d\d\b/, '').trim().split(/\s+/); carSel.mode = 'manual'; drawPicker({ make: parts[0] || '', model: parts.slice(1).join(' ') }); }
+    else { carSel.mode = 'list'; carSel.id = it.m.id; drawPicker(); }
+    const y = document.getElementById('c-year'); if (yr && y && !y.value) y.value = yr;
   };
-  sel.addEventListener('change', drawModels); drawModels();
+  const draw = () => {
+    const res = searchModels(inp.value); yr = res.year;
+    items = res.list.map(m => ({ m })); if (inp.value.trim()) items.push({ manual: true });
+    if (!items.length) return close();
+    ul.innerHTML = items.map((it, i) => it.manual
+      ? `<li role="option" id="sg-${i}" data-i="${i}" class="man ${i===active?'on':''}">My car isn't listed — enter it myself</li>`
+      : `<li role="option" id="sg-${i}" data-i="${i}" class="${i===active?'on':''}"><b>${esc(it.m.make)} ${esc(it.m.model)}</b><span class="muted small"> ${it.m.from}–${it.m.to}</span></li>`).join('');
+    ul.classList.remove('hidden'); inp.setAttribute('aria-expanded', 'true');
+    if (active >= 0) inp.setAttribute('aria-activedescendant', 'sg-' + active); else inp.removeAttribute('aria-activedescendant');
+  };
+  inp.addEventListener('input', () => { active = -1; draw(); });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, items.length - 1); draw(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); draw(); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (items.length) choose(active >= 0 ? active : 0); }
+    else if (e.key === 'Escape') close();
+  });
+  ul.addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); choose(+li.dataset.i); } });
+  inp.addEventListener('blur', () => setTimeout(close, 150));
+}
+async function decodeVin(){
+  const vi = document.getElementById('c-vin'), msg = document.getElementById('c-vin-msg');
+  const vin = vi.value.trim().toUpperCase(); vi.value = vin;
+  if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) { msg.className = 'hint err'; msg.textContent = 'A VIN is 17 letters and numbers (never I, O or Q).'; return; }
+  msg.className = 'hint'; msg.textContent = 'Looking it up…';
+  try {
+    const r = await fetch(VPIC + 'DecodeVinValues/' + vin + '?format=json'); const x = (await r.json()).Results[0] || {};
+    const make = (x.Make || '').trim(), model = (x.Model || '').trim(), year = (x.ModelYear || '').trim();
+    if (!make && !model && !year) { msg.className = 'hint err'; msg.textContent = "We couldn't read this VIN. Check it, or fill in the details yourself."; return; }
+    const y = document.getElementById('c-year'); if (year) y.value = year;
+    const eng = [x.DisplacementL ? (+x.DisplacementL).toFixed(1) + 'L' : '', x.EngineCylinders ? x.EngineCylinders + '-cyl' : '', (x.FuelTypePrimary || '').toLowerCase(), (x.TransmissionStyle || '').toLowerCase()].filter(Boolean).join(' ');
+    const e = document.getElementById('c-engine'); if (eng && !e.value) e.value = eng.slice(0, 60);
+    const nice = s => s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    const hit = make && model ? MODELS.find(m => norm(m.make).split(' ')[0] === norm(make).split(' ')[0] && norm([m.model, (m.aka || []).join(' ')].join(' ')).split(' ').some(w => w && norm(model).split(' ').includes(w))) : null;
+    if (hit) { carSel.mode = 'list'; carSel.id = hit.id; drawPicker(); }
+    else if (make) { carSel.mode = 'manual'; drawPicker({ make: nice(make), model: model }); }
+    msg.className = 'hint ok'; msg.textContent = '✓ Found: ' + [year, nice(make), model].filter(Boolean).join(' ') + (eng ? ' · ' + eng : '') + '. Check the details below.';
+  } catch(e) { msg.className = 'hint err'; msg.textContent = "Couldn't reach the VIN database. You can still fill in the details yourself."; }
 }
 async function saveCar(form){
   const r = route(), editing = r[0] === 'edit' ? cars.find(c => c.id === r[1]) : null;
   const msg = t => document.getElementById('c-msg').innerHTML = `<div class="msg err">${esc(t)}</div>`;
-  const mk = form.querySelector('#c-make').value;
   let row = {};
-  if (!mk) return msg('Choose a make.');
-  if (mk === '__other') {
-    row.make = (form.querySelector('#c-omake') || {}).value?.trim(); row.model = (form.querySelector('#c-omodel') || {}).value?.trim(); row.model_id = null;
-  } else {
-    const mid = form.querySelector('#c-model').value;
-    if (mid === '__other') { row.make = mk; row.model = (form.querySelector('#c-omodel') || {}).value?.trim(); row.model_id = null; }
-    else { const m = modelById(mid); row.make = m.make; row.model = m.model; row.model_id = m.id; }
-  }
+  if (carSel.mode === 'list') { const m = modelById(carSel.id); row.make = m.make; row.model = m.model; row.model_id = m.id; }
+  else if (carSel.mode === 'manual') { row.make = (form.querySelector('#c-omake') || {}).value?.trim(); row.model = (form.querySelector('#c-omodel') || {}).value?.trim(); row.model_id = null;
+    const known = MODELS.find(m => norm(m.make) === norm(row.make) && (norm(m.model).split(' ').includes(norm(row.model).split(' ')[0]) || (m.aka || []).includes(norm(row.model))));
+    if (known) { row.make = known.make; row.model = known.model; row.model_id = known.id; } }
+  else return msg('Choose your car from the list, or pick "My car isn\'t listed".');
   if (!row.make || !row.model) return msg('Enter the make and model.');
   const yr = form.querySelector('#c-year').value, km = form.querySelector('#c-km').value;
   row.year = yr ? parseInt(yr, 10) : null; row.mileage_km = km ? parseInt(km, 10) : null;
@@ -442,6 +537,9 @@ async function saveCar(form){
   if (row.mileage_km != null && (row.mileage_km < 0 || row.mileage_km > 3000000)) return msg('Enter a valid mileage.');
   row.engine = form.querySelector('#c-engine').value.trim() || null;
   row.nickname = form.querySelector('#c-nick').value.trim() || null;
+  const vin = form.querySelector('#c-vin').value.trim().toUpperCase();
+  if (vin && !/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) return msg('That VIN doesn\'t look right: it should be 17 letters and numbers. Leave it empty if you\'re not sure.');
+  row.vin = vin || null;
   busy(form, true);
   try {
     if (editing) {

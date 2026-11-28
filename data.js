@@ -126,6 +126,56 @@ const MODELS = [
  wp({id:'f150-iwe',t:'4x4 front hub (IWE) grinding',sys:'Drivetrain',y:[2009,2017],yn:'4x4 models',sev:1,signs:['Grinding from the front in 2WD'],check:['Listen for grinding in 2WD that stops in 4WD'],notIt:'',parts:['IWE solenoid','vacuum check valve','vacuum lines'],diy:'Easy',cost:'$',tags:['n_whine_speed']}),
  wp({id:'f150-phaser',t:'Cam phaser knock (5.4 V8)',sys:'Engine',y:[2004,2010],yn:'5.4 Triton V8',sev:2,signs:['Ticking or knocking at idle'],check:['Listen at warm idle'],notIt:'',parts:['cam phasers','VCT solenoids'],diy:'Pro',cost:'$$$',tags:['n_tick','n_knock']})]}
 ];
+
+/* ---------- more shared weak points ---------- */
+wp({id:'timing-belt',t:'Timing belt overdue or worn',sys:'Engine',y:[2000,2030],yn:'Engines with a timing belt (not chain)',sev:3,
+ signs:['No warning before it snaps — the engine just cuts out','Ticking or slapping from the belt cover','Cracks or missing teeth if inspected'],
+ check:['Check the service book or stickers for when the belt was last changed (usually every 60,000–100,000 km or 4–5 years)','If there is no record, treat it as due — on many engines a snapped belt bends the valves'],
+ notIt:'If your engine has a timing chain, this does not apply.',
+ parts:['timing belt kit','water pump (change with the belt)','tensioner pulley'],diy:'Pro',cost:'$$',tags:['n_tick','st_crank']});
+wp({id:'steering-shaft',t:'Steering intermediate shaft clunk',sys:'Steering',y:[2006,2015],yn:'',sev:1,
+ signs:['Clunk or knock felt in the steering wheel at low speed','Worse when turning while parked or over small bumps'],
+ check:['Car parked, engine on: rock the wheel slightly left and right and feel for a knock in the column','A shop can confirm play in the intermediate shaft joint'],
+ notIt:'A clunk from the wheels over bumps (not felt in the steering wheel) is more likely suspension.',
+ parts:['steering intermediate shaft'],diy:'Medium',cost:'$$',tags:['n_click_turn','n_clunk_bump']});
+wp({id:'front-bushes',t:'Front control arm bushes worn',sys:'Suspension',y:[2000,2030],yn:'High mileage, rough roads',sev:1,
+ signs:['Knock from the front over bumps','Vague steering, car wanders','Uneven front tyre wear'],
+ check:['With the car lifted, lever the control arm with a bar and watch the rubber bushes for movement or cracks','Look for cracked or split rubber'],
+ notIt:'',parts:['front lower control arm','control arm bushing'],diy:'Medium',cost:'$',tags:['n_clunk_bump','d_pull']});
+
+/* ---------- more models ---------- */
+MODELS.push(
+{id:'toyota-yaris',make:'Toyota',model:'Yaris / Vios',from:2006,to:2019,aka:['vios','echo'],wps:['water-pump','ign-coil','engine-mount','steering-shaft']},
+{id:'toyota-rav4',make:'Toyota',model:'RAV4',from:2006,to:2018,wps:['toyota-oil','steering-shaft','water-pump','engine-mount']},
+{id:'toyota-fortuner',make:'Toyota',model:'Fortuner',from:2005,to:2022,wps:['hilux-dpf','hilux-inj','engine-mount']},
+{id:'honda-crv',make:'Honda',model:'CR-V',from:2007,to:2016,wps:[
+ wp({id:'crv-ac',t:'AC compressor failure',sys:'AC',y:[2007,2011],yn:'',sev:2,signs:['AC blows warm','Grinding or rattling from the compressor','Metal debris can spread through the AC system'],check:['Engine on, AC on max: listen at the compressor for grinding, and check whether the clutch engages','If the compressor failed internally, the whole system usually needs flushing'],notIt:'If the clutch engages and it is quiet but warm, check refrigerant level first.',parts:['AC compressor','AC condenser','AC expansion valve','receiver drier'],diy:'Pro',cost:'$$$',tags:['d_ac']}),
+ 'accord-vtc',
+ wp({id:'crv-locks',t:'Door lock actuators failing',sys:'Body',y:[2012,2016],yn:'',sev:1,signs:['A door will not lock or unlock with the remote','Buzzing from inside the door'],check:['Lock and unlock with the remote and listen at each door — a silent or buzzing door has a bad actuator'],notIt:'If no doors respond, check the key battery first.',parts:['door lock actuator'],diy:'Medium',cost:'$',tags:[]}),
+ 'engine-mount']},
+{id:'hyundai-accent',make:'Hyundai',model:'Accent / Verna',from:2011,to:2019,aka:['verna','solaris'],wps:['ign-coil','engine-mount','front-bushes','mdps-coupler']},
+{id:'hyundai-sonata',make:'Hyundai',model:'Sonata',from:2011,to:2019,wps:['theta2-bearing','mdps-coupler','ign-coil']},
+{id:'hyundai-santafe',make:'Hyundai',model:'Santa Fe',from:2013,to:2018,wps:['theta2-bearing','mdps-coupler','engine-mount']},
+{id:'kia-cerato',make:'Kia',model:'Cerato / Forte',from:2009,to:2018,aka:['forte'],wps:['theta2-bearing','mdps-coupler','ign-coil','engine-mount']},
+{id:'kia-optima',make:'Kia',model:'Optima / K5',from:2011,to:2019,aka:['k5'],wps:['theta2-bearing','mdps-coupler','ign-coil']},
+{id:'nissan-sentra',make:'Nissan',model:'Sentra',from:2013,to:2019,wps:['jatco-cvt','ign-coil','sunny-strut']},
+{id:'nissan-xtrail',make:'Nissan',model:'X-Trail',from:2014,to:2020,aka:['xtrail','rogue'],wps:['jatco-cvt','qashqai-cond','engine-mount']},
+{id:'mitsubishi-lancer',make:'Mitsubishi',model:'Lancer',from:2008,to:2017,wps:['jatco-cvt','front-bushes','ign-coil','engine-mount']},
+{id:'chevrolet-optra',make:'Chevrolet',model:'Optra / Lacetti',from:2004,to:2013,aka:['lacetti','nubira','daewoo'],wps:[
+ 'timing-belt',
+ wp({id:'optra-thermo',t:'Plastic thermostat housing leak',sys:'Cooling',y:[2004,2013],yn:'1.6 / 1.8 engines',sev:2,signs:['Coolant smell','Coolant dropping','Crust on the housing at the side of the engine'],check:['Engine cold: look at the plastic thermostat housing for cracks or dried coolant crust'],notIt:'',parts:['thermostat housing','thermostat','coolant'],diy:'Easy',cost:'$',tags:['k_coolant','l_temp']}),
+ wp({id:'optra-vcg',t:'Valve cover gasket leaking into spark plug wells',sys:'Engine',y:[2004,2013],yn:'',sev:1,signs:['Misfire, especially when wet','Oil on the spark plugs or plug leads','Burning oil smell'],check:['Pull a spark plug lead and look for oil in the plug well'],notIt:'',parts:['valve cover gasket','spark plug tube seals','spark plugs','spark plug leads'],diy:'Easy',cost:'$',tags:['d_misfire','k_oil']}),
+ 'ign-coil']},
+{id:'chevrolet-aveo',make:'Chevrolet',model:'Aveo / Sonic',from:2011,to:2016,aka:['sonic'],wps:['cruze-pcv','cruze-coolant','water-pump','timing-belt']},
+{id:'vw-jetta',make:'Volkswagen',model:'Jetta / Passat',from:2009,to:2019,aka:['passat','bora'],wps:['golf-dq200','golf-chain','golf-pump','golf-carbon','pcv-sep']},
+{id:'skoda-octavia',make:'Skoda',model:'Octavia',from:2009,to:2019,wps:['golf-dq200','golf-chain','golf-pump','pcv-sep']},
+{id:'renault-logan',make:'Renault',model:'Logan / Sandero / Duster',from:2008,to:2020,aka:['sandero','duster','dacia'],wps:['ign-coil','timing-belt','engine-mount','front-bushes']},
+{id:'mercedes-e',make:'Mercedes-Benz',model:'E-Class (W212)',from:2009,to:2016,wps:['w204-esl','w204-cam','w204-balance','engine-mount']},
+{id:'bmw-5',make:'BMW',model:'5 Series (E60/F10)',from:2005,to:2016,wps:['bmw-ofhg','bmw-pump','bmw-n20','bmw-tank']},
+{id:'peugeot-3008',make:'Peugeot',model:'3008 / 5008',from:2009,to:2016,wps:['pug-chain','pug-thermo','golf-carbon']},
+{id:'peugeot-206',make:'Peugeot',model:'206 / 207',from:2000,to:2014,wps:['pug-al4','timing-belt','pug-thermo','front-bushes']},
+{id:'mazda-3',make:'Mazda',model:'Mazda3',from:2004,to:2013,wps:['engine-mount','front-bushes','ign-coil']}
+);
 MODELS.forEach(m=>{ m.wps = m.wps.filter(Boolean); });
 
 /* ---------- Dig deeper: symptoms -> general causes ---------- */
