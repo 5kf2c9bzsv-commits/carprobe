@@ -142,7 +142,7 @@ function friendly(err){
   const m = (err && (err.message || err.error_description || err.error)) || String(err || '');
   if (/failed to fetch|networkerror|load failed|network request failed/i.test(m)) return "Can't reach the server. Check your internet connection and try again.";
   if (/invalid login|invalid_credentials/i.test(m)) return 'Wrong username/email or password.';
-  if (/email_not_confirmed|not confirmed/i.test(m)) return 'Please confirm your email first — check your inbox for the link.';
+  if (/email_not_confirmed|not confirmed/i.test(m)) return 'Almost there! We sent a confirmation link to your email. Tap it, then log in here.';
   if (/rate|too many/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
   if (/already registered|already exists/i.test(m)) return 'An account with this email already exists. Try logging in.';
   if (/database error saving new user|valid username/i.test(m)) return 'That username is taken or not allowed. Try another one.';
@@ -283,7 +283,7 @@ async function doLogin(form){
       if (e2) throw e2;
     }
     ui.authMsg = null;
-  } catch(e){ busy(form, false); setAuthMsg(friendly(e), 'err'); }
+  } catch(e){ busy(form, false); const m = friendly(e); setAuthMsg(m, /^Almost there/.test(m) ? 'info' : 'err'); }
 }
 async function doSignup(form){
   const u = form.querySelector('#s-user').value.trim().toLowerCase(), em = form.querySelector('#s-email').value.trim(), pw = form.querySelector('#s-pw').value;
