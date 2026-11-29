@@ -372,6 +372,7 @@ function render(){
   if (!session) { drawTabs(); if (/^#\/signup/.test(location.hash) && ui.authTab !== 'signup') { ui.authTab = 'signup'; ui.authMsg = null; } return renderAuth(); }
   if (!loaded || tosOk === null) { $app.innerHTML = '<div class="loading">Loading your garage…</div>'; return; }
   if (tosOk === false) { drawTabs(); return renderTosGate(); }
+  if (/^#\/(login|signup)\b/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#/');
   const r = route();
   window.scrollTo(0, 0);
   drawTabs();
@@ -1480,7 +1481,7 @@ function drawTabs(){
   if (!show) return;
   const r = route()[0] || '';
   const cur = (r === 'car' || r === 'cars' || r === 'add' || r === 'edit') ? 'cars' : (r === 'history' || r === 'settings' || r === 'pro') ? r : 'home';
-  if (r === 'signup') history.replaceState(null, '', location.pathname + '#/');
+  if (r === 'signup' || r === 'login') history.replaceState(null, '', location.pathname + '#/');
   nav.querySelectorAll('a').forEach(a => { const on = a.dataset.tab === cur; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
 
