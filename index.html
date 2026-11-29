@@ -256,6 +256,21 @@ resolvePriceRegion().then(res => { regionRes = res; drawPricing(); });
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   els.forEach((el, i) => { el.classList.add('reveal'); el.style.transitionDelay = (i % 4) * 60 + 'ms'; io.observe(el); });
 })();
+
+/* if you're already logged in, the website says so instead of offering Log in / Sign up */
+(function(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem('carprobe-auth') || 'null'); } catch(e) {}
+  if (!s) { try { const parts = document.cookie.split('; ').filter(x => x.startsWith('carprobe-auth_')).sort(); if (parts.length) s = JSON.parse(decodeURIComponent(parts.map(p => p.slice(p.indexOf('=') + 1)).join(''))); } catch(e) {} }
+  const sess = s && (s.currentSession || s);
+  if (!sess || !sess.refresh_token) return;
+  const name = sess.user && sess.user.user_metadata && sess.user.user_metadata.username;
+  const nav = document.querySelector('.nav .acts');
+  if (nav) nav.innerHTML = (name ? '<span class="muted" style="font-size:14px">@' + name.replace(/[^a-z0-9_]/g, '') + '</span>' : '') + '<a class="btn" href="app/">Open the app</a>';
+  const hero = document.querySelector('.hero .acts');
+  if (hero) hero.innerHTML = '<a class="btn lg" href="app/">Open the app</a>';
+  document.querySelectorAll('a[href="app/#/signup"]').forEach(a => { a.setAttribute('href', 'app/'); if (/create a free account/i.test(a.textContent)) a.textContent = 'Open the app'; });
+})();
 </script>
 </body>
 </html>
