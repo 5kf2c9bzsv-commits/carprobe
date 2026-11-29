@@ -153,7 +153,7 @@ body.has-tabs .wrap{padding-bottom:110px}
 .symsearch{margin:4px 0 18px;position:relative}.symsearch input{width:100%;font-size:17px;padding:13px 14px}.symsearch .list{margin-top:8px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../brand.css?v=20261129c">
+<link rel="stylesheet" href="../brand.css?v=20261129d">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -253,20 +253,40 @@ function storageWarning(){
   return `<div class="msg warn small" style="margin-top:12px"><b>Your browser is blocking this site from saving data</b>, so you'll be logged out every time you reload. Turn off private browsing, or allow cookies and site data for this site (in Safari: Settings → Safari → turn off "Block All Cookies").</div>`;
 }
 
+/* ---------- lost-login report: tells us why a reload logged someone out ---------- */
+let userLoggedOut = false, lostLoginInfo = null;
+async function reportLostLogin({ preLs, preCk, gsErr, authEvents }){
+  let was = null; try { was = JSON.parse(localStorage.getItem('cs_was_in') || 'null'); } catch(e) {}
+  if (!was || session) return;
+  let exp = null, hasRefresh = false; try { const j = JSON.parse(preLs || 'null'); exp = j && j.expires_at; hasRefresh = !!(j && j.refresh_token); } catch(e) {}
+  const info = { v: 1, ua: navigator.userAgent.slice(0, 200), path: location.pathname, standalone: !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches),
+    ls_ok: testStorage(), ck_enabled: navigator.cookieEnabled, had_ls: !!preLs, ls_len: preLs ? preLs.length : 0, had_cookie: preCk,
+    exp, now: Math.floor(Date.now() / 1000), has_refresh: hasRefresh, gs_err: gsErr.slice(0, 200), events: authEvents.slice(0, 10), was_user: (was.u || '').slice(0, 30), mins_since: Math.round((Date.now() - was.t) / 60000) };
+  lostLoginInfo = info;
+  try { await sb.from('login_debug').insert({ info }); } catch(e) {}
+  if (!session && $app.querySelector('#f-login')) { const box = document.createElement('p'); box.className = 'muted small'; box.style.marginTop = '12px'; box.textContent = "We couldn't restore your login after the reload. We've sent a report so we can fix it."; const card = $app.querySelector('.authcard') || $app; card.appendChild(box); }
+}
+
 /* ---------- boot ---------- */
 async function boot(){
   for (const src of CDNS) { try { await loadScript(src); if (window.supabase) break; } catch(e){} }
   if (!window.supabase) { $app.innerHTML = `<div class="card empty"><h2>Can't connect</h2><p class="muted">CarScope couldn't load. Check your internet connection and refresh the page.</p><button class="btn" onclick="location.reload()">Try again</button></div>`; return; }
   storageOk = testStorage();
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, storageKey: 'carprobe-auth', storage: authStorage } });
+  let preLs = null, preCk = false; try { preLs = localStorage.getItem('carprobe-auth'); } catch(e) {} try { preCk = document.cookie.indexOf('carprobe-auth_') >= 0; } catch(e) {}
+  const authEvents = [];
   sb.auth.onAuthStateChange((event, s) => {
+    authEvents.push(event + (s ? '+s' : ''));
+    try { if (s && s.user) localStorage.setItem('cs_was_in', JSON.stringify({ u: (s.user.user_metadata || {}).username || '', t: Date.now() })); else if (event === 'SIGNED_OUT' && userLoggedOut) localStorage.removeItem('cs_was_in'); } catch(e) {}
     if (event === 'PASSWORD_RECOVERY') { recovering = true; session = s; render(); return; }
     const was = session && session.user && session.user.id;
     session = s;
     const now = s && s.user && s.user.id;
     if (was !== now) { cars = []; diags = []; loaded = false; myWait = null; tosOk = null; tosAcceptedAt = null; myPlan = 'free'; isTester = false; if (now) loadData(); else render(); }
   });
-  try { const { data } = await sb.auth.getSession(); session = data.session; } catch(e){ session = null; }
+  let gsErr = '';
+  try { const { data, error } = await sb.auth.getSession(); session = data.session; if (error) gsErr = String(error.message || error); } catch(e){ session = null; gsErr = String(e && e.message || e); }
+  if (!session) setTimeout(() => reportLostLogin({ preLs, preCk, gsErr, authEvents }), 1500);
   if (session) await loadData(); else render();
   window.addEventListener('hashchange', render);
 }
@@ -1151,7 +1171,7 @@ function renderTosGate(){
   cb.addEventListener('change', () => { ok.disabled = !cb.checked; });
   ok.addEventListener('click', async () => { ok.disabled = true; if (await acceptTos(false)) render(); else ok.disabled = false; });
   document.getElementById('tos-decline').addEventListener('click', async () => {
-    await sb.auth.signOut(); session = null; cars = []; diags = []; tosOk = null; ui.authTab = 'login';
+    userLoggedOut = true; try { localStorage.removeItem('cs_was_in'); } catch(e) {} await sb.auth.signOut(); session = null; cars = []; diags = []; tosOk = null; ui.authTab = 'login';
     ui.authMsg = { text: "You need to accept the Terms of Service to use CarScope. You can log in again any time to accept them.", kind: 'info' };
     go(''); render();
   });
@@ -1261,7 +1281,7 @@ async function settingsSubmit(f){
     busy(f, true);
     const { error } = await sb.functions.invoke('delete-account', { body: { confirm: 'DELETE' } });
     if (error) { busy(f, false); return box('st-del-msg', "Couldn't delete your account. Please try again.", 'err'); }
-    await sb.auth.signOut(); session = null; cars = []; diags = []; tosOk = null; ui.authTab = 'login';
+    userLoggedOut = true; try { localStorage.removeItem('cs_was_in'); } catch(e) {} await sb.auth.signOut(); session = null; cars = []; diags = []; tosOk = null; ui.authTab = 'login';
     ui.authMsg = { text: 'Your account and all your data have been deleted.', kind: 'info' };
     go(''); render();
   }
@@ -1448,7 +1468,7 @@ $app.addEventListener('click', async ev => {
   else if (a === 'hist-del') removeDiag(t.dataset.id);
   else if (a === 'export-data') exportData();
   else if (a === 'share-page') { const title = (document.querySelector('#app h1') || {}).textContent || 'CarScope'; const text = title + ' (CarScope)'; if (navigator.share) { try { await navigator.share({ title: text, text, url: location.href }); } catch(e) {} } else { try { await navigator.clipboard.writeText(text + ': ' + location.href); toast('Link copied'); } catch(e) { toast('Copy the address from your browser bar', 'info'); } } }
-  else if (a === 'logout-all') { $sheet.innerHTML = ''; await sb.auth.signOut({ scope: 'global' }); session = null; cars = []; diags = []; tosOk = null; ui.authTab = 'login'; ui.authMsg = { text: "You've been logged out on all your devices.", kind: 'info' }; go(''); render(); }
+  else if (a === 'logout-all') { userLoggedOut = true; try { localStorage.removeItem('cs_was_in'); } catch(e) {} $sheet.innerHTML = ''; await sb.auth.signOut({ scope: 'global' }); session = null; cars = []; diags = []; tosOk = null; ui.authTab = 'login'; ui.authMsg = { text: "You've been logged out on all your devices.", kind: 'info' }; go(''); render(); }
   else if (a === 'hist-open') { const d = diags.find(x => x.id === t.dataset.id); if (d && d.source === 'note' && d.notes) lastDescribe = { carId: d.car_id, text: d.notes }; go(t.dataset.to); }
   else if (a === 'add-car') { if (cars.length >= CAR_LIMIT[myPlan]) upsellCar(); else go('add'); }
   else if (a === 'edit-car') go('edit/' + t.dataset.id);
@@ -1498,7 +1518,7 @@ $app.addEventListener('change', async ev => {
 });
 $app.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('[role=button]')) { ev.preventDefault(); ev.target.click(); } });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $sheet.innerHTML) { $sheet.innerHTML = ''; $sheet.onclick = null; } });
-async function doLogout(){ $sheet.innerHTML = ''; $sheet.onclick = null; await sb.auth.signOut(); session = null; cars = []; diags = []; tosOk = null; ui.authTab = 'login'; ui.authMsg = null; go(''); render(); }
+async function doLogout(){ userLoggedOut = true; try { localStorage.removeItem('cs_was_in'); } catch(e) {} $sheet.innerHTML = ''; $sheet.onclick = null; await sb.auth.signOut(); session = null; cars = []; diags = []; tosOk = null; ui.authTab = 'login'; ui.authMsg = null; go(''); render(); }
 document.getElementById('logout-btn').addEventListener('click', doLogout);
 boot();
 
