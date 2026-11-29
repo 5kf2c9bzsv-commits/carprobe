@@ -192,6 +192,19 @@ const fmtKm = n => n == null ? '' : Number(n).toLocaleString() + ' km';
 const carName = c => [c.year, c.make, c.model].filter(Boolean).join(' ');
 const carIcon = c => esc(((c.make||'?')[0] || '?').toUpperCase());
 function toast(text, kind='ok'){ const d=document.createElement('div'); d.className='msg '+kind; d.style.cssText='position:fixed;left:50%;bottom:'+(document.body.classList.contains('has-tabs')?'96px':'24px')+';transform:translateX(-50%);z-index:99;box-shadow:0 6px 24px rgba(0,0,0,.15);max-width:90vw'; d.textContent=text; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
+function toastUndo(text, label, fn){
+  document.querySelectorAll('.toast-undo').forEach(x => x.remove());
+  const d = document.createElement('div'); d.className = 'msg ok toast-undo';
+  d.style.cssText = 'position:fixed;left:50%;bottom:' + (document.body.classList.contains('has-tabs') ? '96px' : '24px') + ';transform:translateX(-50%);z-index:99;box-shadow:0 6px 24px rgba(0,0,0,.15);max-width:90vw;display:flex;gap:14px;align-items:center';
+  const s = document.createElement('span'); s.textContent = text; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost sm'; b.textContent = label;
+  b.onclick = () => { d.remove(); fn(); }; d.append(s, b); document.body.appendChild(d); setTimeout(() => d.remove(), 6000);
+}
+async function removeDiag(id){
+  const d = diags.find(x => x.id === id); if (!d) return;
+  const { error } = await sb.from('diagnoses').delete().eq('id', id);
+  if (error) return toast(friendly(error), 'err');
+  diags = diags.filter(x => x !== d); toast('Removed from your log'); render();
+}
 function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
 function friendly(err){
   const m = (err && (err.message || err.error_description || err.error)) || String(err || '');
@@ -884,8 +897,7 @@ function showDescribeResults(car, text){
   out.innerHTML = (none ? `<div class="card"><h3>We couldn't match that yet</h3><p class="muted" style="margin-bottom:0">Try adding what kind of thing it is: a noise, a warning light, a leak, smoke, a smell, or how the car drives, and when it happens. Or pick from the symptom list.</p></div>` : '')
     + (wps.length ? `<h2>Known on your ${esc(m.make)} ${esc(m.model)}</h2><div class="wpgrid">${wps.map(x => wpCard(x.w, car)).join('')}</div>` : '')
     + (sym.length ? `<h2>Closest symptoms</h2><div class="card list">${sym.map(x => `<button class="item" data-act="nav" data-to="${base}/${x.s.group}/${x.s.id}"><span style="flex:1">${esc(x.s.t)}</span><span class="chev">›</span></button>`).join('')}</div>` : '')
-    + `<div class="card" style="text-align:center"><h3>Keep this for your mechanic</h3><p class="muted small">Save your description to this car's diagnosis log, so you can show it at the garage.</p>
-       <button class="btn sec" data-act="save-note">Save to my log</button></div>`;
+    + `<p class="muted small" style="text-align:center;margin-top:16px">Your description is saved to this car's diagnosis log automatically, so you can show it at the garage. You can remove it from History any time.</p>`;
 }
 async function saveNote(car, btn){
   const text = (document.getElementById('d-text') || {}).value?.trim() || lastDescribe.text;
@@ -913,9 +925,13 @@ async function logCheck(car, source, ref, title, notes){
       if (!error && data) { Object.assign(ex, data); diags.splice(diags.indexOf(ex), 1); diags.unshift(ex); }
       return;
     }
-    const row = { car_id: car.id, source, ref_id: ref, title: title.slice(0, 160), status: 'checked', notes: notes ? notes.slice(0, 2000) : null };
+    const full = source === 'note' && canSaveDiag(null, 'suspected', 'note');
+    const row = { car_id: car.id, source, ref_id: ref, title: title.slice(0, 160), status: full ? 'suspected' : 'checked', notes: notes ? notes.slice(0, 2000) : null };
     const { data, error } = await sb.from('diagnoses').insert(row).select().single();
-    if (!error && data) diags.unshift(data);
+    if (!error && data) {
+      diags.unshift(data);
+      toastUndo(source === 'note' ? (full ? 'Saved to your diagnosis log' : 'Added to your history') : 'Added to your history', 'Remove', () => removeDiag(data.id));
+    }
   } catch(e) {}
 }
 
