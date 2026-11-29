@@ -151,6 +151,7 @@ body.has-tabs .wrap{padding-bottom:110px}
 .trash{border:0;background:none;color:var(--muted);cursor:pointer;padding:8px;border-radius:8px;display:inline-grid;place-items:center;flex:none}.trash:hover{color:var(--bad);background:var(--bad-soft)}
 @media (min-width:1000px){.btn.block.addcar{margin-left:0;max-width:420px}.addcar-note{text-align:left !important;max-width:420px}}
 .symsearch{margin:4px 0 18px;position:relative}.symsearch input{width:100%;font-size:17px;padding:13px 14px}.symsearch .list{margin-top:8px}
+.vinnudge{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../brand.css?v=20261129d">
@@ -173,7 +174,7 @@ body.has-tabs .wrap{padding-bottom:110px}
 <main class="wrap" id="app"><div class="loading">Loading…</div></main>
 <div id="sheet"></div>
 
-<script src="../data.js?v=20261129c"></script>
+<script src="../data.js?v=20261129e"></script>
 <script src="../pricing.js?v=20261129"></script>
 <script>
 "use strict";
@@ -192,6 +193,40 @@ window.addEventListener('hashchange', () => { if (session) return; const w = /^#
 /* ---------- helpers ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const modelById = id => MODELS.find(m => m.id === id);
+/* match any car to our notes: by make, model name or trim (e.g. "E63", "320i"), and year */
+const MAKE_ALIAS = { 'mercedes': 'mercedes-benz', 'benz': 'mercedes-benz', 'mercedes benz': 'mercedes-benz', 'vw': 'volkswagen', 'chevy': 'chevrolet', 'gmc': 'chevrolet / gmc', 'range rover': 'land rover', 'vauxhall': 'opel / vauxhall', 'opel': 'opel / vauxhall', 'lexus': 'lexus' };
+function makeKey(s){ const n = norm(s).replace(/-/g, ' '); return norm(MAKE_ALIAS[n] || s).replace(/-/g, ' '); }
+function matchModel(make, model, year){
+  if (!make || !model) return null;
+  const mk = makeKey(make), md = ' ' + norm(model) + ' ', toks = norm(model).split(' ').filter(Boolean);
+  const cands = MODELS.filter(m => { const k = makeKey(m.make); return k === mk || k.split(' / ').some(p => p === mk) || mk.split(' / ').some(p => k.includes(p)); });
+  let best = null, bestScore = 0;
+  for (const m of cands) {
+    const names = norm(m.model).split(/ \/ | /).filter(w => w.length > 1);
+    let score = 0;
+    (m.aka || []).forEach(a => { const na = norm(a); if (md.includes(' ' + na + ' ') || (na.length >= 3 && /\d/.test(na) && !na.includes(' ') && toks.some(t => t.startsWith(na)))) score = Math.max(score, 3); });
+    names.forEach(w => { if (toks.includes(w)) score = Math.max(score, 2); });
+    if (!score) continue;
+    if (year) { if (year < m.from - 1 || year > m.to + 1) continue; score += 1; }
+    if (score > bestScore) { best = m; bestScore = score; }
+  }
+  return best;
+}
+const EURO_MAKES = ['mercedes benz', 'bmw', 'audi', 'volkswagen', 'skoda', 'seat', 'porsche', 'mini', 'volvo', 'land rover', 'jaguar', 'renault', 'peugeot', 'citroen', 'opel', 'fiat', 'alfa romeo'];
+function genericModel(car){
+  const txt = norm([car.engine, car.model].filter(Boolean).join(' '));
+  const electric = /\b(electric|ev|bev|kwh)\b/.test(txt);
+  const diesel = !electric && /\b(diesel|tdi|cdi|crdi|dci|d4d|hdi|tdci|bluehdi|crdi|jtd|multijet)\b|\d{3}d\b/.test(txt);
+  const turbo = !electric && /turbo|biturbo|\btsi\b|\btfsi\b|ecoboost|\bthp\b|\btce\b|\bt gdi\b|\b\d\d?t\b/.test(txt);
+  const w = [];
+  if (diesel) w.push('diesel-injector', 'dpf-generic'); else if (!electric) w.push('ign-coil');
+  if (turbo) w.push('turbo-wear'); if (turbo && !diesel) w.push('pcv-sep');
+  if (!electric && EURO_MAKES.includes(makeKey(car.make || ''))) w.push('oil-leaks-gaskets');
+  if (!electric) w.push('water-pump', 'engine-mount');
+  w.push('brake-wear', 'front-bushes', 'battery-12v');
+  return { id: 'generic', generic: true, make: car.make || '', model: car.model || '', wps: w.filter(id => WP[id]) };
+}
+function carModel(car){ return (car.model_id && modelById(car.model_id)) || matchModel(car.make, car.model, car.year) || genericModel(car); }
 const MAKES = [...new Set(MODELS.map(m => m.make))].sort();
 const sevLabel = s => s === 3 ? 'High risk' : s === 2 ? 'Medium risk' : 'Low risk';
 const STATUS = {checked:'Looked into', suspected:'Maybe', confirmed:'Found it', ruled_out:'Ruled out', fixed:'Fixed'};
@@ -665,8 +700,9 @@ async function saveCar(form){
   let row = {};
   if (carSel.mode === 'list') { const m = modelById(carSel.id); row.make = m.make; row.model = m.model; row.model_id = m.id; }
   else if (carSel.mode === 'manual') { row.make = (form.querySelector('#c-omake') || {}).value?.trim(); row.model = (form.querySelector('#c-omodel') || {}).value?.trim(); row.model_id = null;
-    const known = MODELS.find(m => norm(m.make) === norm(row.make) && (norm(m.model).split(' ').includes(norm(row.model).split(' ')[0]) || (m.aka || []).includes(norm(row.model))));
-    if (known) { row.make = known.make; row.model = known.model; row.model_id = known.id; } }
+    const yv = parseInt(form.querySelector('#c-year').value, 10) || null;
+    const known = matchModel(row.make, row.model, yv);
+    if (known) { row.model_id = known.id; } }
   else return msg('Choose your car from the list, or pick "My car isn\'t listed".');
   if (!row.make || !row.model) return msg('Enter the make and model.');
   const yr = form.querySelector('#c-year').value, km = form.querySelector('#c-km').value;
@@ -721,7 +757,7 @@ async function loadRecalls(car){
 /* ---------- car page ---------- */
 function renderCar(car){
   if (!carUsable(car)) return renderLockedCar(car);
-  const m = car.model_id ? modelById(car.model_id) : null;
+  const m = carModel(car);
   const wps = m ? m.wps.map(id => WP[id]).filter(Boolean) : [];
   wps.sort((a, b) => (wpYearFit(b, car) - wpYearFit(a, car)) || (b.sev - a.sev));
   const mine = diags.filter(d => d.car_id === car.id);
@@ -733,14 +769,15 @@ function renderCar(car){
       <div class="kv">${car.nickname ? `<span>${esc(carName(car))}</span>` : ''}${car.mileage_km != null ? `<span>${esc(fmtKm(car.mileage_km))}</span>` : ''}${car.engine ? `<span>${esc(car.engine)}</span>` : ''}</div></div>
       <button class="btn sec sm" data-act="edit-car" data-id="${esc(car.id)}">Edit</button></div>
   </div>
+  ${car.vin ? '' : `<div class="card vinnudge"><div><b>Add your VIN for exact parts</b><div class="muted small">With the 17-character VIN (on your registration card or the windscreen), part searches open the factory catalogue for your exact car.</div></div><button class="btn sec sm" data-act="edit-car" data-id="${esc(car.id)}">Add VIN</button></div>`}
   <div class="digcta">
     <div><h2>What's your car doing?</h2><p>Start from what you can hear, see, smell or feel, and we'll walk you to the most likely cause.</p></div>
     <div class="digacts"><button class="btn lg dig" data-act="deeper" data-id="${esc(car.id)}">Dig deeper by symptom <span aria-hidden="true">→</span></button>
     <button class="btn ghost light" data-act="nav" data-to="car/${esc(car.id)}/describe">Or describe it in your own words${hasPro() ? '' : ' <span class="lock">Pro</span>'}</button></div>
   </div>
   ${m ? `
-    <h2>Known weak points</h2>
-    <p class="muted small" style="margin-top:-4px">Problems commonly reported on the ${esc(m.make)} ${esc(m.model)}. Tap one to see how to check it.</p>
+    <h2>${m.generic ? "Common problems for cars like yours" : "Known weak points"}</h2>
+    <p class="muted small" style="margin-top:-4px">${m.generic ? `We don't have notes written for the ${esc(m.make)} ${esc(m.model)} yet, so these are the problems most common on cars like yours (based on its engine and make). Tap one to see how to check it.` : `Problems commonly reported on the ${esc(m.make)} ${esc(m.model)}. Tap one to see how to check it.`}</p>
     <div class="wpgrid">${wps.map(w => wpCard(w, car)).join('')}</div>
   ` : `<div class="card"><h3>No weak-point notes for this model yet</h3><p class="muted small" style="margin-bottom:0">Tell us what you're noticing and we'll narrow it down by symptom.</p></div>`}
   <div class="card" style="text-align:center;margin-top:20px">
@@ -831,13 +868,13 @@ function mechanicCard(q){
     <div class="row" style="justify-content:center;gap:8px"><a class="btn sec" href="https://www.google.com/maps/search/${encodeURIComponent('car mechanic near me')}" target="_blank" rel="noopener">Find a mechanic near me</a><button class="btn ghost" data-act="share-page">Share this page</button></div></div>`;
 }
 function renderSymptom(car, s){
-  const m = car.model_id ? modelById(car.model_id) : null;
+  const m = carModel(car);
   const matches = m ? m.wps.map(id => WP[id]).filter(w => w && w.tags.includes(s.id)) : [];
   $app.innerHTML = `<button class="back" data-act="nav" data-to="car/${esc(car.id)}/deeper/${esc(s.group)}">‹ Back</button>
     <h1>${esc(s.t)}</h1>
     ${safetyBanner(s.id)}
     <p class="lead">Work through these from the top: the easiest and most likely checks come first.</p>
-    ${matches.length ? `<h2>Known on your ${esc(m.make)} ${esc(m.model)}</h2><div class="wpgrid">${matches.map(w => wpCard(w, car)).join('')}</div>` : ''}
+    ${matches.length ? `<h2>${m.generic ? 'Common on cars like yours' : `Known on your ${esc(m.make)} ${esc(m.model)}`}</h2><div class="wpgrid">${matches.map(w => wpCard(w, car)).join('')}</div>` : ''}
     <h2>${matches.length ? 'Other common causes' : 'Common causes'}</h2>
     ${s.causes.map((c, i) => {
       const ref = s.id + ':' + i, d = latestDiag(car.id, 'symptom', ref);
@@ -931,7 +968,7 @@ function matchDescription(text, car){
     return { s: SYMPTOMS[id], score };
   }).filter(x => x.s && x.score >= 2).sort((a, b) => b.score - a.score).slice(0, 4);
   if (!sym.length && /\b(engine|motor|running|drive|driving|accelerat\w*|throttle|rpm|revs?)\b/.test(t)) ['d_misfire', 'd_power'].forEach(id => SYMPTOMS[id] && sym.push({ s: SYMPTOMS[id], score: 1 }));
-  const m = car.model_id ? modelById(car.model_id) : null;
+  const m = carModel(car);
   const tw = new Set(words(text));
   const symIds = new Set(sym.map(x => x.s.id));
   const wps = m ? m.wps.map(id => WP[id]).filter(Boolean).map(w => {
@@ -966,10 +1003,10 @@ function showDescribeResults(car, text){
   if (isNew) logCheck(car, 'note', descRef(text), 'You described: ' + (text.length > 60 ? text.slice(0, 60).trim() + '…' : text), text);
   const { sym, wps } = matchDescription(text, car);
   const base = 'car/' + car.id + '/deeper';
-  const m = car.model_id ? modelById(car.model_id) : null;
+  const m = carModel(car);
   const none = !sym.length && !wps.length;
   out.innerHTML = (none ? `<div class="card"><h3>We couldn't match that yet</h3><p class="muted" style="margin-bottom:0">Try adding what kind of thing it is: a noise, a warning light, a leak, smoke, a smell, or how the car drives, and when it happens. Or pick from the symptom list.</p></div>` : '')
-    + (wps.length ? `<h2>Known on your ${esc(m.make)} ${esc(m.model)}</h2><div class="wpgrid">${wps.map(x => wpCard(x.w, car)).join('')}</div>` : '')
+    + (wps.length ? `<h2>${m.generic ? 'Common on cars like yours' : `Known on your ${esc(m.make)} ${esc(m.model)}`}</h2><div class="wpgrid">${wps.map(x => wpCard(x.w, car)).join('')}</div>` : '')
     + (sym.length ? `<h2>Closest symptoms</h2><div class="card list">${sym.map(x => `<button class="item" data-act="nav" data-to="${base}/${x.s.group}/${x.s.id}"><span style="flex:1">${esc(x.s.t)}</span><span class="chev">›</span></button>`).join('')}</div>` : '')
     + `<p class="muted small" style="text-align:center;margin-top:16px">Your description is saved to this car's diagnosis log automatically, so you can show it at the garage. You can remove it from History any time.</p>`;
 }
@@ -1065,6 +1102,9 @@ function partLinks(q, service){
   if (i > 0) shops.unshift(shops.splice(i, 1)[0]);
   return shops;
 }
+function partRequest(car, carQ, part){
+  return `Hi, do you have this part?\nPart: ${part}\nCar: ${carQ}${car.vin ? '\nVIN: ' + car.vin : ''}\nPlease confirm it fits before I buy. Thanks!`;
+}
 function openParts(car, src, ref){
   const is = issueFor(src, ref); if (!is) return;
   if (!hasPro()) return upsell('The part finder is a Pro feature', 'Upgrade to Pro to see the exact part names, search all the big parts shops, and open the genuine parts catalogue for your VIN.');
@@ -1081,7 +1121,8 @@ function openParts(car, src, ref){
       ${SERVICES.has(part) ? `<p class="muted small" style="margin:12px 0 0">This is a service, not a part. Find a garage that offers it.</p>` : (car.vin
         ? `<a class="vincat" href="https://partsouq.com/en/search/all?q=${encodeURIComponent(car.vin)}" target="_blank" rel="noopener noreferrer"><b>Exact genuine parts for your car ↗</b><span>Opens the factory parts catalogue for VIN ${esc(car.vin)} on PartSouq, with diagrams and part numbers.</span></a>`
         : `<div class="vincat novin"><b>Want the exact part?</b><span>Add your VIN to this car to open the factory parts catalogue with the exact part numbers for your car.</span><button class="btn sec sm" data-act="add-vin" style="margin-top:10px">Add VIN</button></div>`)}
-      <div class="row" style="margin-top:12px;gap:8px"><button class="btn sec sm" data-act="copy-part">Copy part name</button></div>
+      <div class="row" style="margin-top:12px;gap:8px"><button class="btn sec sm" data-act="copy-part">Copy part request</button><a class="btn sec sm" href="https://wa.me/?text=${encodeURIComponent(partRequest(car, carQ, part))}" target="_blank" rel="noopener">Ask a shop on WhatsApp</a></div>
+      <p class="muted small" style="margin:6px 0 0">Sends your car${car.vin ? ', VIN' : ''} and the part name, so the shop can match the exact part.</p>
       <label for="p-q">Search for</label><input id="p-q" value="${esc(q)}">
       <div class="links" id="p-links">${partLinks(q, SERVICES.has(part)).map(([i, n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}<span class="arr">↗</span></a>`).join('')}</div>
       <div class="msg warn small" style="margin-top:16px"><b>Double-check before you buy and before you install.</b> Confirm the part number matches your exact car using your VIN, the seller or a mechanic. Parts change within the same model and year, and search results can show parts that don't fit. See the <a href="${TERMS_URL}" target="_blank" rel="noopener">Terms</a>.</div>
@@ -1095,7 +1136,7 @@ function openParts(car, src, ref){
     const t = ev.target.closest('[data-act]'); if (!t) return;
     if (t.dataset.act === 'close-sheet' && (t === ev.target || t.classList.contains('x'))) { $sheet.innerHTML = ''; $sheet.onclick = null; }
     if (t.dataset.act === 'pick-part') { part = t.dataset.p; draw(); }
-    if (t.dataset.act === 'copy-part') { const txt = carQ + ' ' + part; try { await navigator.clipboard.writeText(txt); toast('Copied: ' + part); } catch(e) { const qi = document.getElementById('p-q'); qi.select(); toast('Select the text above to copy it', 'info'); } }
+    if (t.dataset.act === 'copy-part') { const txt = partRequest(car, carQ, part); try { await navigator.clipboard.writeText(txt); toast('Copied: ' + part); } catch(e) { const qi = document.getElementById('p-q'); qi.select(); toast('Select the text above to copy it', 'info'); } }
     if (t.dataset.act === 'add-vin') { $sheet.innerHTML = ''; $sheet.onclick = null; go('edit/' + car.id); }
     if (t.dataset.act === 'save-part') {
       t.disabled = true;
