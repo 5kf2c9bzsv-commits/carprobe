@@ -6,6 +6,7 @@
 <title>CarScope: Find what's wrong with your car</title>
 <meta name="description" content="Enter your car, see its known weak points, check them in minutes and find the right part.">
 <meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="../manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CarScope">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231d1d1f'/%3E%3Cg transform='translate%281.4,-3%29'%3E%3Cpath d='M13.5 27.5H19.5V23.3H34.7V27.5H40.7L44.3 31.6H49.4V42.6H44.3L40.7 46.6H19.5L15.5 42.6H11.8V31.6H13.5Z' fill='none' stroke='%23ff9f0a' stroke-width='3.4' stroke-linejoin='round'/%3E%3Cpolyline points='17,36.5 24,36.5 27.4,31.5 31,42 34.3,36.5 41.6,36.5' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E"><link rel="apple-touch-icon" href="../logo.svg">
 <style>
 :root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--accent:#0071e3;--accent-soft:#e8f1fc;--good:#1f8a3b;--good-soft:#e6f4ea;--warn:#b25000;--warn-soft:#fdf0e3;--bad:#c9302c;--bad-soft:#fbe9e8;--radius:18px;--shadow:none}
@@ -149,9 +150,10 @@ body.has-tabs .wrap{padding-bottom:110px}
 .recall{border-top:1px solid var(--line);padding:10px 0}.recall summary{cursor:pointer;text-transform:none}.recall summary b{text-transform:capitalize}
 .trash{border:0;background:none;color:var(--muted);cursor:pointer;padding:8px;border-radius:8px;display:inline-grid;place-items:center;flex:none}.trash:hover{color:var(--bad);background:var(--bad-soft)}
 @media (min-width:1000px){.btn.block.addcar{margin-left:0;max-width:420px}.addcar-note{text-align:left !important;max-width:420px}}
+.symsearch{margin:4px 0 18px;position:relative}.symsearch input{width:100%;font-size:17px;padding:13px 14px}.symsearch .list{margin-top:8px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../brand.css?v=20261129b">
+<link rel="stylesheet" href="../brand.css?v=20261129c">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -171,7 +173,7 @@ body.has-tabs .wrap{padding-bottom:110px}
 <main class="wrap" id="app"><div class="loading">Loading…</div></main>
 <div id="sheet"></div>
 
-<script src="../data.js?v=20261129"></script>
+<script src="../data.js?v=20261129c"></script>
 <script src="../pricing.js?v=20261129"></script>
 <script>
 "use strict";
@@ -768,17 +770,37 @@ function renderDeeper(car, groupId, symId){
   const g = SYMPTOM_GROUPS.find(x => x.id === groupId);
   if (!g) {
     $app.innerHTML = `<button class="back" data-act="nav" data-to="car/${esc(car.id)}">‹ ${esc(car.nickname || carName(car))}</button>
-      <h1>What are you noticing?</h1><p class="lead">Pick the closest one.</p>
+      <h1>What are you noticing?</h1><p class="lead">Pick the closest one, or search.</p>
+      <div class="symsearch"><input id="sym-q" type="search" placeholder="Search symptoms, e.g. squeal, smoke, battery" autocomplete="off" aria-label="Search symptoms"><div class="card list hidden" id="sym-res"></div></div>
+      ${(() => { const recent = [...new Set(diags.filter(d => d.car_id === car.id && d.source === 'symptom').map(d => String(d.ref_id).replace(/^sym:/, '').split(':')[0]))].filter(id => SYMPTOMS[id]).slice(0, 4);
+        return recent.length ? `<div class="sec-t">Looked into recently</div><div class="chips" style="margin-bottom:16px">${recent.map(id => `<button class="chip" data-act="nav" data-to="${base}/${SYMPTOMS[id].group}/${id}">${esc(SYMPTOMS[id].t)}</button>`).join('')}</div>` : ''; })()}
       <div class="tiles">${SYMPTOM_GROUPS.map(x => `<button class="tile" data-act="nav" data-to="${base}/${x.id}"><b>${esc(x.t)}</b></button>`).join('')}</div>
-      <div class="card prolink" data-act="nav" data-to="car/${esc(car.id)}/describe" role="button" tabindex="0" style="margin-top:16px"><div class="meta"><h3>None of these fit?</h3><div class="muted small">Describe what you're experiencing in your own words.</div></div><span class="chev">›</span></div>`;
+      <div class="card prolink" data-act="nav" data-to="car/${esc(car.id)}/describe" role="button" tabindex="0" style="margin-top:16px" id="sym-describe"><div class="meta"><h3>None of these fit?</h3><div class="muted small">Describe what you're experiencing in your own words.</div></div><span class="chev">›</span></div>`;
+    wireSymSearch(base);
     return;
   }
   $app.innerHTML = `<button class="back" data-act="nav" data-to="${base}">‹ Back</button>
     <h1>${esc(g.t)}</h1><p class="lead">Which sounds most like it?</p>
     <div class="card list">${g.items.map(s => `<button class="item" data-act="nav" data-to="${base}/${g.id}/${s.id}"><span style="flex:1">${esc(s.t)}</span><span class="chev">›</span></button>`).join('')}<button class="item" data-act="nav" data-to="car/${esc(car.id)}/describe" style="color:var(--accent);font-weight:600"><span style="flex:1">Something else? Describe it myself</span><span class="chev">›</span></button></div>`;
 }
-const SAFETY_STOP = new Set(['l_oil', 'l_temp', 'l_cel_flash', 'k_brake']);
-const SAFETY_SOON = new Set(['n_grind_brake', 'd_vib_brake', 'l_abs', 'n_knock', 's_white', 's_blue', 'k_coolant', 'l_batt', 'l_trans', 'd_shift', 'n_click_turn', 'd_pull', 'n_clunk_bump', 'k_atf', 'd_misfire', 'l_cel', 'l_dpf', 'l_airbag', 'k_oil', 'd_power', 'n_whine_turn', 'st_slow']);
+function wireSymSearch(base){
+  const q = document.getElementById('sym-q'), res = document.getElementById('sym-res'); if (!q) return;
+  q.addEventListener('input', () => {
+    const v = norm(q.value); if (v.length < 2) { res.classList.add('hidden'); res.innerHTML = ''; return; }
+    const words = v.split(' ').filter(Boolean);
+    const hits = Object.values(SYMPTOMS).map(s => {
+      const hay = norm(s.t + ' ' + s.causes.map(c => c.t + ' ' + c.check).join(' ') + ' ' + ((SYM_KEYS[s.id] || []).map(k => k[0]).join(' ')));
+      const title = norm(s.t); let score = 0;
+      words.forEach(w => { if (title.includes(w)) score += 3; else if (hay.includes(w)) score += 1; });
+      return { s, score };
+    }).filter(x => x.score >= words.length).sort((a, b) => b.score - a.score).slice(0, 8);
+    res.classList.remove('hidden');
+    res.innerHTML = hits.length ? hits.map(({ s }) => `<button class="item" data-act="nav" data-to="${base}/${s.group}/${s.id}"><span style="flex:1">${esc(s.t)}</span><span class="muted small">${esc((SYMPTOM_GROUPS.find(g => g.id === s.group) || {}).t || '')}</span><span class="chev">›</span></button>`).join('')
+      : `<div class="item" style="cursor:default"><span class="muted">No match. Try other words, or describe it in your own words below.</span></div>`;
+  });
+}
+const SAFETY_STOP = new Set(['l_oil', 'l_temp', 'l_cel_flash', 'k_brake', 'd_brake_pedal', 'sm_electric']);
+const SAFETY_SOON = new Set(['sm_fuel', 'sm_hot', 'sm_egg', 'd_overheat_traffic', 'd_heavy_steer', 'd_clutch', 'e_tpms', 'e_batt_drain', 'sm_burn_oil', 'n_grind_brake', 'd_vib_brake', 'l_abs', 'n_knock', 's_white', 's_blue', 'k_coolant', 'l_batt', 'l_trans', 'd_shift', 'n_click_turn', 'd_pull', 'n_clunk_bump', 'k_atf', 'd_misfire', 'l_cel', 'l_dpf', 'l_airbag', 'k_oil', 'd_power', 'n_whine_turn', 'st_slow']);
 function safetyBanner(id){
   if (SAFETY_STOP.has(id)) return `<div class="safe stop"><b>Stop driving.</b> Pull over somewhere safe and turn the engine off. Driving on can cause serious damage or be unsafe.</div>`;
   if (SAFETY_SOON.has(id)) return `<div class="safe soon"><b>Drive carefully, get it checked soon.</b> Avoid long trips and hard driving until you know what it is.</div>`;
@@ -786,7 +808,7 @@ function safetyBanner(id){
 }
 function mechanicCard(q){
   return `<div class="card" style="text-align:center;margin-top:20px"><h3>Rather have a pro look at it?</h3><p class="muted small">Show them this page or your saved notes so they know where to start.</p>
-    <a class="btn sec" href="https://www.google.com/maps/search/${encodeURIComponent('car mechanic near me')}" target="_blank" rel="noopener">Find a mechanic near me</a></div>`;
+    <div class="row" style="justify-content:center;gap:8px"><a class="btn sec" href="https://www.google.com/maps/search/${encodeURIComponent('car mechanic near me')}" target="_blank" rel="noopener">Find a mechanic near me</a><button class="btn ghost" data-act="share-page">Share this page</button></div></div>`;
 }
 function renderSymptom(car, s){
   const m = car.model_id ? modelById(car.model_id) : null;
@@ -857,6 +879,22 @@ const SYM_KEYS = {
   d_misfire: [['misfire',4],['rough idle',4],['stutter',3],['sputter',3],['hesitat',2],['shakes when idling',3],['cough',4],['choke',3],['choking',3],['splutter',4],['miss',2],['missing',3],['stumble',3],['hiccup',3],['bog',3],['bogs down',4],['jerk',2],['jerking',2],['bucking',3],['surging',3],['surge',2],['shakes when accelerating',4],['driving hard',2],['accelerate hard',2],['accelerating hard',2],['full throttle',2],['under load',3],['uphill',1],['floor it',2],['flooring it',2],['engine shakes',3],['running rough',4],['runs rough',4],['rough running',4],['spark plug',3],['coil',2]],
   d_power: [['no power',4],['loss of power',4],['lost power',4],['sluggish',3],['weak',2],['slow to accelerate',4],['wont accelerate',3],['no pickup',4],['no pick up',4],['lacks power',4],['lack of power',4],['flat spot',3],['struggles',2],['struggling',2],['bog',2],['bogs down',3],['hesitation',3],['slow',1],['wont rev',3],['not revving',3],['accelerat',1],['turbo',2],['overtaking',2],['uphill',1],['driving hard',1],['full throttle',1],['limp',2]],
   d_ac: [['ac',2],['a/c',3],['air con',3],['aircon',3],['air conditioning',3],['not cold',3],['warm air',3],['hot air',2]],
+  sm_burn_oil: [['burning oil',5],['smell of oil',4],['oil smell',4],['burning smell',2]],
+  sm_fuel: [['fuel smell',5],['petrol smell',5],['gas smell',4],['smell of fuel',5],['smell of petrol',5],['diesel smell',5],['smells like gas',4],['smells like petrol',4]],
+  sm_egg: [['rotten egg',5],['sulphur',4],['sulfur',4],['egg smell',5]],
+  sm_electric: [['electrical smell',5],['burning plastic',5],['melting',3],['burning wire',5],['smoke from the dash',5]],
+  sm_hot: [['hot smell',4],['burning smell after',4],['smell after driving',4],['brakes smell',5],['clutch smell',5]],
+  sm_musty: [['musty',5],['mouldy',5],['moldy',5],['smells bad from the vents',5],['ac smell',4],['vent smell',4]],
+  e_batt_drain: [['battery keeps dying',6],['battery dies',5],['battery flat',5],['dead battery every',5],['battery drains',5]],
+  e_dim: [['lights dim',5],['lights flicker',5],['headlights dim',5],['flickering',3]],
+  e_window: [['window',3],['window stuck',5],['window slow',5],['window wont go up',5],["window won't",5]],
+  e_heater: [['heater cold',5],['heater not working',5],['no heat',5],['heater blows cold',6]],
+  e_fan: [['fan only works on',6],['blower only',5],['fan speed',3],['only on high',4]],
+  e_tpms: [['tyre pressure',5],['tire pressure',5],['tpms',5],['flat tyre',4],['flat tire',4]],
+  d_heavy_steer: [['heavy steering',6],['steering is heavy',6],['hard to steer',5],['steering stiff',5]],
+  d_brake_pedal: [['soft brake',5],['brake pedal sinks',6],['spongy brake',6],['pedal goes to the floor',6]],
+  d_overheat_traffic: [['overheats in traffic',6],['hot in traffic',5],['temperature rises in traffic',6],['overheating when stopped',6]],
+  d_clutch: [['clutch',4],['clutch slipping',6],['hard to change gear',5],['gear grinding',4]],
   d_oilburn: [['burning oil',4],['using oil',4],['oil is low',3],['oil low',3],['adding oil',4],['topping up oil',4],['oil keeps',3]]
 };
 const STOP = new Set('a an and the of to in on at it is its im i my me we our when what with for from but or so that this there they be been was were are when while very really just like car my car have has had get gets got can cant do does did not no its making makes made sound noise'.split(' '));
@@ -1023,6 +1061,7 @@ function openParts(car, src, ref){
       ${SERVICES.has(part) ? `<p class="muted small" style="margin:12px 0 0">This is a service, not a part. Find a garage that offers it.</p>` : (car.vin
         ? `<a class="vincat" href="https://partsouq.com/en/search/all?q=${encodeURIComponent(car.vin)}" target="_blank" rel="noopener noreferrer"><b>Exact genuine parts for your car ↗</b><span>Opens the factory parts catalogue for VIN ${esc(car.vin)} on PartSouq, with diagrams and part numbers.</span></a>`
         : `<div class="vincat novin"><b>Want the exact part?</b><span>Add your VIN to this car to open the factory parts catalogue with the exact part numbers for your car.</span><button class="btn sec sm" data-act="add-vin" style="margin-top:10px">Add VIN</button></div>`)}
+      <div class="row" style="margin-top:12px;gap:8px"><button class="btn sec sm" data-act="copy-part">Copy part name</button></div>
       <label for="p-q">Search for</label><input id="p-q" value="${esc(q)}">
       <div class="links" id="p-links">${partLinks(q, SERVICES.has(part)).map(([i, n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}<span class="arr">↗</span></a>`).join('')}</div>
       <div class="msg warn small" style="margin-top:16px"><b>Double-check before you buy and before you install.</b> Confirm the part number matches your exact car using your VIN, the seller or a mechanic. Parts change within the same model and year, and search results can show parts that don't fit. See the <a href="${TERMS_URL}" target="_blank" rel="noopener">Terms</a>.</div>
@@ -1036,6 +1075,7 @@ function openParts(car, src, ref){
     const t = ev.target.closest('[data-act]'); if (!t) return;
     if (t.dataset.act === 'close-sheet' && (t === ev.target || t.classList.contains('x'))) { $sheet.innerHTML = ''; $sheet.onclick = null; }
     if (t.dataset.act === 'pick-part') { part = t.dataset.p; draw(); }
+    if (t.dataset.act === 'copy-part') { const txt = carQ + ' ' + part; try { await navigator.clipboard.writeText(txt); toast('Copied: ' + part); } catch(e) { const qi = document.getElementById('p-q'); qi.select(); toast('Select the text above to copy it', 'info'); } }
     if (t.dataset.act === 'add-vin') { $sheet.innerHTML = ''; $sheet.onclick = null; go('edit/' + car.id); }
     if (t.dataset.act === 'save-part') {
       t.disabled = true;
@@ -1407,6 +1447,7 @@ $app.addEventListener('click', async ev => {
   else if (a === 'recalls' && car) loadRecalls(car);
   else if (a === 'hist-del') removeDiag(t.dataset.id);
   else if (a === 'export-data') exportData();
+  else if (a === 'share-page') { const title = (document.querySelector('#app h1') || {}).textContent || 'CarScope'; const text = title + ' (CarScope)'; if (navigator.share) { try { await navigator.share({ title: text, text, url: location.href }); } catch(e) {} } else { try { await navigator.clipboard.writeText(text + ': ' + location.href); toast('Link copied'); } catch(e) { toast('Copy the address from your browser bar', 'info'); } } }
   else if (a === 'logout-all') { $sheet.innerHTML = ''; await sb.auth.signOut({ scope: 'global' }); session = null; cars = []; diags = []; tosOk = null; ui.authTab = 'login'; ui.authMsg = { text: "You've been logged out on all your devices.", kind: 'info' }; go(''); render(); }
   else if (a === 'hist-open') { const d = diags.find(x => x.id === t.dataset.id); if (d && d.source === 'note' && d.notes) lastDescribe = { carId: d.car_id, text: d.notes }; go(t.dataset.to); }
   else if (a === 'add-car') { if (cars.length >= CAR_LIMIT[myPlan]) upsellCar(); else go('add'); }

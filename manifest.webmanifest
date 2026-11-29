@@ -1,0 +1,18 @@
+{
+ "name": "CarScope",
+ "short_name": "CarScope",
+ "description": "Find what's wrong with your car: known weak points, easy checks and the exact part.",
+ "start_url": "./app/",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "icons": [
+  {
+   "src": "logo.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}

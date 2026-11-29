@@ -161,7 +161,41 @@ const MODELS = [
  wp({id:'jeep-oil-housing',t:'Oil filter housing and cooler leak (3.6 V6)',sys:'Engine',y:[2011,2017],yn:'3.6 Pentastar V6',sev:2,signs:['Oil smell when hot','Oil dripping at the back of the engine or onto the gearbox','Low oil between changes'],check:['Look down at the top of the engine between the cylinder heads: wet oil around the plastic filter housing is the sign','Check under the car for drips at the back of the engine'],notIt:'Oil on the front of the engine is more likely a valve cover or crank seal.',parts:['oil filter housing','oil cooler gasket'],diy:'Medium',cost:'$$',tags:['k_oil','d_oilburn']}),
  wp({id:'jeep-tipm',t:'TIPM power module faults',sys:'Electrical',y:[2011,2013],yn:'',sev:2,signs:['Car cranks but will not start, or starts and dies','Horn, wipers or lights switching on by themselves','Fuel pump not priming'],check:['Listen for the fuel pump hum when you switch the ignition on. No hum suggests the TIPM fuel pump relay','Random electrical faults that come and go point to the TIPM'],notIt:'A slow crank with dim lights is a weak battery, not the TIPM.',parts:['TIPM totally integrated power module','fuel pump relay'],diy:'Medium',cost:'$$',tags:['st_crank','st_click']}),
  'engine-mount']},
-{id:'opel-astra',make:'Opel / Vauxhall',model:'Astra J',from:2010,to:2015,aka:['astra','vauxhall astra'],wps:['pcv-sep','water-pump','ign-coil','front-bushes']}
+{id:'opel-astra',make:'Opel / Vauxhall',model:'Astra J',from:2010,to:2015,aka:['astra','vauxhall astra'],wps:['pcv-sep','water-pump','ign-coil','front-bushes']},
+{id:'toyota-lc200',make:'Toyota',model:'Land Cruiser 200',from:2008,to:2021,aka:['lc200','land cruiser v8'],wps:['water-pump','engine-mount','front-bushes',
+ wp({id:'lc200-diesel-oil',t:'Oil use and blow-by (4.5 V8 diesel)',sys:'Engine',y:[2008,2015],yn:'1VD-FTV 4.5 twin-turbo diesel',sev:2,signs:['Needs topping up with oil between services','Oil around the turbos or in the intake pipes','Blue-grey smoke when accelerating'],check:['Top up to full, note the mileage, and check again after 1,000 km','Look inside the intercooler pipes for oil','Ask a garage for a blow-by and compression test'],notIt:'A steady oil level between changes rules this out.',parts:['turbocharger','piston ring set','PCV valve'],diy:'Pro',cost:'$$$',tags:['d_oilburn','s_blue','d_power']})]},
+{id:'toyota-chr',make:'Toyota',model:'C-HR',from:2017,to:2023,aka:['chr','c hr'],wps:['ign-coil','engine-mount','front-bushes']},
+{id:'toyota-highlander',make:'Toyota',model:'Highlander / Kluger',from:2008,to:2019,aka:['kluger'],wps:['water-pump','engine-mount','ign-coil','front-bushes']},
+{id:'lexus-rx',make:'Lexus',model:'RX',from:2009,to:2015,aka:['rx350','rx 350'],wps:['water-pump','camry-vvt-line','engine-mount','ign-coil']},
+{id:'honda-hrv',make:'Honda',model:'HR-V / Vezel',from:2015,to:2021,aka:['vezel','hrv'],wps:['city-ac','ign-coil','engine-mount','front-bushes']},
+{id:'hyundai-creta',make:'Hyundai',model:'Creta / ix25',from:2015,to:2022,aka:['ix25'],wps:['ign-coil','engine-mount','front-bushes','mdps-coupler']},
+{id:'kia-seltos',make:'Kia',model:'Seltos',from:2019,to:2024,aka:['seltos'],wps:['ign-coil','engine-mount','front-bushes']},
+{id:'nissan-patrol',make:'Nissan',model:'Patrol (Y62)',from:2010,to:2023,aka:['patrol','armada'],wps:['water-pump','engine-mount','front-bushes','ign-coil']},
+{id:'mitsubishi-pajero',make:'Mitsubishi',model:'Pajero / Montero',from:2007,to:2021,aka:['montero','shogun'],wps:[
+ wp({id:'pajero-injector-seal',t:'Leaking injector seals ("black death")',sys:'Engine',y:[2007,2021],yn:'3.2 DI-D diesel',sev:2,signs:['Diesel smell and ticking or chuffing from the top of the engine','Black tar-like crust around the injectors','Rough idle when cold'],check:['Remove the engine cover and look at the base of each injector: black sticky carbon means a leaking seal','Listen near the injectors at idle for a puffing sound'],notIt:'A dry, clean injector area rules it out.',parts:['injector copper washer seal','injector hold-down bolt','diesel injector'],diy:'Medium',cost:'$$',tags:['d_misfire','sm_fuel','s_black']}),
+ 'water-pump','engine-mount','front-bushes']},
+{id:'ford-explorer',make:'Ford',model:'Explorer',from:2011,to:2019,aka:['explorer'],wps:[
+ wp({id:'explorer-wp',t:'Internal water pump failure (3.5 V6)',sys:'Cooling',y:[2011,2019],yn:'3.5 V6 with the water pump inside the engine',sev:3,signs:['Coolant level dropping with no outside leak','Sweet smell or steam from the engine bay','Milky or brown sludge on the oil cap'],check:['Check the coolant level when cold every week: steady loss is the warning','Look at the underside of the oil filler cap for milky residue','Ask a garage for a cooling system pressure test'],notIt:'Coolant dripping from a hose or the radiator is an outside leak and much cheaper.',parts:['water pump','timing chain kit','coolant'],diy:'Pro',cost:'$$$',tags:['k_coolant','l_temp','sm_burn_oil']}),
+ 'engine-mount','front-bushes','ign-coil']},
+{id:'chevrolet-silverado',make:'Chevrolet / GMC',model:'Silverado / Sierra',from:2014,to:2018,aka:['silverado','sierra','tahoe'],wps:[
+ wp({id:'gm-afm-lifter',t:'AFM lifter failure (5.3 and 6.2 V8)',sys:'Engine',y:[2014,2018],yn:'V8 engines with cylinder deactivation (AFM)',sev:3,signs:['Ticking from the top of the engine that gets louder','Misfire codes, often on one cylinder','Rough running'],check:['Listen at the valve covers at idle for a loud tick on one side','Scan for misfire codes on cylinders 1, 4, 6 or 7 (the AFM cylinders)'],notIt:'A light even tick on both sides is normal injector noise.',parts:['AFM lifter kit','camshaft','valve lifter guide'],diy:'Pro',cost:'$$$',tags:['n_tick','d_misfire','l_cel']}),
+ wp({id:'gm-8l90-shudder',t:'8-speed gearbox shudder',sys:'Gearbox',y:[2015,2018],yn:'8L90 / 8L45 automatic',sev:2,signs:['Shudder like driving over rumble strips between 40 and 90 km/h','Harsh or clunky shifts'],check:['Cruise at 50 to 80 km/h with light throttle and feel for the shudder','Ask a dealer about the gearbox fluid flush with the updated fluid'],notIt:'A vibration that grows with speed in every gear is more likely wheel balance.',parts:['transmission fluid','torque converter'],diy:'Pro',cost:'$$',tags:['d_judder','d_shift']}),
+ 'engine-mount']},
+{id:'subaru-forester',make:'Subaru',model:'Forester / Impreza / XV',from:2011,to:2018,aka:['impreza','xv','crosstrek'],wps:[
+ wp({id:'subaru-fb-oil',t:'High oil consumption (FB engines)',sys:'Engine',y:[2011,2015],yn:'2.0 and 2.5 FB boxer engines',sev:2,signs:['Oil level drops between services','Oil light on hard corners or braking'],check:['Top up to full, note the mileage, and check again after 1,000 km','Ask a Subaru dealer whether the car qualifies for the oil consumption fix'],notIt:'A steady level means no burning. Look for leaks at the cylinder heads instead.',parts:['piston ring set','engine oil'],diy:'Pro',cost:'$$$',tags:['d_oilburn','l_oil']}),
+ 'jatco-cvt','water-pump','front-bushes']},
+{id:'vw-passat-b8',make:'Volkswagen',model:'Passat B8 / Arteon',from:2015,to:2022,aka:['arteon','passat b8'],wps:['vw-dq200','pcv-sep','water-pump','timing-chain']},
+{id:'skoda-superb',make:'Skoda',model:'Superb',from:2009,to:2019,aka:['superb'],wps:['timing-chain','pcv-sep','water-pump','vw-dq200']},
+{id:'seat-leon',make:'Seat',model:'Leon / Ibiza',from:2009,to:2019,aka:['ibiza','cupra'],wps:['vw-dq200','timing-chain','pcv-sep','water-pump']},
+{id:'mg-zs',make:'MG',model:'ZS / MG5',from:2017,to:2024,aka:['mg5','zs'],wps:['ign-coil','engine-mount','front-bushes']},
+{id:'fiat-tipo',make:'Fiat',model:'Tipo',from:2016,to:2022,aka:['egea'],wps:['ign-coil','engine-mount','front-bushes','timing-belt']},
+{id:'renault-megane',make:'Renault',model:'Megane / Fluence',from:2009,to:2016,aka:['fluence','scenic'],wps:['timing-belt','engine-mount','front-bushes','ign-coil']},
+{id:'rr-evoque',make:'Land Rover',model:'Range Rover Evoque',from:2012,to:2018,aka:['evoque'],wps:[
+ wp({id:'zf9-shift',t:'Jerky shifts (9-speed automatic)',sys:'Gearbox',y:[2014,2018],yn:'ZF 9HP 9-speed automatic',sev:2,signs:['Clunky or delayed shifts, mostly 2 to 3','Hesitation pulling away'],check:['Ask a dealer if the gearbox software has been updated, most fixes are a software flash'],notIt:'A clunk over bumps only is suspension, not the gearbox.',parts:['TCM software update','transmission fluid'],diy:'Pro',cost:'$$',tags:['d_shift','d_judder']}),
+ 'front-bushes','engine-mount','water-pump']},
+{id:'bmw-x5',make:'BMW',model:'X5 (E70/F15)',from:2007,to:2018,aka:['x5'],wps:[
+ wp({id:'bmw-ofhg',t:'Oil filter housing and valve cover gasket leaks',sys:'Engine',y:[2006,2018],yn:'BMW six-cylinder petrol engines',sev:2,signs:['Burning oil smell after driving','Oil on the exhaust or dripping under the engine','Oil in the alternator area'],check:['Look at the oil filter housing on the side of the engine for wet oil','Check the edges of the valve cover for oil seeping down onto the exhaust'],notIt:'Oil only at the back of the engine where it meets the gearbox may be the rear main seal.',parts:['oil filter housing gasket','valve cover gasket','oil cooler gasket'],diy:'Medium',cost:'$$',tags:['k_oil','sm_burn_oil','d_oilburn']}),
+ 'water-pump','front-bushes','ign-coil']}
 ];
 
 /* ---------- more shared weak points ---------- */
@@ -312,6 +346,56 @@ const SYMPTOM_GROUPS = [
  {id:'k_brake',t:'Clear-yellow oily fluid near a wheel',causes:[
   c('Brake fluid leak: do not drive','Brake fluid near a wheel or the master cylinder is a safety risk. Check the reservoir level.',['brake hose','brake caliper','brake master cylinder'],'Pro','$$')]}
 ]},
+{id:'smell',t:'A smell',icon:'👃',items:[
+ {id:'sm_burn_oil',t:'Burning oil smell, mostly when the engine is hot',causes:[
+  c('Valve cover gasket leaking onto the exhaust','Engine cold: look at the edges of the valve cover and the exhaust manifold below it for wet oil or burnt black crust.',['valve cover gasket','spark plug tube seals'],'Medium','$'),
+  c('Oil spilled during a recent oil change','If the smell started right after a service and fades in a few days, it is spilled oil burning off. Check the filter and drain plug are dry.',['oil filter','drain plug washer'],'Easy','$'),
+  c('Turbo or oil cooler leak','Turbo engines: look for oil around the turbo pipes and the oil cooler. Blue smoke as well points to the turbo seals.',['turbo oil feed line','oil cooler gasket','turbocharger'],'Pro','$$')]},
+ {id:'sm_fuel',t:'Petrol or diesel smell',causes:[
+  c('Loose or worn fuel cap','Check the cap clicks shut and the rubber seal is not cracked. A check engine light for an EVAP leak often comes with it.',['fuel cap'],'Easy','$'),
+  c('Leaking fuel line or injector seal','Smell under the bonnet, especially with the engine running. Look for wet or shiny spots on fuel lines and injectors. Fuel near a hot engine is a fire risk: do not drive until it is checked.',['fuel injector o-ring','fuel line','fuel rail seal'],'Pro','$$'),
+  c('EVAP canister or purge valve','Smell around the car after parking, with an EVAP code (P0440 to P0456).',['EVAP purge valve','charcoal canister'],'Medium','$$')]},
+ {id:'sm_egg',t:'Rotten egg smell',causes:[
+  c('Catalytic converter failing','Sulphur smell from the exhaust with loss of power or a rattle under the car. Scan for P0420.',['catalytic converter'],'Pro','$$$'),
+  c('Engine running rich','Smell plus higher fuel use or black smoke. Scan for oxygen sensor codes.',['oxygen sensor','air filter'],'Medium','$$'),
+  c('Battery overcharging','Smell under the bonnet near the battery, maybe with a swollen battery case. Get the charging voltage tested: above about 14.8 V is too high.',['car battery','alternator voltage regulator'],'Medium','$$')]},
+ {id:'sm_electric',t:'Burning plastic or electrical smell',causes:[
+  c('Short circuit or melting wiring','Stop and switch the engine off if you see smoke or the smell is strong. Check for blown fuses and hot or melted connectors. Get it checked before driving again.',['fuse','wiring harness repair'],'Pro','$$'),
+  c('Blower motor resistor overheating','Smell from the vents when the fan is on, and the fan may only work on some speeds.',['blower motor resistor','blower motor'],'Easy','$'),
+  c('Something touching the exhaust','A plastic bag or debris stuck under the car melts on the exhaust. Look underneath once the car has cooled.',[],'Easy','')]},
+ {id:'sm_hot',t:'Hot, burning smell after driving (brakes or clutch)',causes:[
+  c('Sticking brake caliper','After a drive, carefully hold your hand near each wheel: one much hotter than the others means that brake is dragging. The car may also pull to one side.',['brake caliper','caliper slide pin kit','brake pads'],'Medium','$$'),
+  c('Clutch slipping (manual)','Revs rise without the car speeding up, especially uphill. A strong smell after hill starts is normal now and then, but not every drive.',['clutch kit'],'Pro','$$$'),
+  c('Handbrake not fully releasing','Check the handbrake light goes out and the rear wheels are not hot.',['handbrake cable','rear brake shoes'],'Medium','$')]},
+ {id:'sm_musty',t:'Musty smell from the AC vents',causes:[
+  c('Dirty cabin air filter','The filter usually sits behind the glovebox. Replace it if it is grey or damp.',['cabin air filter'],'Easy','$'),
+  c('Mould on the AC evaporator','Use an AC cleaning foam or ask a garage to clean it. Turning the AC off a minute before you park helps it dry out.',['AC evaporator cleaner'],'Easy','$'),
+  c('Blocked AC drain','Water on the passenger floor plus the smell means the drain tube under the car is blocked.',['AC drain tube'],'Medium','$')]}
+]},
+{id:'electric',t:'Electrical and comfort',icon:'🔌',items:[
+ {id:'e_batt_drain',t:'Battery keeps going flat',causes:[
+  c('Old or weak battery','Batteries usually last 3 to 5 years. A free load test at a parts shop tells you its health.',['car battery'],'Easy','$$'),
+  c('Something draining it while parked','Check for a boot, glovebox or interior light staying on. Aftermarket alarms and chargers left plugged in are common culprits.',['fuse','interior light switch'],'Medium','$'),
+  c('Alternator not charging','With the engine running, the voltage at the battery should be about 13.8 to 14.7 V. Lower means the alternator is not charging.',['alternator','alternator belt'],'Medium','$$')]},
+ {id:'e_dim',t:'Lights dim or flicker',causes:[
+  c('Alternator or voltage regulator','Lights brighten when you rev and dim at idle. Get the charging system tested.',['alternator','voltage regulator'],'Medium','$$'),
+  c('Loose or corroded earth (ground) strap','Look at the cable from the battery negative to the body and engine for corrosion or looseness.',['battery earth strap','battery terminal'],'Easy','$'),
+  c('Weak battery','Dim lights and slow cranking together point to the battery.',['car battery'],'Easy','$$')]},
+ {id:'e_window',t:'Power window slow or stuck',causes:[
+  c('Window regulator worn','A crunching or grinding noise, or the glass drops or tilts, means the regulator cable or track.',['window regulator'],'Medium','$$'),
+  c('Window motor failing','You hear the motor click or hum but the glass barely moves.',['window motor'],'Medium','$$'),
+  c('Switch fault','Test the window from the driver master switch and the door switch. Works from one but not the other means a bad switch.',['power window switch'],'Easy','$')]},
+ {id:'e_heater',t:'Heater blows cold',causes:[
+  c('Low coolant or air in the system','Check the coolant level when cold. Top up and bleed the air out.',['coolant','radiator cap'],'Easy','$'),
+  c('Thermostat stuck open','The temperature gauge stays low or takes ages to warm up.',['thermostat'],'Medium','$'),
+  c('Blend door actuator','Air temperature does not change when you turn the dial, sometimes with a clicking behind the dashboard.',['blend door actuator'],'Medium','$$')]},
+ {id:'e_fan',t:'Fan only works on the top speed',causes:[
+  c('Blower motor resistor','This is almost always the resistor. It is cheap and usually sits under the dashboard near the fan.',['blower motor resistor'],'Easy','$')]},
+ {id:'e_tpms',t:'Tyre pressure warning light',causes:[
+  c('Low tyre pressure','Check all four tyres when cold against the sticker in the driver door frame.',['tyre pressure gauge'],'Easy','$'),
+  c('Slow puncture','One tyre keeps losing air. Look for a nail and ask a tyre shop to check.',['tyre repair kit'],'Easy','$'),
+  c('TPMS sensor battery dead','The light flashes for about a minute and then stays on. Sensors last about 5 to 10 years.',['TPMS sensor'],'Medium','$$')]}
+]},
 {id:'smoke',t:'Smoke from the exhaust',icon:'💨',items:[
  {id:'s_blue',t:'Blue / grey smoke',causes:[
   c('Worn valve stem seals','Puff of blue smoke on start-up after sitting.',['valve stem seals'],'Pro','$$'),
@@ -377,6 +461,22 @@ const SYMPTOM_GROUPS = [
   c('Low refrigerant (leak)','A shop can test pressure and add UV dye to find the leak.',['AC refrigerant','AC O-ring kit'],'Medium','$'),
   c('Compressor clutch not engaging','Engine on, AC max: the front plate of the compressor should spin.',['AC compressor clutch relay','AC compressor'],'Medium','$$'),
   c('Blocked cabin filter or condenser','Weak airflow or condenser full of dirt.',['cabin air filter','AC condenser'],'Easy','$')]},
+ {id:'d_heavy_steer',t:'Steering feels heavy',causes:[
+  c('Low power steering fluid','Hydraulic steering: check the reservoir level and look for leaks around the pump and rack. A whine when turning usually comes with it.',['power steering fluid','power steering hose'],'Easy','$'),
+  c('Low or uneven tyre pressure','Check the front tyres first: it is free.',['tyre pressure gauge'],'Easy','$'),
+  c('Electric power steering fault','A steering warning light and suddenly heavy steering point to the electric system. Scan for codes.',['power steering motor','steering angle sensor'],'Pro','$$$')]},
+ {id:'d_brake_pedal',t:'Brake pedal feels soft or sinks',causes:[
+  c('Brake fluid leak','Check the fluid level and look for wet spots inside the wheels and under the car. Do not drive if the pedal sinks to the floor.',['brake fluid','brake hose','brake caliper'],'Pro','$$'),
+  c('Air in the brake lines','A spongy pedal that firms up when you pump it. The brakes need bleeding.',['brake fluid'],'Medium','$'),
+  c('Master cylinder wearing out','The pedal slowly sinks while you hold it down at a stop, with no visible leak.',['brake master cylinder'],'Pro','$$')]},
+ {id:'d_overheat_traffic',t:'Overheats only in traffic',causes:[
+  c('Radiator fan not working','Let the engine idle with the AC on: the fan should start. If it does not, check its fuse and relay.',['radiator fan','radiator fan relay'],'Medium','$$'),
+  c('Blocked radiator fins','Look through the grille for dirt, bugs or bent fins. Gently clean them with a hose from behind.',['radiator'],'Easy','$'),
+  c('Low coolant','Check the level when cold and look for leaks.',['coolant','radiator hose'],'Easy','$')]},
+ {id:'d_clutch',t:'Clutch problems (manual)',causes:[
+  c('Worn clutch slipping','Revs rise but the car does not speed up, mostly in high gears or uphill.',['clutch kit'],'Pro','$$$'),
+  c('Clutch hydraulics leaking','The pedal feels soft or stays down, or gears are hard to engage. Check the clutch fluid reservoir.',['clutch master cylinder','clutch slave cylinder'],'Medium','$$'),
+  c('Worn release bearing','A whir or squeal that changes when you press the clutch pedal.',['clutch release bearing'],'Pro','$$')]},
  {id:'d_oilburn',t:'Using oil between changes',causes:[
   c('External leak','Look under the car for drips first.',['valve cover gasket','oil pan gasket'],'Easy','$'),
   c('PCV valve','A cheap first fix before anything major.',['PCV valve'],'Easy','$'),
