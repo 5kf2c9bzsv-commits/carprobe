@@ -1,4 +1,4 @@
-/* CarProbe regional pricing (proposal — change the numbers here). The region is detected, never chosen.
+/* CarProbe regional pricing (proposal: change the numbers here). The region is detected, never chosen.
    Prices are set by local purchasing power, the way Spotify/Netflix/YouTube price by country.
    m/y = Pro monthly/yearly, mx/my = Max monthly/yearly, p = one-time 30-day pass. */
 const PRICE_REGIONS = {

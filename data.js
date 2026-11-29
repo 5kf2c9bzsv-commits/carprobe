@@ -1,4 +1,4 @@
-/* ===== CarProbe data — STARTER NOTES, to be reviewed by a mechanic before launch =====
+/* ===== CarProbe data: STARTER NOTES, to be reviewed by a mechanic before launch =====
    Weak point fields:
    id, t (title), sys (system), y [fromYear, toYear] (years most affected), yn (years/engine note),
    sev 1-3, signs [], check [] (easy ways to confirm), notIt (how to rule it out),
@@ -10,41 +10,41 @@ function wp(o){ WP[o.id]=o; return o.id; }
 /* ---------- shared weak points ---------- */
 wp({id:'theta2-bearing',t:'Engine rod bearing failure (Theta II engine)',sys:'Engine',y:[2011,2019],yn:'2.0 / 2.4 GDI and 2.0 turbo Theta II engines',sev:3,
  signs:['Knocking from the bottom of the engine that gets faster with revs','Check engine light, sometimes flashing','Engine using oil between changes','Stalling or loss of power while driving'],
- check:['With the engine warm, listen at idle and at 2,000–3,000 rpm: a deep knock that follows revs points to bearings','Check the oil level on the dipstick: low oil makes this much worse','Look at drained oil or the filter for shiny metal flakes','Ask a Hyundai/Kia dealer to check the VIN: many of these engines are covered by an extended engine warranty and knock-sensor software update'],
+ check:['With the engine warm, listen at idle and at 2,000-3,000 rpm: a deep knock that follows revs points to bearings','Check the oil level on the dipstick: low oil makes this much worse','Look at drained oil or the filter for shiny metal flakes','Ask a Hyundai/Kia dealer to check the VIN: many of these engines are covered by an extended engine warranty and knock-sensor software update'],
  notIt:'A light ticking at the top of the engine that does not change with load is usually injectors or valves, not bearings.',
  parts:['engine assembly (long block)','connecting rod bearings','engine oil and filter'],diy:'Pro',cost:'$$$',tags:['n_knock','l_cel','d_oilburn','d_power']});
 wp({id:'mdps-coupler',t:'Steering column coupler clicking',sys:'Steering',y:[2010,2016],yn:'Electric power steering (MDPS) models',sev:1,
  signs:['Click or clunk felt through the steering wheel','Worst when turning slowly or parking','Gets louder over time'],
- check:['Engine on, car standing still: turn the wheel quickly left and right a little — a knock you feel in your hands is the coupler','No noise with the engine off but noise when on points to the motor coupling'],
+ check:['Engine on, car standing still: turn the wheel quickly left and right a little. A knock you feel in your hands is the coupler','No noise with the engine off but noise when on points to the motor coupling'],
  notIt:'If the clunk comes from the wheels over bumps rather than through the wheel itself, look at suspension links instead.',
  parts:['steering column flexible coupler','MDPS coupling'],diy:'Medium',cost:'$',tags:['n_click_turn','n_clunk_bump']});
 wp({id:'jatco-cvt',t:'CVT gearbox wear (Jatco CVT)',sys:'Gearbox',y:[2007,2020],yn:'Automatic CVT models',sev:3,
  signs:['Whine or hum that rises with speed','Shudder or judder pulling away','Revs flare without the car speeding up','Limp mode or gearbox warning when hot'],
- check:['Drive gently from 0 to 60 km/h with the radio off — listen for a rising whine','Accelerate gently: revs climbing with no extra speed means the belt is slipping','Scan for codes such as P17F0, P0746 or P0776','Ask when the CVT fluid was last changed: old fluid is the biggest cause'],
+ check:['Drive gently from 0 to 60 km/h with the radio off and listen for a rising whine','Accelerate gently: revs climbing with no extra speed means the belt is slipping','Scan for codes such as P17F0, P0746 or P0776','Ask when the CVT fluid was last changed: old fluid is the biggest cause'],
  notIt:'A whine that changes with engine speed while parked is more likely a belt pulley or alternator.',
  parts:['Nissan CVT fluid NS-3','CVT valve body','CVT step motor','CVT transmission assembly'],diy:'Pro',cost:'$$$',tags:['n_whine_speed','d_judder','d_shift','l_trans']});
 wp({id:'ign-coil',t:'Ignition coil misfire',sys:'Engine',y:[2000,2030],yn:'Petrol engines with coil-on-plug',sev:1,
  signs:['Rough idle or shaking','Flashing check engine light under load','Loss of power, higher fuel use'],
- check:['Scan for codes P0300–P0306: the last digit is the cylinder','Swap the coil from the misfiring cylinder to another one — if the code moves with it, the coil is bad','If the code stays on the same cylinder, check the spark plug and injector instead'],
+ check:['Scan for codes P0300-P0306: the last digit is the cylinder','Swap the coil from the misfiring cylinder to another one. If the code moves with it, the coil is bad','If the code stays on the same cylinder, check the spark plug and injector instead'],
  notIt:'If all cylinders misfire together (P0300 only), look at vacuum leaks or fuel pressure.',
  parts:['ignition coil','spark plugs'],diy:'Easy',cost:'$',tags:['d_misfire','l_cel','l_cel_flash','d_power']});
 wp({id:'engine-mount',t:'Worn engine mounts',sys:'Engine',y:[2000,2030],yn:'High mileage',sev:1,
  signs:['Vibration in the cabin at idle in Drive','Clunk when shifting between Drive and Reverse','Engine rocks when accelerating'],
- check:['Hold the brake firmly, shift between D and R and watch the engine with the bonnet open — big movement means a weak mount','Look for cracked rubber or fluid leaking from hydraulic mounts'],
+ check:['Hold the brake firmly, shift between D and R and watch the engine with the bonnet open. Big movement means a weak mount','Look for cracked rubber or fluid leaking from hydraulic mounts'],
  notIt:'Vibration only while moving at speed is more likely wheel balance or driveshafts.',
  parts:['engine mount','transmission mount'],diy:'Medium',cost:'$$',tags:['d_vib_idle','n_clunk_bump']});
 wp({id:'toyota-oil',t:'Excessive oil consumption (piston rings)',sys:'Engine',y:[2005,2011],yn:'Toyota 1ZZ-FE, 2AZ-FE and early 2ZR-FE engines',sev:2,
  signs:['Oil level drops more than 1 litre per 1,500 km','Blue smoke on start-up or hard acceleration','Oily, sooty spark plugs'],
  check:['On level ground with a cold engine, note the dipstick level, then check again after 1,000 km','Wipe inside the tailpipe: black oily soot means oil is burning','Remove a spark plug and look for wet oily deposits'],
- notIt:'If the level stays steady between changes, the engine is not burning oil — look for leaks underneath instead.',
+ notIt:'If the level stays steady between changes, the engine is not burning oil. Look for leaks underneath instead.',
  parts:['PCV valve','piston ring set','valve stem seals'],diy:'Pro',cost:'$$$',tags:['d_oilburn','s_blue']});
 wp({id:'water-pump',t:'Water pump leak or noise',sys:'Cooling',y:[2000,2030],yn:'',sev:2,
  signs:['Coolant level keeps dropping','Pink, green or white crust near the pump','Whine or grinding from the belt area','Sweet smell after driving'],
- check:['Engine cold: look at the pump weep hole for dried coolant crust','Remove the drive belt and wiggle the pump pulley — any play or rough feel means a worn bearing','Put a sheet of cardboard under the engine overnight and check the drip colour'],
+ check:['Engine cold: look at the pump weep hole for dried coolant crust','Remove the drive belt and wiggle the pump pulley. Any play or rough feel means a worn bearing','Put a sheet of cardboard under the engine overnight and check the drip colour'],
  notIt:'If the crust is at a hose clamp or the radiator, fix that part instead.',
  parts:['water pump','water pump gasket','coolant'],diy:'Medium',cost:'$$',tags:['k_coolant','l_temp','n_squeal']});
 wp({id:'timing-chain',t:'Timing chain stretch',sys:'Engine',y:[2007,2016],yn:'',sev:3,
- signs:['Rattle for 1–3 seconds on a cold start','Check engine light with cam/crank correlation codes','Rough running or loss of power'],
+ signs:['Rattle for 1-3 seconds on a cold start','Check engine light with cam/crank correlation codes','Rough running or loss of power'],
  check:['Leave the car overnight and listen at cold start with the bonnet open','Scan for P0016, P0017, P0008 or similar cam timing codes','A mechanic can read cam deviation values live with a scan tool'],
  notIt:'A rattle under the car that changes over bumps is usually a loose heat shield.',
  parts:['timing chain kit','timing chain tensioner','timing chain guides'],diy:'Pro',cost:'$$$',tags:['n_cold_rattle','l_cel']});
@@ -60,19 +60,19 @@ const MODELS = [
  wp({id:'corolla-cvt',t:'CVT judder at low speed',sys:'Gearbox',y:[2014,2019],yn:'CVT models',sev:2,signs:['Shudder between 20 and 40 km/h','Delay pulling away','Faint whine'],check:['Accelerate gently from a stop to 40 km/h and feel for shudder','Scan for gearbox codes','Ask when the CVT fluid was last changed'],notIt:'Shudder only when braking points to brake discs.',parts:['Toyota CVT fluid FE','CVT filter'],diy:'Pro',cost:'$$',tags:['d_judder','n_whine_speed']}),
  'ign-coil','engine-mount']},
 {id:'toyota-camry',make:'Toyota',model:'Camry',from:2007,to:2017,wps:['toyota-oil',
- wp({id:'camry-vvt-line',t:'VVT-i oil line leak (3.5 V6)',sys:'Engine',y:[2007,2010],yn:'2GR-FE V6 with rubber oil line',sev:3,signs:['Oil spray under the engine','Sudden oil loss','Oil pressure light'],check:['Look at the back of the engine for the oil cooler line with a rubber section — wet oil there is the sign','Check if the line has been replaced with the all-metal version'],notIt:'If the line is all metal and dry, look at the valve cover gaskets.',parts:['VVT-i oil cooler line'],diy:'Medium',cost:'$$',tags:['k_oil','l_oil']}),
- wp({id:'camry-tc',t:'Torque converter shudder',sys:'Gearbox',y:[2012,2014],yn:'2.5 four-cylinder automatic',sev:2,signs:['Shudder like driving over rumble strips at 40–70 km/h','Happens on light throttle'],check:['Cruise at 50–70 km/h with light throttle: shudder that goes away when you press harder points to the torque converter','Ask a Toyota dealer about software updates for this'],notIt:'Vibration that grows with speed at all throttle positions is likely wheel balance.',parts:['torque converter','ATF WS fluid'],diy:'Pro',cost:'$$$',tags:['d_judder','d_vib_speed']}),
+ wp({id:'camry-vvt-line',t:'VVT-i oil line leak (3.5 V6)',sys:'Engine',y:[2007,2010],yn:'2GR-FE V6 with rubber oil line',sev:3,signs:['Oil spray under the engine','Sudden oil loss','Oil pressure light'],check:['Look at the back of the engine for the oil cooler line with a rubber section. Wet oil there is the sign','Check if the line has been replaced with the all-metal version'],notIt:'If the line is all metal and dry, look at the valve cover gaskets.',parts:['VVT-i oil cooler line'],diy:'Medium',cost:'$$',tags:['k_oil','l_oil']}),
+ wp({id:'camry-tc',t:'Torque converter shudder',sys:'Gearbox',y:[2012,2014],yn:'2.5 four-cylinder automatic',sev:2,signs:['Shudder like driving over rumble strips at 40-70 km/h','Happens on light throttle'],check:['Cruise at 50-70 km/h with light throttle: shudder that goes away when you press harder points to the torque converter','Ask a Toyota dealer about software updates for this'],notIt:'Vibration that grows with speed at all throttle positions is likely wheel balance.',parts:['torque converter','ATF WS fluid'],diy:'Pro',cost:'$$$',tags:['d_judder','d_vib_speed']}),
  wp({id:'camry-dash',t:'Sticky or melting dashboard',sys:'Interior',y:[2007,2011],yn:'Hot climates',sev:1,signs:['Shiny, sticky dash surface','Strong glare on the windscreen'],check:['Touch the dash top: tacky or soft means it is breaking down'],notIt:'',parts:['dashboard panel','dash cover'],diy:'Pro',cost:'$$',tags:[]}),
  'water-pump']},
 {id:'honda-civic',make:'Honda',model:'Civic',from:2006,to:2015,wps:[
- wp({id:'civic-block',t:'Engine block crack (1.8 R18)',sys:'Engine',y:[2006,2009],yn:'1.8 R18 engine',sev:3,signs:['Coolant disappears with no visible leak','Coolant crust on the engine block','Overheating'],check:['Engine cold: look for coolant crust on the block below the exhaust manifold','Have the cooling system pressure tested','Ask a Honda dealer — many were covered by an extended warranty'],notIt:'If the crust is at a hose or the radiator, fix that part instead.',parts:['engine block (short block)'],diy:'Pro',cost:'$$$',tags:['k_coolant','l_temp']}),
- wp({id:'civic-camber',t:'Rear tyre inner-edge wear',sys:'Suspension',y:[2006,2011],yn:'',sev:1,signs:['Rear tyres worn on the inside edge','Slight wander'],check:['Run your hand over the rear tyre: inner edge much more worn than outer','Ask for an alignment printout — rear camber out of range'],notIt:'Even wear across the tyre rules this out.',parts:['rear upper control arm'],diy:'Medium',cost:'$$',tags:['d_pull']}),
- wp({id:'civic-ac',t:'AC compressor clutch failure',sys:'AC',y:[2006,2015],yn:'',sev:2,signs:['AC blows warm, especially when hot','Clicking from the compressor'],check:['Engine on, AC on max: watch the front plate of the compressor — if it does not spin, the clutch is not engaging','Check the AC clutch relay and fuse first (cheap)','Measure the clutch air gap'],notIt:'If the clutch spins but air is still warm, check refrigerant level for a leak.',parts:['AC compressor clutch relay','AC compressor clutch','AC compressor'],diy:'Medium',cost:'$$',tags:['d_ac']}),
+ wp({id:'civic-block',t:'Engine block crack (1.8 R18)',sys:'Engine',y:[2006,2009],yn:'1.8 R18 engine',sev:3,signs:['Coolant disappears with no visible leak','Coolant crust on the engine block','Overheating'],check:['Engine cold: look for coolant crust on the block below the exhaust manifold','Have the cooling system pressure tested','Ask a Honda dealer. Many were covered by an extended warranty'],notIt:'If the crust is at a hose or the radiator, fix that part instead.',parts:['engine block (short block)'],diy:'Pro',cost:'$$$',tags:['k_coolant','l_temp']}),
+ wp({id:'civic-camber',t:'Rear tyre inner-edge wear',sys:'Suspension',y:[2006,2011],yn:'',sev:1,signs:['Rear tyres worn on the inside edge','Slight wander'],check:['Run your hand over the rear tyre: inner edge much more worn than outer','Ask for an alignment printout. Rear camber out of range'],notIt:'Even wear across the tyre rules this out.',parts:['rear upper control arm'],diy:'Medium',cost:'$$',tags:['d_pull']}),
+ wp({id:'civic-ac',t:'AC compressor clutch failure',sys:'AC',y:[2006,2015],yn:'',sev:2,signs:['AC blows warm, especially when hot','Clicking from the compressor'],check:['Engine on, AC on max: watch the front plate of the compressor. If it does not spin, the clutch is not engaging','Check the AC clutch relay and fuse first (cheap)','Measure the clutch air gap'],notIt:'If the clutch spins but air is still warm, check refrigerant level for a leak.',parts:['AC compressor clutch relay','AC compressor clutch','AC compressor'],diy:'Medium',cost:'$$',tags:['d_ac']}),
  'engine-mount']},
 {id:'honda-accord',make:'Honda',model:'Accord',from:2008,to:2012,wps:[
- wp({id:'accord-vtc',t:'VTC actuator rattle on cold start (2.4)',sys:'Engine',y:[2008,2012],yn:'2.4 K24 engine',sev:2,signs:['1–2 second grinding rattle on cold start after sitting overnight'],check:['Leave the car 8+ hours, start it with the bonnet open and listen at the top front of the engine'],notIt:'A rattle that lasts longer or happens warm may be the timing chain tensioner.',parts:['VTC actuator'],diy:'Medium',cost:'$$',tags:['n_cold_rattle']}),
- wp({id:'accord-vcm',t:'Oil consumption and misfires (V6 with VCM)',sys:'Engine',y:[2008,2012],yn:'3.5 V6 with cylinder deactivation',sev:2,signs:['Oil level dropping','Misfire codes','Fouled rear-bank spark plugs'],check:['Track the oil level over 1,000 km','Pull the rear spark plugs and look for oil fouling','Scan for P0300–P0306'],notIt:'Steady oil level rules this out.',parts:['spark plugs','piston rings'],diy:'Pro',cost:'$$$',tags:['d_oilburn','d_misfire','l_cel']}),
- wp({id:'accord-rear-brakes',t:'Rear brakes wearing out fast',sys:'Brakes',y:[2008,2010],yn:'',sev:1,signs:['Squeal from the rear','Rear pads thin before fronts'],check:['Look through the rear wheel at the pad thickness — under 3 mm needs replacing'],notIt:'',parts:['rear brake pads','rear brake discs'],diy:'Easy',cost:'$',tags:['n_grind_brake']}),
+ wp({id:'accord-vtc',t:'VTC actuator rattle on cold start (2.4)',sys:'Engine',y:[2008,2012],yn:'2.4 K24 engine',sev:2,signs:['1-2 second grinding rattle on cold start after sitting overnight'],check:['Leave the car 8+ hours, start it with the bonnet open and listen at the top front of the engine'],notIt:'A rattle that lasts longer or happens warm may be the timing chain tensioner.',parts:['VTC actuator'],diy:'Medium',cost:'$$',tags:['n_cold_rattle']}),
+ wp({id:'accord-vcm',t:'Oil consumption and misfires (V6 with VCM)',sys:'Engine',y:[2008,2012],yn:'3.5 V6 with cylinder deactivation',sev:2,signs:['Oil level dropping','Misfire codes','Fouled rear-bank spark plugs'],check:['Track the oil level over 1,000 km','Pull the rear spark plugs and look for oil fouling','Scan for P0300-P0306'],notIt:'Steady oil level rules this out.',parts:['spark plugs','piston rings'],diy:'Pro',cost:'$$$',tags:['d_oilburn','d_misfire','l_cel']}),
+ wp({id:'accord-rear-brakes',t:'Rear brakes wearing out fast',sys:'Brakes',y:[2008,2010],yn:'',sev:1,signs:['Squeal from the rear','Rear pads thin before fronts'],check:['Look through the rear wheel at the pad thickness. Under 3 mm needs replacing'],notIt:'',parts:['rear brake pads','rear brake discs'],diy:'Easy',cost:'$',tags:['n_grind_brake']}),
  wp({id:'accord-ps',t:'Power steering whine or leak',sys:'Steering',y:[2008,2012],yn:'',sev:1,signs:['Whine when turning, worse when cold','Fluid level dropping'],check:['Check the fluid level and look for wetness at the pump inlet hose','Whine that goes away when warm often means air getting in at the inlet O-ring'],notIt:'',parts:['power steering pump inlet O-ring','power steering fluid','power steering pump'],diy:'Easy',cost:'$',tags:['n_whine_turn']})]},
 {id:'hyundai-elantra',make:'Hyundai',model:'Elantra',from:2011,to:2016,wps:['mdps-coupler',
  wp({id:'elantra-nu',t:'Engine knock / piston slap (1.8 Nu)',sys:'Engine',y:[2011,2013],yn:'1.8 Nu engine',sev:3,signs:['Ticking or knocking that rises with revs','Oil consumption'],check:['Listen cold and warm','Check the oil level','Ask a Hyundai dealer to check the VIN for engine campaigns'],notIt:'Ticking that stays the same at all revs is often normal injector noise.',parts:['short block engine','engine oil and filter'],diy:'Pro',cost:'$$$',tags:['n_knock','d_oilburn']}),
@@ -103,7 +103,7 @@ const MODELS = [
  wp({id:'cruze-coolant',t:'Coolant leaks (thermostat housing / reservoir)',sys:'Cooling',y:[2011,2016],yn:'',sev:2,signs:['Sweet smell','Coolant crust near the thermostat housing','Low coolant message'],check:['Look for crust around the thermostat housing and water outlet','Check the reservoir for cracks and the cap seal'],notIt:'',parts:['thermostat housing','water outlet','coolant reservoir','coolant reservoir cap'],diy:'Easy',cost:'$',tags:['k_coolant','l_temp']}),
  wp({id:'cruze-oilcooler',t:'Oil cooler gasket leak',sys:'Engine',y:[2011,2016],yn:'1.4 turbo and 1.8',sev:2,signs:['Oil leak at the front/side of the engine','Oil in coolant (rare)'],check:['Look for oil around the oil cooler housing near the oil filter'],notIt:'',parts:['oil cooler gasket','oil cooler housing'],diy:'Medium',cost:'$$',tags:['k_oil']})]},
 {id:'mercedes-c',make:'Mercedes-Benz',model:'C-Class (W204)',from:2007,to:2014,wps:[
- wp({id:'w204-esl',t:'Electronic steering lock failure',sys:'Electrical',y:[2007,2014],yn:'',sev:3,signs:['Key will not turn','Car will not start','Beeping from the dash'],check:['Turn the key and listen for the lock motor whir near the steering column — silence means a failed lock'],notIt:'',parts:['electronic steering lock ELV'],diy:'Medium',cost:'$$$',tags:['st_key']}),
+ wp({id:'w204-esl',t:'Electronic steering lock failure',sys:'Electrical',y:[2007,2014],yn:'',sev:3,signs:['Key will not turn','Car will not start','Beeping from the dash'],check:['Turn the key and listen for the lock motor whir near the steering column. Silence means a failed lock'],notIt:'',parts:['electronic steering lock ELV'],diy:'Medium',cost:'$$$',tags:['st_key']}),
  wp(Object.assign({},WP['timing-chain'],{id:'w204-cam',t:'Camshaft adjuster rattle (1.8 Kompressor)',y:[2007,2009],yn:'M271 engine',parts:['camshaft adjuster','timing chain kit']})),
  wp({id:'w204-balance',t:'Balance shaft gear wear (V6)',sys:'Engine',y:[2005,2008],yn:'M272 V6',sev:3,signs:['Check engine light (P0016/P0017)','Rough running'],check:['Scan codes and check the engine serial number for the affected range'],notIt:'',parts:['balance shaft','timing chain kit'],diy:'Pro',cost:'$$$',tags:['l_cel']}),
  'engine-mount']},
@@ -129,8 +129,8 @@ const MODELS = [
 
 /* ---------- more shared weak points ---------- */
 wp({id:'timing-belt',t:'Timing belt overdue or worn',sys:'Engine',y:[2000,2030],yn:'Engines with a timing belt (not chain)',sev:3,
- signs:['No warning before it snaps — the engine just cuts out','Ticking or slapping from the belt cover','Cracks or missing teeth if inspected'],
- check:['Check the service book or stickers for when the belt was last changed (usually every 60,000–100,000 km or 4–5 years)','If there is no record, treat it as due — on many engines a snapped belt bends the valves'],
+ signs:['No warning before it snaps. The engine just cuts out','Ticking or slapping from the belt cover','Cracks or missing teeth if inspected'],
+ check:['Check the service book or stickers for when the belt was last changed (usually every 60,000-100,000 km or 4-5 years)','If there is no record, treat it as due. On many engines a snapped belt bends the valves'],
  notIt:'If your engine has a timing chain, this does not apply.',
  parts:['timing belt kit','water pump','tensioner pulley'],diy:'Pro',cost:'$$',tags:['n_tick','st_crank']});
 wp({id:'steering-shaft',t:'Steering intermediate shaft clunk',sys:'Steering',y:[2006,2015],yn:'',sev:1,
@@ -151,7 +151,7 @@ MODELS.push(
 {id:'honda-crv',make:'Honda',model:'CR-V',from:2007,to:2016,wps:[
  wp({id:'crv-ac',t:'AC compressor failure',sys:'AC',y:[2007,2011],yn:'',sev:2,signs:['AC blows warm','Grinding or rattling from the compressor','Metal debris can spread through the AC system'],check:['Engine on, AC on max: listen at the compressor for grinding, and check whether the clutch engages','If the compressor failed internally, the whole system usually needs flushing'],notIt:'If the clutch engages and it is quiet but warm, check refrigerant level first.',parts:['AC compressor','AC condenser','AC expansion valve','receiver drier'],diy:'Pro',cost:'$$$',tags:['d_ac']}),
  'accord-vtc',
- wp({id:'crv-locks',t:'Door lock actuators failing',sys:'Body',y:[2012,2016],yn:'',sev:1,signs:['A door will not lock or unlock with the remote','Buzzing from inside the door'],check:['Lock and unlock with the remote and listen at each door — a silent or buzzing door has a bad actuator'],notIt:'If no doors respond, check the key battery first.',parts:['door lock actuator'],diy:'Medium',cost:'$',tags:[]}),
+ wp({id:'crv-locks',t:'Door lock actuators failing',sys:'Body',y:[2012,2016],yn:'',sev:1,signs:['A door will not lock or unlock with the remote','Buzzing from inside the door'],check:['Lock and unlock with the remote and listen at each door. A silent or buzzing door has a bad actuator'],notIt:'If no doors respond, check the key battery first.',parts:['door lock actuator'],diy:'Medium',cost:'$',tags:[]}),
  'engine-mount']},
 {id:'hyundai-accent',make:'Hyundai',model:'Accent / Verna',from:2011,to:2019,aka:['verna','solaris'],wps:['ign-coil','engine-mount','front-bushes','mdps-coupler']},
 {id:'hyundai-sonata',make:'Hyundai',model:'Sonata',from:2011,to:2019,wps:['theta2-bearing','mdps-coupler','ign-coil']},
@@ -183,13 +183,13 @@ function c(t,check,parts,diy,cost){ return {t,check,parts:parts||[],diy:diy||'',
 const SYMPTOM_GROUPS = [
 {id:'noise',t:'A noise',icon:'🔊',items:[
  {id:'n_cold_rattle',t:'Rattle for a few seconds on a cold start',causes:[
-  c('Timing chain or tensioner wear','Listen at the front/top of the engine on a cold start after sitting overnight. Scan for cam timing codes (P0016–P0019).',['timing chain kit','timing chain tensioner'],'Pro','$$$'),
+  c('Timing chain or tensioner wear','Listen at the front/top of the engine on a cold start after sitting overnight. Scan for cam timing codes (P0016-P0019).',['timing chain kit','timing chain tensioner'],'Pro','$$$'),
   c('Cam phaser / VVT actuator','A short grinding rattle that stops once oil pressure builds.',['cam phaser','VVT actuator'],'Pro','$$'),
   c('Loose exhaust heat shield','Tap the exhaust shields under the car with your hand: a matching rattle means a loose shield.',['exhaust heat shield clamp'],'Easy','$')]},
  {id:'n_knock',t:'Knocking from the engine that gets faster with revs',causes:[
   c('Low oil / bearing wear','Check the dipstick first. A deep knock that grows with load is serious: stop driving and get it checked.',['engine oil and filter','connecting rod bearings'],'Pro','$$$'),
   c('Wrong or low-quality fuel (pinging)','A light metallic rattle when accelerating uphill. Try a tank of the recommended octane.',['fuel system cleaner'],'Easy','$'),
-  c('Knock sensor or carbon build-up','Scan for knock sensor codes (P0325–P0334).',['knock sensor'],'Medium','$')]},
+  c('Knock sensor or carbon build-up','Scan for knock sensor codes (P0325-P0334).',['knock sensor'],'Medium','$')]},
  {id:'n_tick',t:'Ticking at idle',causes:[
   c('Normal injector noise (direct injection)','A light, even tick that sounds the same on every similar car is normal.',[],'',''),
   c('Exhaust manifold leak','Ticking that is loudest when cold and fades as metal expands. Look for black soot at the manifold.',['exhaust manifold gasket','exhaust manifold studs'],'Medium','$$'),
@@ -225,12 +225,12 @@ const SYMPTOM_GROUPS = [
  {id:'l_cel',t:'Check engine light on (steady)',causes:[
   c('Read the code first','A cheap OBD2 Bluetooth reader shows the code on your phone. The code tells you which system to look at.',['OBD2 scanner'],'Easy','$'),
   c('Loose fuel cap','Re-tighten the cap until it clicks; the light can take a few drives to clear.',['fuel cap'],'Easy','$'),
-  c('Oxygen sensor or catalytic converter','Codes P0130–P0167 or P0420. Higher fuel use.',['oxygen sensor','catalytic converter'],'Medium','$$')]},
+  c('Oxygen sensor or catalytic converter','Codes P0130-P0167 or P0420. Higher fuel use.',['oxygen sensor','catalytic converter'],'Medium','$$')]},
  {id:'l_cel_flash',t:'Check engine light flashing',causes:[
-  c('Active misfire — reduce load now','A flashing light means unburnt fuel is damaging the catalytic converter. Drive gently and get it checked.',[],'',''),
-  c('Ignition coil or spark plug','Scan for P0301–P0306 and swap the coil to another cylinder to see if the fault moves.',['ignition coil','spark plugs'],'Easy','$')]},
+  c('Active misfire: reduce load now','A flashing light means unburnt fuel is damaging the catalytic converter. Drive gently and get it checked.',[],'',''),
+  c('Ignition coil or spark plug','Scan for P0301-P0306 and swap the coil to another cylinder to see if the fault moves.',['ignition coil','spark plugs'],'Easy','$')]},
  {id:'l_oil',t:'Oil pressure light',causes:[
-  c('Low oil level — stop the engine','Stop safely and check the dipstick. Driving with no oil pressure destroys an engine in minutes.',['engine oil'],'Easy','$'),
+  c('Low oil level: stop the engine','Stop safely and check the dipstick. Driving with no oil pressure destroys an engine in minutes.',['engine oil'],'Easy','$'),
   c('Faulty oil pressure switch','If the oil level is fine and the light flickers, a mechanic can test with a gauge.',['oil pressure switch'],'Easy','$'),
   c('Worn oil pump or blocked pickup','Confirmed low pressure on a gauge with correct oil level.',['oil pump','oil pickup tube'],'Pro','$$$')]},
  {id:'l_batt',t:'Battery / charging light',causes:[
@@ -250,7 +250,7 @@ const SYMPTOM_GROUPS = [
   c('Solenoid or valve body fault','Scan gearbox codes (P07xx).',['transmission solenoid','valve body'],'Pro','$$'),
   c('Gearbox control module','Communication codes (U0101) or stuck in one gear.',['transmission control module (TCM)'],'Medium','$$')]},
  {id:'l_dpf',t:'DPF light (diesel)',causes:[
-  c('Too many short trips','Drive at a steady highway speed for 20–30 minutes to let it regenerate.',[],'Easy',''),
+  c('Too many short trips','Drive at a steady highway speed for 20-30 minutes to let it regenerate.',[],'Easy',''),
   c('Faulty DPF pressure sensor','Scan for P2002/P2452. The sensor or its hoses often fail.',['DPF differential pressure sensor'],'Easy','$'),
   c('Clogged DPF','Needs a forced regeneration or cleaning.',['DPF cleaning','diesel particulate filter'],'Pro','$$$')]},
  {id:'l_airbag',t:'Airbag light',causes:[
@@ -258,8 +258,8 @@ const SYMPTOM_GROUPS = [
   c('Clock spring','Horn or steering wheel buttons also stopped working.',['clock spring (spiral cable)'],'Medium','$$')]}
 ]},
 {id:'leak',t:'A leak or puddle',icon:'💧',items:[
- {id:'k_coolant',t:'Green, pink or orange puddle — sweet smell',causes:[
-  c('Radiator hose or clamp','Look along each hose for wet spots or crust. Squeeze hoses when cold — soft or cracked means replace.',['radiator hose','hose clamp'],'Easy','$'),
+ {id:'k_coolant',t:'Green, pink or orange puddle, sweet smell',causes:[
+  c('Radiator hose or clamp','Look along each hose for wet spots or crust. Squeeze hoses when cold. Soft or cracked means replace.',['radiator hose','hose clamp'],'Easy','$'),
   c('Radiator','Look for crust on the radiator core or plastic end tanks.',['radiator'],'Medium','$$'),
   c('Water pump','Crust at the pump weep hole.',['water pump'],'Medium','$$')]},
  {id:'k_oil',t:'Brown or black oily drip',causes:[
@@ -270,10 +270,10 @@ const SYMPTOM_GROUPS = [
   c('Gearbox oil pan or cooler line','Look under the gearbox for wetness.',['transmission pan gasket','transmission cooler line'],'Medium','$$'),
   c('Power steering hose (older cars)','Leak near the steering rack or pump.',['power steering hose'],'Medium','$')]},
  {id:'k_water',t:'Clear water under the front passenger side',causes:[
-  c('Normal AC condensation','Clear, odourless water after using the AC is normal — no fix needed.',[],'',''),
+  c('Normal AC condensation','Clear, odourless water after using the AC is normal. No fix needed.',[],'',''),
   c('Blocked AC drain (water inside the car)','If the passenger footwell is wet instead, the AC drain tube is blocked.',['AC drain tube'],'Easy','$')]},
  {id:'k_brake',t:'Clear-yellow oily fluid near a wheel',causes:[
-  c('Brake fluid leak — do not drive','Brake fluid near a wheel or the master cylinder is a safety risk. Check the reservoir level.',['brake hose','brake caliper','brake master cylinder'],'Pro','$$')]}
+  c('Brake fluid leak: do not drive','Brake fluid near a wheel or the master cylinder is a safety risk. Check the reservoir level.',['brake hose','brake caliper','brake master cylinder'],'Pro','$$')]}
 ]},
 {id:'smoke',t:'Smoke from the exhaust',icon:'💨',items:[
  {id:'s_blue',t:'Blue / grey smoke',causes:[
@@ -287,7 +287,7 @@ const SYMPTOM_GROUPS = [
  {id:'s_black',t:'Black smoke',causes:[
   c('Dirty air filter','Pull the air filter: dark and clogged means replace.',['air filter'],'Easy','$'),
   c('Leaking or worn injectors','Black smoke and rough idle, worse on diesels.',['fuel injectors','injector seals'],'Pro','$$'),
-  c('Faulty MAF sensor','Scan for MAF codes (P0100–P0104).',['MAF sensor'],'Easy','$')]}
+  c('Faulty MAF sensor','Scan for MAF codes (P0100-P0104).',['MAF sensor'],'Easy','$')]}
 ]},
 {id:'start',t:'Starting problems',icon:'🔑',items:[
  {id:'st_click',t:'Clicks but will not crank',causes:[
@@ -299,7 +299,7 @@ const SYMPTOM_GROUPS = [
   c('Crankshaft position sensor','Rev counter does not move while cranking.',['crankshaft position sensor'],'Easy','$'),
   c('Immobiliser / key','Security light flashing. Try the spare key.',['key transponder','key battery'],'Easy','$')]},
  {id:'st_slow',t:'Cranks slowly',causes:[
-  c('Battery going weak','Battery older than 4–5 years. Get a free load test at a parts shop.',['car battery'],'Easy','$$'),
+  c('Battery going weak','Battery older than 4-5 years. Get a free load test at a parts shop.',['car battery'],'Easy','$$'),
   c('Bad earth strap','Check the engine-to-body earth cable for corrosion.',['ground strap'],'Easy','$')]},
  {id:'st_key',t:'Key will not turn / steering locked',causes:[
   c('Steering lock under tension','Wiggle the steering wheel while turning the key.',[],'Easy',''),
@@ -308,7 +308,7 @@ const SYMPTOM_GROUPS = [
 ]},
 {id:'drive',t:'How it drives',icon:'🛞',items:[
  {id:'d_vib_speed',t:'Vibration at higher speed',causes:[
-  c('Wheel balance','Vibration in the steering wheel at 90–120 km/h. A tyre shop can balance them.',['wheel balancing'],'Easy','$'),
+  c('Wheel balance','Vibration in the steering wheel at 90-120 km/h. A tyre shop can balance them.',['wheel balancing'],'Easy','$'),
   c('Bent rim or tyre bulge','Look at each tyre for bulges and spin the wheel to see wobble.',['tyres','wheel rim'],'Easy','$$'),
   c('Worn inner CV joint / driveshaft','Vibration under acceleration that goes away when coasting.',['CV joint / driveshaft'],'Medium','$$')]},
  {id:'d_vib_brake',t:'Vibration when braking',causes:[
@@ -329,7 +329,7 @@ const SYMPTOM_GROUPS = [
   c('Engine or gearbox mounts','Clunk and shudder on take-off.',['engine mount','transmission mount'],'Medium','$$'),
   c('Torque converter / CVT','Automatic shudder on light throttle.',['transmission fluid','torque converter'],'Pro','$$$')]},
  {id:'d_misfire',t:'Rough idle or misfiring',causes:[
-  c('Ignition coil or spark plugs','Scan for P0301–P0306 and swap coils between cylinders.',['ignition coil','spark plugs'],'Easy','$'),
+  c('Ignition coil or spark plugs','Scan for P0301-P0306 and swap coils between cylinders.',['ignition coil','spark plugs'],'Easy','$'),
   c('Vacuum leak','Hissing; lean codes P0171/P0174.',['vacuum hose','intake manifold gasket'],'Easy','$'),
   c('Dirty throttle body','Idle hunting up and down. Clean with throttle body cleaner.',['throttle body cleaner'],'Easy','$')]},
  {id:'d_power',t:'Loss of power',causes:[

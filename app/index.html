@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CarProbe — Find what's wrong with your car</title>
+<title>CarProbe: Find what's wrong with your car</title>
 <meta name="description" content="Enter your car, see its known weak points, check them in minutes and find the right part.">
 <meta name="theme-color" content="#f5f5f7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230071e3'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='white' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='white'/%3E%3C/svg%3E">
@@ -140,6 +140,7 @@ body.has-tabs .wrap{padding-bottom:110px}
 .hist{cursor:pointer}
 .card.locked{text-align:center;border:1px dashed var(--line);background:var(--bg)}.is-locked{opacity:.6}
 .x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px}
+@media (min-width:1000px){.wrap,header.top .in{max-width:1180px !important;padding-left:40px !important;padding-right:40px !important}h1{font-size:44px;letter-spacing:-.02em}.lead{font-size:19px;max-width:680px}.cargrid,.wpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px;align-items:start}.cargrid>.card,.wpgrid>.card{margin:0}.cargrid{margin-bottom:16px}.tiles{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.tile{padding:24px}.btn.block{max-width:440px;display:flex;justify-content:center;margin-left:auto;margin-right:auto}.narrow{max-width:520px;margin-left:auto;margin-right:auto}#app:has(#f-pass),#app:has(#f-car),#app:has(#f-login),#app:has(#f-signup),#app:has(#f-forgot),#app:has(#f-newpw),#app:has(#tos-accept),#app:has(#f-describe){max-width:680px;margin:0 auto}}
 </style>
 </head>
 <body>
@@ -310,7 +311,7 @@ function renderAuth(){
       </form>` : t === 'signup' ? `
       <form id="f-signup" novalidate>
         <label for="s-user">Username</label><input id="s-user" autocomplete="username" maxlength="20" placeholder="e.g. ahmed_92" required>
-        <div class="hint" id="s-user-hint">3–20 characters: lowercase letters, numbers or _</div>
+        <div class="hint" id="s-user-hint">3-20 characters: lowercase letters, numbers or _</div>
         <label for="s-email">Email</label><input id="s-email" type="email" autocomplete="email" required>
         <div class="hint">Private. Only used to confirm your account and reset your password.</div>
         <label for="s-pw">Password</label><input id="s-pw" type="password" autocomplete="new-password" minlength="8" required aria-describedby="s-pw-rules">
@@ -335,7 +336,7 @@ function renderAuth(){
       su.value = su.value.toLowerCase().replace(/\s/g, '');
       const v = su.value, hint = document.getElementById('s-user-hint');
       clearTimeout(timer);
-      if (!/^[a-z0-9_]{3,20}$/.test(v)) { hint.className = 'hint' + (v ? ' err' : ''); hint.textContent = '3–20 characters: lowercase letters, numbers or _'; return; }
+      if (!/^[a-z0-9_]{3,20}$/.test(v)) { hint.className = 'hint' + (v ? ' err' : ''); hint.textContent = '3-20 characters: lowercase letters, numbers or _'; return; }
       hint.className = 'hint'; hint.textContent = 'Checking…';
       timer = setTimeout(async () => {
         try { const { data, error } = await sb.rpc('username_available', { p_username: v });
@@ -371,7 +372,7 @@ async function doLogin(form){
 }
 async function doSignup(form){
   const u = form.querySelector('#s-user').value.trim().toLowerCase(), em = form.querySelector('#s-email').value.trim(), pw = form.querySelector('#s-pw').value;
-  if (!/^[a-z0-9_]{3,20}$/.test(u)) return setAuthMsg('Choose a username of 3–20 lowercase letters, numbers or _.', 'err');
+  if (!/^[a-z0-9_]{3,20}$/.test(u)) return setAuthMsg('Choose a username of 3-20 lowercase letters, numbers or _.', 'err');
   if (!/^\S+@\S+\.\S+$/.test(em)) return setAuthMsg('Enter a valid email address.', 'err');
   const bad = pwFailures(pw, [u, em.split('@')[0]]);
   if (bad.length) return setAuthMsg('Your password needs: ' + bad.map(r => r.toLowerCase()).join(', ') + '.', 'err');
@@ -451,14 +452,14 @@ function renderGarage(){
   <h1>My cars</h1>
   <p class="lead">Your garage. Tap a car to see its weak points and diagnosis log.</p>
   ${planBanner()}
-  ${cars.length ? cars.map(c => `
+  ${cars.length ? '<div class="cargrid">' + cars.map(c => `
     <div class="card carcard" data-act="open-car" data-id="${esc(c.id)}" role="button" tabindex="0">
       <div class="ic">${carIcon(c)}</div>
       <div class="meta"><h3>${esc(c.nickname || carName(c))}</h3>
         <div class="muted small">${esc(c.nickname ? carName(c) : '')}${c.nickname && c.mileage_km != null ? ' · ' : ''}${esc(fmtKm(c.mileage_km))}${c.engine ? ' · ' + esc(c.engine) : ''}</div></div>
       ${open(c.id) ? `<span class="pill st-suspected">${open(c.id)} open</span>` : ''}
       <span class="chev">›</span>
-    </div>`).join('') : `
+    </div>`).join('') + '</div>' : `
     <div class="card empty"><h2 style="margin-top:8px">Add your first car</h2>
     <p class="muted">We'll show the problems your model is known for and how to check each one.</p></div>`}
   ${addCarButton()}
@@ -520,7 +521,7 @@ function drawPicker(manualVals){
   const box = document.getElementById('c-pick');
   if (carSel.mode === 'list') {
     const m = modelById(carSel.id);
-    box.innerHTML = `<label>Your car</label><div class="picked"><div><b>${esc(m.make + ' ' + m.model)}</b><div class="muted small">${m.from}–${m.to} · ${m.wps.length} known weak points</div></div><button type="button" class="btn ghost sm" id="c-change">Change</button></div>`;
+    box.innerHTML = `<label>Your car</label><div class="picked"><div><b>${esc(m.make + ' ' + m.model)}</b><div class="muted small">${m.from}-${m.to} · ${m.wps.length} known weak points</div></div><button type="button" class="btn ghost sm" id="c-change">Change</button></div>`;
     document.getElementById('c-change').onclick = () => { carSel.mode = 'none'; carSel.id = null; drawPicker(); document.getElementById('c-search').focus(); };
     return;
   }
@@ -540,7 +541,7 @@ function drawPicker(manualVals){
         if (document.getElementById('c-omake') && document.getElementById('c-omake').value.trim() === v) {
           dl.innerHTML = names.slice(0, 300).map(n => `<option value="${esc(n)}">`).join('');
           const hint = document.getElementById('c-model-hint');
-          if (hint && names.length) hint.textContent = 'Start typing the model — suggestions come from the NHTSA vehicle database.';
+          if (hint && names.length) hint.textContent = 'Start typing the model. Suggestions come from the NHTSA vehicle database.';
         }
       } catch(e) {}
     };
@@ -566,8 +567,8 @@ function drawPicker(manualVals){
     items = res.list.map(m => ({ m })); if (inp.value.trim()) items.push({ manual: true });
     if (!items.length) return close();
     ul.innerHTML = items.map((it, i) => it.manual
-      ? `<li role="option" id="sg-${i}" data-i="${i}" class="man ${i===active?'on':''}">My car isn't listed — enter it myself</li>`
-      : `<li role="option" id="sg-${i}" data-i="${i}" class="${i===active?'on':''}"><b>${esc(it.m.make)} ${esc(it.m.model)}</b><span class="muted small"> ${it.m.from}–${it.m.to}</span></li>`).join('');
+      ? `<li role="option" id="sg-${i}" data-i="${i}" class="man ${i===active?'on':''}">My car isn't listed? Enter it myself</li>`
+      : `<li role="option" id="sg-${i}" data-i="${i}" class="${i===active?'on':''}"><b>${esc(it.m.make)} ${esc(it.m.model)}</b><span class="muted small"> ${it.m.from}-${it.m.to}</span></li>`).join('');
     ul.classList.remove('hidden'); inp.setAttribute('aria-expanded', 'true');
     if (active >= 0) inp.setAttribute('aria-activedescendant', 'sg-' + active); else inp.removeAttribute('aria-activedescendant');
   };
@@ -650,7 +651,7 @@ function renderCar(car){
   ${m ? `
     <h2>Known weak points</h2>
     <p class="muted small" style="margin-top:-4px">Problems commonly reported on the ${esc(m.make)} ${esc(m.model)}. Tap one to see how to check it.</p>
-    ${wps.map(w => wpCard(w, car)).join('')}
+    <div class="wpgrid">${wps.map(w => wpCard(w, car)).join('')}</div>
   ` : `<div class="card"><h3>No weak-point notes for this model yet</h3><p class="muted small" style="margin-bottom:0">Tell us what you're noticing and we'll narrow it down by symptom.</p></div>`}
   <div class="card" style="text-align:center;margin-top:20px">
     <h3>${m ? 'None of these match?' : 'What are you noticing?'}</h3>
@@ -672,7 +673,7 @@ function wpCard(w, car){
     <button class="hd" type="button" data-act="toggle" data-k="${esc(car.id + w.id)}" aria-expanded="${open ? 'true' : 'false'}">
       <div class="t"><div class="row" style="gap:6px;margin-bottom:4px"><span class="pill sev${w.sev}">${sevLabel(w.sev)}</span><span class="muted small">${esc(w.sys)}</span>${d ? `<span class="pill st-${d.status}">${STATUS[d.status]}</span>` : ''}</div>
         <h3>${esc(w.t)}</h3>
-        <div class="muted small">${w.yn ? esc(w.yn) + ' · ' : ''}${w.y && w.y[1] < 2030 ? 'mostly ' + w.y[0] + '–' + w.y[1] : 'any year, high mileage'}${fits ? '' : ' · less likely for your year'}</div></div>
+        <div class="muted small">${w.yn ? esc(w.yn) + ' · ' : ''}${w.y && w.y[1] < 2030 ? 'mostly ' + w.y[0] + '-' + w.y[1] : 'any year, high mileage'}${fits ? '' : ' · less likely for your year'}</div></div>
       <span class="chev">${open ? '⌃' : '⌄'}</span>
     </button>
     ${open ? `<div class="bd">
@@ -705,7 +706,7 @@ function renderDeeper(car, groupId, symId){
   }
   $app.innerHTML = `<button class="back" data-act="nav" data-to="${base}">‹ Back</button>
     <h1>${esc(g.t)}</h1><p class="lead">Which sounds most like it?</p>
-    <div class="card list">${g.items.map(s => `<button class="item" data-act="nav" data-to="${base}/${g.id}/${s.id}"><span style="flex:1">${esc(s.t)}</span><span class="chev">›</span></button>`).join('')}<button class="item" data-act="nav" data-to="car/${esc(car.id)}/describe" style="color:var(--accent);font-weight:600"><span style="flex:1">Something else — describe it myself</span><span class="chev">›</span></button></div>`;
+    <div class="card list">${g.items.map(s => `<button class="item" data-act="nav" data-to="${base}/${g.id}/${s.id}"><span style="flex:1">${esc(s.t)}</span><span class="chev">›</span></button>`).join('')}<button class="item" data-act="nav" data-to="car/${esc(car.id)}/describe" style="color:var(--accent);font-weight:600"><span style="flex:1">Something else? Describe it myself</span><span class="chev">›</span></button></div>`;
 }
 function renderSymptom(car, s){
   const m = car.model_id ? modelById(car.model_id) : null;
@@ -713,7 +714,7 @@ function renderSymptom(car, s){
   $app.innerHTML = `<button class="back" data-act="nav" data-to="car/${esc(car.id)}/deeper/${esc(s.group)}">‹ Back</button>
     <h1>${esc(s.t)}</h1>
     <p class="lead">Work through these from the top: the easiest and most likely checks come first.</p>
-    ${matches.length ? `<h2>Known on your ${esc(m.make)} ${esc(m.model)}</h2>${matches.map(w => wpCard(w, car)).join('')}` : ''}
+    ${matches.length ? `<h2>Known on your ${esc(m.make)} ${esc(m.model)}</h2><div class="wpgrid">${matches.map(w => wpCard(w, car)).join('')}</div>` : ''}
     <h2>${matches.length ? 'Other common causes' : 'Common causes'}</h2>
     ${s.causes.map((c, i) => {
       const ref = s.id + ':' + i, d = latestDiag(car.id, 'symptom', ref);
@@ -735,26 +736,26 @@ function renderSymptom(car, s){
 /* ---------- describe in your own words (keyword matching, no AI) ---------- */
 const SYM_KEYS = {
   n_cold_rattle: [['rattle',2],['rattling',2],['cold start',3],['in the morning',2],['first start',2],['when i start',1],['few seconds',1]],
-  n_knock: [['knock',3],['knocking',3],['banging',2],['bottom end',2],['gets faster',1]],
+  n_knock: [['knock',3],['knocking',3],['banging',2],['bottom end',2],['gets faster',1],['pinging',3],['pinking',3],['detonation',3],['rattle when accelerating',3]],
   n_tick: [['tick',3],['ticking',3],['tapping',2],['clicking at idle',2],['tic tic',2]],
-  n_squeal: [['squeal',3],['squealing',3],['chirp',3],['screech',2],['belt',2],['squeak when i start',2]],
+  n_squeal: [['squeal',3],['squealing',3],['chirp',3],['screech',2],['belt',2],['squeak when i start',2],['squeak',2],['squeaking',2]],
   n_hiss: [['hiss',3],['hissing',3],['whistle',3],['whistling',3],['air leak',2]],
-  n_whine_speed: [['whine',2],['whining',2],['hum',2],['humming',2],['drone',2],['howl',2],['gets louder with speed',3],['road noise',1]],
+  n_whine_speed: [['whine',2],['whining',2],['hum',2],['humming',2],['drone',2],['howl',2],['gets louder with speed',3],['road noise',1],['wheel bearing',4],['bearing',3],['groan',2],['growl',3],['roar',2]],
   n_whine_turn: [['whine when turning',4],['noise when turning the wheel',3],['steering whine',4],['power steering',2]],
   n_grind_brake: [['grind',2],['grinding',2],['brake noise',3],['squeak when braking',4],['squeal when braking',4],['brakes',2],['braking',2],['metal on metal',3]],
-  n_clunk_bump: [['clunk',3],['thud',2],['bump',2],['bumps',2],['pothole',2],['speed bump',3],['knock over',3],['suspension',2]],
+  n_clunk_bump: [['clunk',3],['thud',2],['bump',2],['bumps',2],['pothole',2],['speed bump',3],['knock over',3],['suspension',2],['rattle over',3],['knocking over',3],['creak',2],['creaking',2]],
   n_click_turn: [['click when turning',4],['clicking when turning',4],['full lock',3],['tight turn',2],['cv',2]],
   l_cel: [['check engine',4],['engine light',4],['orange light',2],['yellow light',2],['warning light',2],['cel',2],['engine symbol',2]],
   l_cel_flash: [['flashing',3],['blinking',3],['light is flashing',4]],
   l_oil: [['oil light',4],['oil pressure',4],['red oil',3]],
   l_batt: [['battery light',4],['charging light',4],['alternator',3],['battery warning',4]],
-  l_temp: [['overheat',4],['overheating',4],['temperature',3],['temp gauge',4],['running hot',4],['steam',3],['gauge is high',3]],
+  l_temp: [['overheat',4],['overheating',4],['temperature',3],['temp gauge',4],['running hot',4],['steam',3],['gauge is high',3],['hot',1],['boiling',3],['radiator',3],['fan',1]],
   l_abs: [['abs',4],['brake light',3],['brake warning',4]],
   l_trans: [['limp mode',4],['gearbox light',4],['transmission light',4],['gearbox warning',4],['transmission warning',4]],
   l_dpf: [['dpf',5],['particulate',4],['regeneration',3]],
   l_airbag: [['airbag',5],['srs',4]],
   k_coolant: [['coolant',4],['antifreeze',4],['green puddle',4],['pink puddle',4],['orange puddle',3],['sweet smell',4],['green liquid',4],['pink liquid',4]],
-  k_oil: [['oil leak',4],['leaking oil',4],['black puddle',3],['brown puddle',3],['oil under',3],['oil drip',4]],
+  k_oil: [['oil leak',4],['leaking oil',4],['black puddle',3],['brown puddle',3],['oil under',3],['oil drip',4],['oil spot',3],['oily',2]],
   k_atf: [['red fluid',4],['red puddle',4],['red liquid',4],['transmission fluid',3]],
   k_water: [['water under',3],['water dripping',3],['clear water',4],['wet floor',2],['wet carpet',2]],
   k_brake: [['brake fluid',5],['soft brake',3],['spongy',3]],
@@ -762,17 +763,17 @@ const SYM_KEYS = {
   s_white: [['white smoke',5],['steam from exhaust',4]],
   s_black: [['black smoke',5],['soot',2]],
   st_click: [['clicks but',4],['just clicks',4],['click when i turn the key',4],['clicking and wont start',4],['dead battery',3]],
-  st_crank: [['cranks but',5],['turns over but',5],['wont start',3],["won't start",3],['doesnt start',3],["doesn't start",3],['no start',3],['will not start',3]],
+  st_crank: [['cranks but',5],['turns over but',5],['wont start',3],["won't start",3],['doesnt start',3],["doesn't start",3],['no start',3],['will not start',3],['cranks',2],['turns over',2],['stalls',3],['stalling',3],['dies',2],['cuts out',3],['shuts off',3]],
   st_slow: [['slow crank',5],['cranks slowly',5],['struggles to start',4],['hard to start',3]],
   st_key: [['key wont turn',5],["key won't turn",5],['steering locked',4],['steering lock',3]],
   d_vib_speed: [['vibrat',2],['shake',2],['shaking',2],['wobble',2],['at speed',3],['highway',2],['high speed',3],['100 km',2],['120',1],['steering wheel shakes',3]],
   d_vib_brake: [['shakes when braking',5],['vibrates when braking',5],['pulsing brake',4],['brake pedal vibrates',5]],
-  d_vib_idle: [['shakes at idle',5],['vibrates at idle',5],['shaking when stopped',4],['idle',1]],
+  d_vib_idle: [['shakes at idle',5],['vibrates at idle',5],['shaking when stopped',4],['idle',1],['shakes when stopped',4],['vibrates when stopped',4],['at the lights',2],['shaky idle',4],['idle is rough',4]],
   d_pull: [['pulls to',4],['pulling to',4],['drifts',3],['pulls left',4],['pulls right',4]],
-  d_shift: [['shift',2],['shifting',2],['gear',1],['gears',1],['slipping',3],['hard shift',4],['jerks when changing',4],['delayed shift',4]],
-  d_judder: [['judder',4],['shudder',4],['jerky',2],['pulling away',3],['from a stop',2]],
-  d_misfire: [['misfire',4],['rough idle',4],['stutter',3],['sputter',3],['hesitat',2],['shakes when idling',3]],
-  d_power: [['no power',4],['loss of power',4],['lost power',4],['sluggish',3],['weak',2],['slow to accelerate',4],['wont accelerate',3]],
+  d_shift: [['shift',2],['shifting',2],['gear',1],['gears',1],['slipping',3],['hard shift',4],['jerks when changing',4],['delayed shift',4],['gearbox',2],['transmission',2],['jumps out of gear',4],['revs but',3],['revs up but',3],['flare',2],['kickdown',3],['clunk into gear',3]],
+  d_judder: [['judder',4],['shudder',4],['jerky',2],['pulling away',3],['from a stop',2],['shudders',4],['juddering',4],['vibrates pulling away',4],['clutch',2]],
+  d_misfire: [['misfire',4],['rough idle',4],['stutter',3],['sputter',3],['hesitat',2],['shakes when idling',3],['cough',4],['choke',3],['choking',3],['splutter',4],['miss',2],['missing',3],['stumble',3],['hiccup',3],['bog',3],['bogs down',4],['jerk',2],['jerking',2],['bucking',3],['surging',3],['surge',2],['shakes when accelerating',4],['driving hard',2],['accelerate hard',2],['accelerating hard',2],['full throttle',2],['under load',3],['uphill',1],['floor it',2],['flooring it',2],['engine shakes',3],['running rough',4],['runs rough',4],['rough running',4],['spark plug',3],['coil',2]],
+  d_power: [['no power',4],['loss of power',4],['lost power',4],['sluggish',3],['weak',2],['slow to accelerate',4],['wont accelerate',3],['no pickup',4],['no pick up',4],['lacks power',4],['lack of power',4],['flat spot',3],['struggles',2],['struggling',2],['bog',2],['bogs down',3],['hesitation',3],['slow',1],['wont rev',3],['not revving',3],['accelerat',1],['turbo',2],['overtaking',2],['uphill',1],['driving hard',1],['full throttle',1],['limp',2]],
   d_ac: [['ac',2],['a/c',3],['air con',3],['aircon',3],['air conditioning',3],['not cold',3],['warm air',3],['hot air',2]],
   d_oilburn: [['burning oil',4],['using oil',4],['oil is low',3],['oil low',3],['adding oil',4],['topping up oil',4],['oil keeps',3]]
 };
@@ -783,12 +784,13 @@ function matchDescription(text, car){
   const sym = Object.entries(SYM_KEYS).map(([id, keys]) => {
     let score = 0;
     for (const [k, w] of keys) {
-      const nk = norm(k), stem = /^(vibrat|hesitat)$/.test(k);
+      const nk = norm(k), stem = /^(vibrat|hesitat|accelerat)$/.test(k);
       const hit = stem ? t.includes(' ' + nk) : (nk.length <= 4 || /[^a-z ]/.test(k)) ? t.includes(' ' + nk + ' ') : (t.includes(' ' + nk + ' ') || t.includes(' ' + nk + 's ') || t.includes(' ' + nk + 'ing ') || t.includes(' ' + nk + 'ed '));
       if (hit) score += w;
     }
     return { s: SYMPTOMS[id], score };
   }).filter(x => x.s && x.score >= 2).sort((a, b) => b.score - a.score).slice(0, 4);
+  if (!sym.length && /\b(engine|motor|running|drive|driving|accelerat\w*|throttle|rpm|revs?)\b/.test(t)) ['d_misfire', 'd_power'].forEach(id => SYMPTOMS[id] && sym.push({ s: SYMPTOMS[id], score: 1 }));
   const m = car.model_id ? modelById(car.model_id) : null;
   const tw = new Set(words(text));
   const symIds = new Set(sym.map(x => x.s.id));
@@ -824,8 +826,8 @@ function showDescribeResults(car, text){
   const base = 'car/' + car.id + '/deeper';
   const m = car.model_id ? modelById(car.model_id) : null;
   const none = !sym.length && !wps.length;
-  out.innerHTML = (none ? `<div class="card"><h3>We couldn't match that yet</h3><p class="muted" style="margin-bottom:0">Try adding what kind of thing it is: a noise, a warning light, a leak, smoke, a smell, or how the car drives — and when it happens. Or pick from the symptom list.</p></div>` : '')
-    + (wps.length ? `<h2>Known on your ${esc(m.make)} ${esc(m.model)}</h2>${wps.map(x => wpCard(x.w, car)).join('')}` : '')
+  out.innerHTML = (none ? `<div class="card"><h3>We couldn't match that yet</h3><p class="muted" style="margin-bottom:0">Try adding what kind of thing it is: a noise, a warning light, a leak, smoke, a smell, or how the car drives, and when it happens. Or pick from the symptom list.</p></div>` : '')
+    + (wps.length ? `<h2>Known on your ${esc(m.make)} ${esc(m.model)}</h2><div class="wpgrid">${wps.map(x => wpCard(x.w, car)).join('')}</div>` : '')
     + (sym.length ? `<h2>Closest symptoms</h2><div class="card list">${sym.map(x => `<button class="item" data-act="nav" data-to="${base}/${x.s.group}/${x.s.id}"><span style="flex:1">${esc(x.s.t)}</span><span class="chev">›</span></button>`).join('')}</div>` : '')
     + `<div class="card" style="text-align:center"><h3>Keep this for your mechanic</h3><p class="muted small">Save your description to this car's diagnosis log, so you can show it at the garage.</p>
        <button class="btn sec" data-act="save-note">Save to my log</button></div>`;
@@ -845,7 +847,7 @@ async function saveNote(car, btn){
 function issueFor(src, ref){
   if (src === 'weakpoint') { const w = WP[ref]; return w ? { title: w.t, parts: w.parts, diy: w.diy, cost: w.cost } : null; }
   const [sid, i] = ref.split(':'); const s = SYMPTOMS[sid]; const c = s && s.causes[+i];
-  return c ? { title: c.t + ' — ' + s.t, parts: c.parts, diy: c.diy, cost: c.cost } : null;
+  return c ? { title: c.t + ': ' + s.t, parts: c.parts, diy: c.diy, cost: c.cost } : null;
 }
 async function mark(car, src, ref, status, part){
   const is = issueFor(src, ref); if (!is) return null;
@@ -894,7 +896,7 @@ function openParts(car, src, ref){
       <p class="muted small" style="margin:4px 0 0">${esc(is.title)}</p>
       <div class="sec-t">Which part?</div>
       <div class="chips">${is.parts.map(p => `<button class="chip ${p===part?'on':''}" data-act="pick-part" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>
-      ${SERVICES.has(part) ? `<p class="muted small" style="margin:12px 0 0">This is a service, not a part — find a garage that offers it.</p>` : (car.vin
+      ${SERVICES.has(part) ? `<p class="muted small" style="margin:12px 0 0">This is a service, not a part. Find a garage that offers it.</p>` : (car.vin
         ? `<a class="vincat" href="https://partsouq.com/en/search/all?q=${encodeURIComponent(car.vin)}" target="_blank" rel="noopener noreferrer"><b>Exact genuine parts for your car ↗</b><span>Opens the factory parts catalogue for VIN ${esc(car.vin)} on PartSouq, with diagrams and part numbers.</span></a>`
         : `<div class="vincat novin"><b>Want the exact part?</b><span>Add your VIN to this car to open the factory parts catalogue with the exact part numbers for your car.</span><button class="btn sec sm" data-act="add-vin" style="margin-top:10px">Add VIN</button></div>`)}
       <label for="p-q">Search for</label><input id="p-q" value="${esc(q)}">
@@ -1011,6 +1013,7 @@ async function renderSettings(){
     </div>
     <h2>Password</h2>
     <div class="card"><form id="f-pass" novalidate>
+      <label for="st-cur">Current password</label><input id="st-cur" type="password" autocomplete="current-password">
       <label for="st-pw">New password</label><input id="st-pw" type="password" autocomplete="new-password" aria-describedby="st-pw-rules">
       <ul class="rules" id="st-pw-rules" aria-live="polite"></ul>
       <label for="st-pw2">Confirm new password</label><input id="st-pw2" type="password" autocomplete="new-password">
@@ -1053,14 +1056,20 @@ async function settingsSubmit(f){
     f.reset(); return box('st-email-msg', 'Almost done! We sent confirmation links to your old and new email addresses. Your email changes once you confirm.', 'info');
   }
   if (f.id === 'f-pass') {
-    const pw = f.querySelector('#st-pw').value, pw2 = f.querySelector('#st-pw2').value, md = session.user.user_metadata || {};
+    const cur = f.querySelector('#st-cur').value, pw = f.querySelector('#st-pw').value, pw2 = f.querySelector('#st-pw2').value, md = session.user.user_metadata || {};
     const bad = pwFailures(pw, [md.username, (session.user.email || '').split('@')[0]]);
     if (bad.length) return box('st-pw-msg', 'Your password needs: ' + bad.map(r => r.toLowerCase()).join(', ') + '.', 'err');
     if (pw !== pw2) return box('st-pw-msg', "The two passwords don't match.", 'err');
+    if (!cur) return box('st-pw-msg', 'Enter your current password first.', 'err');
+    if (pw === cur) return box('st-pw-msg', 'Your new password has to be different from your current one.', 'err');
     busy(f, true);
-    const { error } = await sb.auth.updateUser({ password: pw });
+    const { error } = await sb.functions.invoke('change-password', { body: { current: cur, password: pw } });
     busy(f, false);
-    if (error) return box('st-pw-msg', friendly(error), 'err');
+    if (error) {
+      let code = ''; try { code = (await error.context.json()).error; } catch(e) { code = error.message; }
+      const msgs = { wrong_current: "Your current password isn't right.", weak_password: 'Your new password needs at least 8 characters, with a letter and a number.', same_password: 'Your new password has to be different from your current one.', not_signed_in: 'Please log in again, then try once more.' };
+      return box('st-pw-msg', msgs[code] || "Couldn't change your password. Please try again.", 'err');
+    }
     f.reset(); wirePwRules('st-pw', 'st-pw-rules', () => []); return box('st-pw-msg', 'Password updated.', 'ok');
   }
   if (f.id === 'f-delete') {
@@ -1125,7 +1134,7 @@ function renderReport(car){
   $app.innerHTML = `<div class="noprint"><button class="back" data-act="nav" data-to="car/${esc(car.id)}">‹ Back</button></div>
     <div class="report">
       <h1>Mechanic report</h1>
-      <p class="muted">Prepared with CarProbe on ${esc(new Date().toLocaleDateString())}. General guidance only — please inspect and confirm.</p>
+      <p class="muted">Prepared with CarProbe on ${esc(new Date().toLocaleDateString())}. General guidance only. Please inspect and confirm.</p>
       <div class="card"><div class="kvrow"><span>Car</span><b>${esc(carName(car))}</b></div>${car.engine ? `<div class="kvrow"><span>Engine</span><b>${esc(car.engine)}</b></div>` : ''}${car.mileage_km != null ? `<div class="kvrow"><span>Mileage</span><b>${esc(fmtKm(car.mileage_km))}</b></div>` : ''}${car.vin ? `<div class="kvrow"><span>VIN</span><b>${esc(car.vin)}</b></div>` : ''}</div>
       <h2>What the owner found</h2>
       ${mine.length ? `<div class="card">${mine.map(d => `<div class="diag"><div class="t"><div style="font-weight:600">${esc(d.title)}</div>${d.notes ? `<div class="small">"${esc(d.notes)}"</div>` : ''}${d.part ? `<div class="muted small">Suspected part: ${esc(d.part)}</div>` : ''}</div><span class="pill st-${esc(d.status)}">${STATUS[d.status] || ''}</span></div>`).join('')}</div>` : '<p class="muted">No diagnoses saved yet.</p>'}
@@ -1154,14 +1163,14 @@ function renderHome(){
   <p class="lead">${cars.length ? "Pick your car and find out what's wrong." : "Add your car and we'll show you what it's known for."}</p>
   ${storageWarning()}
   ${planBanner()}
-  ${cars.length ? cars.map(c => `
+  ${cars.length ? '<div class="cargrid">' + cars.map(c => `
     <div class="card carcard home-car ${carUsable(c) ? '' : 'is-locked'}" data-act="open-car" data-id="${esc(c.id)}" role="button" tabindex="0">
       <div class="ic">${carIcon(c)}</div>
       <div class="meta"><h3>${esc(c.nickname || carName(c))}</h3>
         <div class="muted small">${esc(c.nickname ? carName(c) : '')}${c.nickname && c.mileage_km != null ? ' · ' : ''}${esc(fmtKm(c.mileage_km))}</div>
         ${carUsable(c) ? carQuickActions(c) : '<div class="muted small" style="margin-top:8px">Locked on your plan · tap to upgrade or delete</div>'}
       </div>
-    </div>`).join('') : `
+    </div>`).join('') + '</div>' : `
     <div class="card empty"><h2 style="margin-top:4px">Start with your car</h2>
     <p class="muted">We'll show the problems your model is known for and how to check each one.</p></div>`}
   ${addCarButton()}
