@@ -138,6 +138,7 @@ body.has-tabs .wrap{padding-bottom:110px}
 .home-car{align-items:flex-start}.home-car .chev{display:none}
 .lock{font-size:11px;font-weight:700;background:var(--accent);color:#fff;border-radius:980px;padding:2px 7px;margin-left:4px}
 .hist{cursor:pointer}
+.card.locked{text-align:center;border:1px dashed var(--line);background:var(--bg)}.is-locked{opacity:.6}
 .x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px}
 </style>
 </head>
@@ -210,7 +211,7 @@ async function boot(){
     const was = session && session.user && session.user.id;
     session = s;
     const now = s && s.user && s.user.id;
-    if (was !== now) { cars = []; diags = []; loaded = false; myWait = null; tosOk = null; tosAcceptedAt = null; myPlan = 'free'; if (now) loadData(); else render(); }
+    if (was !== now) { cars = []; diags = []; loaded = false; myWait = null; tosOk = null; tosAcceptedAt = null; myPlan = 'free'; isTester = false; if (now) loadData(); else render(); }
   });
   try { const { data } = await sb.auth.getSession(); session = data.session; } catch(e){ session = null; }
   if (session) await loadData(); else render();
@@ -228,7 +229,7 @@ async function loadData(){
       sb.from('diagnoses').select('*').order('updated_at', { ascending:false })
     ]);
     if (c.error) throw c.error; if (d.error) throw d.error;
-    cars = c.data || []; diags = d.data || []; await Promise.all([checkTos(), loadPlan(), loadUsername()]); loaded = true;
+    cars = c.data || []; diags = d.data || []; await Promise.all([checkTos(), loadPlan(), loadUsername(), loadTester()]); loaded = true;
   } catch(e){ if (tosOk === null) await checkTos(); loaded = true; toast(friendly(e), 'err'); }
   render();
 }
@@ -257,7 +258,8 @@ function render(){
   if (r[0] === 'edit' && r[1]) return renderCarForm(cars.find(c => c.id === r[1]));
   if (r[0] === 'car' && r[1]) {
     const car = cars.find(c => c.id === r[1]);
-    if (!car) return renderGarage();
+    if (!car) return renderHome();
+    if (!carUsable(car)) return renderLockedCar(car);
     if (r[2] === 'describe') return hasPro() ? renderDescribe(car) : (go('car/' + car.id + '/deeper'), upsell('Describing problems is a Pro feature', 'Upgrade to Pro to describe what you are experiencing in your own words and get matched to likely causes.'));
     if (r[2] === 'report') return renderReport(car);
     if (r[2] === 'deeper') return renderDeeper(car, r[3], r[4]);
@@ -612,6 +614,7 @@ async function saveCar(form){
 
 /* ---------- car page ---------- */
 function renderCar(car){
+  if (!carUsable(car)) return renderLockedCar(car);
   const m = car.model_id ? modelById(car.model_id) : null;
   const wps = m ? m.wps.map(id => WP[id]).filter(Boolean) : [];
   wps.sort((a, b) => (wpYearFit(b, car) - wpYearFit(a, car)) || (b.sev - a.sev));
@@ -694,6 +697,7 @@ function renderSymptom(car, s){
     <h2>${matches.length ? 'Other common causes' : 'Common causes'}</h2>
     ${s.causes.map((c, i) => {
       const ref = s.id + ':' + i, d = latestDiag(car.id, 'symptom', ref);
+      if (!hasPro() && i >= 1) return i === 1 ? `<div class="card locked"><h3>${s.causes.length - 1} more possible cause${s.causes.length - 1 === 1 ? '' : 's'}</h3><p class="muted small" style="margin:6px 0 12px">The full symptom guide, with every cause, check and part, is part of Pro.</p><button class="btn sm" data-act="nav" data-to="pro">See Pro plans</button></div>` : '';
       return `<div class="card">
         <div class="row" style="gap:6px;margin-bottom:4px">${c.diy ? `<span class="muted small">DIY: ${esc(c.diy)}${c.cost ? ' · ' + esc(c.cost) : ''}</span>` : ''}${d ? `<span class="pill st-${d.status}">${STATUS[d.status]}</span>` : ''}</div>
         <h3>${esc(c.t)}</h3>
@@ -905,10 +909,11 @@ async function renderPro(){
   if (route()[0] !== 'pro') return;
   const current = k => (k === 'free' && myPlan === 'free') || k.split('_')[0] === myPlan;
   const btn = k => current(k) ? `<button class="btn sec block" disabled>Your current plan</button>`
+    : isTester ? `<button class="btn block" data-act="test-plan" data-plan="${k.split('_')[0]}">Switch to ${esc(PLAN_INFO[k.split('_')[0]].name)} (test)</button>`
     : k === 'free' ? '' : (myWait && myWait.plan === k ? `<button class="btn good block" disabled>✓ You'll be notified</button>` : `<button class="btn block" data-act="notify" data-plan="${k}">Notify me</button>`);
   $app.innerHTML = `<button class="back" data-act="home">‹ My cars</button>
     <h1>Plans</h1>
-    <p class="lead">Pro and Max launch soon. Tap "Notify me" on the plan you'd pick and we'll tell you first.</p>
+    ${isTester ? `<div class="msg info"><b>Test mode.</b> Only your account sees this. Tap any plan to switch to it instantly, for free. Real customers will see "Notify me" (and later, a buy button).</div>` : `<p class="lead">Pro and Max launch soon. Tap "Notify me" on the plan you'd pick and we'll tell you first.</p>`}
     ${pricingHTML(proRegion, { button: btn, period: pricePeriod })}
     <p class="muted small" style="margin-top:18px">Your region is detected automatically and can't be changed. At checkout, your card's billing country is the final check.</p>`;
   $app.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => { pricePeriod = b.dataset.period; renderPro(); }));
@@ -1053,6 +1058,13 @@ async function settingsSubmit(f){
 let myPlan = 'free', pricePeriod = 'monthly';
 const CAR_LIMIT = { free: 1, pass: 1, pro: 3, max: Infinity };
 const PLAN_RANK = { free: 0, pass: 1, pro: 1, max: 2 };
+function usableCarIds(){
+  const lim = CAR_LIMIT[myPlan];
+  return new Set(cars.slice().sort((x, y) => (x.created_at || '').localeCompare(y.created_at || '') || (x.id < y.id ? -1 : 1)).slice(0, lim === Infinity ? cars.length : lim).map(c => c.id));
+}
+const carUsable = c => usableCarIds().has(c.id);
+let isTester = false;
+async function loadTester(){ try { const { data } = await sb.from('testers').select('user_id').maybeSingle(); isTester = !!data; } catch(e) { isTester = false; } }
 async function loadPlan(){
   try { const { data } = await sb.from('user_plans').select('plan,expires_at').maybeSingle();
     myPlan = data && (!data.expires_at || new Date(data.expires_at) > new Date()) ? data.plan : 'free';
@@ -1109,6 +1121,12 @@ function carQuickActions(c){
     <button class="qa-b" data-act="nav" data-to="car/${esc(c.id)}/describe">Describe it${hasPro() ? '' : ' · Pro'}</button>
   </div>`;
 }
+function renderLockedCar(car){
+  $app.innerHTML = `<button class="back" data-act="nav" data-to="cars">‹ My cars</button>
+    <div class="card empty" style="margin-top:14px"><h2 style="margin-top:4px">${esc(car.nickname || carName(car))} is locked</h2>
+    <p class="muted">Your ${esc(PLAN_INFO[myPlan] ? PLAN_INFO[myPlan].name : 'Free')} plan includes ${CAR_LIMIT[myPlan]} car${CAR_LIMIT[myPlan] === 1 ? '' : 's'}. Upgrade to use this car again, or delete it to free up the space.</p>
+    <div class="row" style="justify-content:center"><button class="btn" data-act="nav" data-to="pro">See plans</button><button class="btn danger sm" data-act="del-car" data-id="${esc(car.id)}">Delete this car</button></div></div>`;
+}
 function renderHome(){
   const recent = diags.slice(0, 3);
   $app.innerHTML = `
@@ -1116,11 +1134,11 @@ function renderHome(){
   <p class="lead">${cars.length ? "Pick your car and find out what's wrong." : "Add your car and we'll show you what it's known for."}</p>
   ${planBanner()}
   ${cars.length ? cars.map(c => `
-    <div class="card carcard home-car" data-act="open-car" data-id="${esc(c.id)}" role="button" tabindex="0">
+    <div class="card carcard home-car ${carUsable(c) ? '' : 'is-locked'}" data-act="open-car" data-id="${esc(c.id)}" role="button" tabindex="0">
       <div class="ic">${carIcon(c)}</div>
       <div class="meta"><h3>${esc(c.nickname || carName(c))}</h3>
         <div class="muted small">${esc(c.nickname ? carName(c) : '')}${c.nickname && c.mileage_km != null ? ' · ' : ''}${esc(fmtKm(c.mileage_km))}</div>
-        ${carQuickActions(c)}
+        ${carUsable(c) ? carQuickActions(c) : '<div class="muted small" style="margin-top:8px">Locked on your plan · tap to upgrade or delete</div>'}
       </div>
     </div>`).join('') : `
     <div class="card empty"><h2 style="margin-top:4px">Start with your car</h2>
@@ -1207,6 +1225,12 @@ $app.addEventListener('click', async ev => {
   else if (a === 'hist-filter') { histFilter = t.dataset.f; renderHistory(); }
   else if (a === 'logout') doLogout();
   else if (a === 'notify') { t.disabled = true; notifyPro(t.dataset.plan); }
+  else if (a === 'test-plan') {
+    t.disabled = true;
+    const { data, error } = await sb.functions.invoke('set-test-plan', { body: { plan: t.dataset.plan } });
+    if (error || !data) { t.disabled = false; toast("Couldn't switch plans. Try again.", 'err'); return; }
+    myPlan = data.plan; toast('Switched to ' + PLAN_INFO[myPlan].name + (myPlan === 'pass' ? ' (30 days)' : '')); renderPro();
+  }
   else if (a === 'deeper') go('car/' + t.dataset.id + '/deeper');
   else if (a === 'toggle') { ui.open[t.dataset.k] = !ui.open[t.dataset.k]; const y = window.scrollY; render(); window.scrollTo(0, y); }
   else if (a === 'mark' && car) {
