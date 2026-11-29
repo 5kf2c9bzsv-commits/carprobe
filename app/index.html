@@ -140,12 +140,13 @@ body.has-tabs .wrap{padding-bottom:110px}
 .hist{cursor:pointer}
 .card.locked{text-align:center;border:1px dashed var(--line);background:var(--bg)}.is-locked{opacity:.6}
 .x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px}
-@media (min-width:1000px){.wrap,header.top .in{max-width:1180px !important;padding-left:40px !important;padding-right:40px !important}h1{font-size:44px;letter-spacing:-.02em}.lead{font-size:19px;max-width:680px}.cargrid,.wpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px;align-items:start}.cargrid>.card,.wpgrid>.card{margin:0}.cargrid{margin-bottom:16px}.tiles{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.tile{padding:24px}.btn.block{max-width:440px;display:flex;justify-content:center;margin-left:auto;margin-right:auto}.narrow{max-width:520px;margin-left:auto;margin-right:auto}#app:has(#f-pass),#app:has(#f-car),#app:has(#f-login),#app:has(#f-signup),#app:has(#f-forgot),#app:has(#f-newpw),#app:has(#tos-accept),#app:has(#f-describe){max-width:900px;margin:0 auto}}
+@media (min-width:1000px){.wrap,header.top .in{max-width:none !important;padding-left:56px !important;padding-right:56px !important}h1{font-size:44px;letter-spacing:-.02em}.lead{font-size:19px;max-width:680px}.cargrid,.wpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:18px;align-items:start}.cargrid>.card,.wpgrid>.card{margin:0}.cargrid{margin-bottom:16px}.tiles{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.tile{padding:24px}.btn.block{max-width:440px;display:flex;justify-content:center;margin-left:auto;margin-right:auto}.narrow{max-width:520px;margin-left:auto;margin-right:auto}#app:has(#f-pass),#app:has(#f-car),#app:has(#f-login),#app:has(#f-signup),#app:has(#f-forgot),#app:has(#f-newpw),#app:has(#tos-accept),#app:has(#f-describe){max-width:1100px;margin:0 auto}}
 .perks{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}.perks li{padding-left:28px;position:relative;color:var(--muted)}.perks li:before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:5px;background:var(--accent-soft)}.perks li:after{content:"";position:absolute;left:6px;top:7px;width:5px;height:8px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .switch{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:8px;text-align:center;font-size:14px}
-@media (min-width:1000px){#app:has(.authgrid){max-width:1180px !important}.authgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:center;min-height:calc(100vh - 160px)}.authgrid .hero h1{font-size:52px;line-height:1.08}.authgrid .authcard{padding:32px}}
+@media (min-width:1000px){#app:has(.authgrid){max-width:none !important}.authgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:center;min-height:calc(100vh - 160px)}.authgrid .hero h1{font-size:52px;line-height:1.08}.authgrid .authcard{padding:32px}}
 .safe{border-radius:12px;padding:12px 14px;margin:6px 0 14px;font-size:15px}.safe.stop{background:var(--bad-soft);color:var(--bad)}.safe.soon{background:var(--warn-soft);color:var(--warn)}.safe.ok{background:var(--good-soft);color:var(--good)}
 .recall{border-top:1px solid var(--line);padding:10px 0}.recall summary{cursor:pointer;text-transform:none}.recall summary b{text-transform:capitalize}
+.trash{border:0;background:none;color:var(--muted);cursor:pointer;padding:8px;border-radius:8px;display:inline-grid;place-items:center;flex:none}.trash:hover{color:var(--bad);background:var(--bad-soft)}
 </style>
 </head>
 <body>
@@ -1285,7 +1286,8 @@ function histRow(d){
     <div class="t"><div style="font-weight:600">${esc(d.title)}</div>
       <div class="muted small">${esc(car ? (car.nickname || carName(car)) : 'Deleted car')}${when ? ' · ' + esc(when) : ''}${d.part ? ' · Part: ' + esc(d.part) : ''}</div>
       ${d.notes ? `<div class="muted small note">"${esc(d.notes.length > 120 ? d.notes.slice(0, 120) + '…' : d.notes)}"</div>` : ''}</div>
-    <span class="pill st-${esc(d.status)}">${STATUS[d.status] || ''}</span></div>`;
+    <span class="pill st-${esc(d.status)}">${STATUS[d.status] || ''}</span>
+    <button class="trash" data-act="hist-del" data-id="${esc(d.id)}" aria-label="Delete this diagnosis" title="Delete"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9L17.5 7M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
 }
 let histFilter = 'all';
 function renderHistory(){
@@ -1342,6 +1344,7 @@ $app.addEventListener('click', async ev => {
   else if (a === 'google') { t.disabled = true; const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: SITE_URL } }); if (error) { t.disabled = false; setAuthMsg(/not enabled|unsupported provider/i.test(error.message || '') ? 'Google sign-in is not available yet. Please use your username or email.' : friendly(error), 'err'); } }
   else if (a === 'open-car') go('car/' + t.dataset.id);
   else if (a === 'recalls' && car) loadRecalls(car);
+  else if (a === 'hist-del') removeDiag(t.dataset.id);
   else if (a === 'hist-open') { const d = diags.find(x => x.id === t.dataset.id); if (d && d.source === 'note' && d.notes) lastDescribe = { carId: d.car_id, text: d.notes }; go(t.dataset.to); }
   else if (a === 'add-car') { if (cars.length >= CAR_LIMIT[myPlan]) upsellCar(); else go('add'); }
   else if (a === 'edit-car') go('edit/' + t.dataset.id);
