@@ -193,7 +193,12 @@ const modelById = id => MODELS.find(m => m.id === id);
 const MAKES = [...new Set(MODELS.map(m => m.make))].sort();
 const sevLabel = s => s === 3 ? 'High risk' : s === 2 ? 'Medium risk' : 'Low risk';
 const STATUS = {checked:'Looked into', suspected:'Maybe', confirmed:'Found it', ruled_out:'Ruled out', fixed:'Fixed'};
-const fmtKm = n => n == null ? '' : Number(n).toLocaleString() + ' km';
+const prefs = () => Object.assign({ units: 'km', shop: '', news: false }, (session && session.user && session.user.user_metadata && session.user.user_metadata.prefs) || {});
+const KM_PER_MI = 1.609344;
+const unitLabel = () => prefs().units === 'mi' ? 'mi' : 'km';
+const toDisplay = km => km == null ? null : prefs().units === 'mi' ? Math.round(km / KM_PER_MI) : km;
+const fromDisplay = v => v == null ? null : prefs().units === 'mi' ? Math.round(v * KM_PER_MI) : v;
+const fmtKm = n => n == null ? '' : Number(toDisplay(n)).toLocaleString() + ' ' + unitLabel();
 const carName = c => [c.year, c.make, c.model].filter(Boolean).join(' ');
 const carIcon = c => esc(((c.make||'?')[0] || '?').toUpperCase());
 function toast(text, kind='ok'){ const d=document.createElement('div'); d.className='msg '+kind; d.style.cssText='position:fixed;left:50%;bottom:'+(document.body.classList.contains('has-tabs')?'96px':'24px')+';transform:translateX(-50%);z-index:99;box-shadow:0 6px 24px rgba(0,0,0,.15);max-width:90vw'; d.textContent=text; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
@@ -532,7 +537,7 @@ function renderCarForm(car){
     <div id="c-pick"></div>
     <div class="grid2">
       <div><label for="c-year">Year</label><input id="c-year" type="number" inputmode="numeric" min="1950" max="2100" value="${esc(car && car.year || '')}" placeholder="e.g. 2015"></div>
-      <div><label for="c-km">Mileage (km)</label><input id="c-km" type="number" inputmode="numeric" min="0" value="${esc(car && car.mileage_km != null ? car.mileage_km : '')}" placeholder="e.g. 120000"></div>
+      <div><label for="c-km">Mileage (${unitLabel()})</label><input id="c-km" type="number" inputmode="numeric" min="0" value="${esc(car && car.mileage_km != null ? toDisplay(car.mileage_km) : '')}" placeholder="e.g. ${prefs().units === 'mi' ? '75000' : '120000'}"></div>
     </div>
     <label for="c-engine">Engine <span class="muted">(optional)</span></label><input id="c-engine" maxlength="60" value="${esc(car && car.engine || '')}" placeholder="e.g. 1.6 petrol, automatic">
     <label for="c-nick">Nickname <span class="muted">(optional)</span></label><input id="c-nick" maxlength="40" value="${esc(car && car.nickname || '')}" placeholder="e.g. Dad's car">
@@ -643,7 +648,7 @@ async function saveCar(form){
   else return msg('Choose your car from the list, or pick "My car isn\'t listed".');
   if (!row.make || !row.model) return msg('Enter the make and model.');
   const yr = form.querySelector('#c-year').value, km = form.querySelector('#c-km').value;
-  row.year = yr ? parseInt(yr, 10) : null; row.mileage_km = km ? parseInt(km, 10) : null;
+  row.year = yr ? parseInt(yr, 10) : null; row.mileage_km = km ? fromDisplay(parseInt(km, 10)) : null;
   if (row.year != null && (row.year < 1950 || row.year > new Date().getFullYear() + 1)) return msg('Enter a valid year.');
   if (row.mileage_km != null && (row.mileage_km < 0 || row.mileage_km > 3000000)) return msg('Enter a valid mileage.');
   row.engine = form.querySelector('#c-engine').value.trim() || null;
@@ -924,6 +929,19 @@ async function saveNote(car, btn){
   if (ex) { Object.assign(ex, res.data); diags.splice(diags.indexOf(ex), 1); diags.unshift(ex); } else diags.unshift(res.data); btn.textContent = '✓ Saved to your log'; toast('Saved to your diagnosis log');
 }
 
+/* ---------- download my data ---------- */
+function exportData(){
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const carRows = [['Car', 'Make', 'Model', 'Year', 'Mileage (km)', 'Engine', 'VIN', 'Added'].map(q).join(',')]
+    .concat(cars.map(c => [c.nickname || carName(c), c.make, c.model, c.year, c.mileage_km, c.engine, c.vin, c.created_at].map(q).join(',')));
+  const diagRows = [['Date', 'Car', 'Title', 'Status', 'Part', 'Notes'].map(q).join(',')]
+    .concat(diags.map(d => { const c = cars.find(x => x.id === d.car_id); return [d.updated_at, c ? (c.nickname || carName(c)) : '', d.title, STATUS[d.status] || d.status, d.part, d.notes].map(q).join(','); }));
+  const csv = '\ufeffCARS\n' + carRows.join('\n') + '\n\nDIAGNOSIS HISTORY\n' + diagRows.join('\n') + '\n';
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a'); link.href = url; link.download = 'carscope-my-data.csv'; document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000); toast('Your data is downloading');
+}
+
 /* ---------- automatic history: every check is logged ---------- */
 function descRef(text){ let h = 0; for (const ch of text.trim().toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) | 0; return 'desc:' + (h >>> 0).toString(36); }
 async function logCheck(car, source, ref, title, notes){
@@ -976,7 +994,7 @@ function partLinks(q, service){
     ['', 'What is it? (video)', 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q)],
     ['', 'Search the web', 'https://www.google.com/search?q=' + e]
   ];
-  return [
+  const shops = [
     ['', 'Amazon', 'https://www.amazon.com/s?k=' + e],
     ['', 'eBay', 'https://www.ebay.com/sch/i.html?_nkw=' + e],
     ['', 'Google Shopping', 'https://www.google.com/search?tbm=shop&q=' + e],
@@ -985,6 +1003,9 @@ function partLinks(q, service){
     ['', 'How-to video', 'https://www.youtube.com/results?search_query=' + encodeURIComponent('how to replace ' + q)],
     ['', 'Parts shops near me', 'https://www.google.com/maps/search/' + encodeURIComponent('auto parts store near me')]
   ];
+  const fav = prefs().shop, i = shops.findIndex(s => s[1] === fav);
+  if (i > 0) shops.unshift(shops.splice(i, 1)[0]);
+  return shops;
 }
 function openParts(car, src, ref){
   const is = issueFor(src, ref); if (!is) return;
@@ -1122,6 +1143,22 @@ async function renderSettings(){
       <div id="st-pw-msg"></div>
       <button class="btn block" style="margin-top:16px" type="submit">Update password</button>
     </form></div>
+    <h2>Preferences</h2>
+    <div class="card"><form id="f-prefs" novalidate>
+      <label for="pf-units">Distance</label>
+      <select id="pf-units"><option value="km" ${prefs().units === 'km' ? 'selected' : ''}>Kilometres (km)</option><option value="mi" ${prefs().units === 'mi' ? 'selected' : ''}>Miles (mi)</option></select>
+      <label for="pf-shop">Preferred parts shop</label>
+      <select id="pf-shop"><option value="">No preference</option>${['Amazon', 'eBay', 'Google Shopping', 'AliExpress'].map(s => `<option ${prefs().shop === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+      <p class="muted small" style="margin:6px 0 0">Shown first when you search for a part.</p>
+      <label class="check" style="margin-top:14px"><input type="checkbox" id="pf-news" ${prefs().news ? 'checked' : ''}> Email me about new car models and features</label>
+      <div id="pf-msg"></div>
+      <button class="btn sec sm" style="margin-top:12px" type="submit">Save preferences</button>
+    </form></div>
+    <h2>Your data</h2>
+    <div class="card">
+      <p class="muted small" style="margin:0 0 12px">Download your cars and diagnosis history as a spreadsheet file.</p>
+      <button class="btn sec sm" data-act="export-data">Download my data</button>
+    </div>
     <h2>Subscription</h2>
     <div class="card">
       <div class="kvrow"><span>Plan</span><b>${esc(PLAN_INFO[myPlan] ? PLAN_INFO[myPlan].name : 'Free')}</b></div>
@@ -1134,7 +1171,11 @@ async function renderSettings(){
       <div class="kvrow"><span>Terms of Service</span><a href="${TERMS_URL}" target="_blank" rel="noopener">View</a></div>
       <div class="kvrow"><span>Accepted</span><b>${tosAcceptedAt ? esc(new Date(tosAcceptedAt).toLocaleDateString()) : 'Yes'}</b></div>
     </div>
-    <div class="card" style="margin-top:24px"><button class="btn sec block" data-act="logout">Log out</button></div>
+    <h2>Sessions</h2>
+    <div class="card">
+      <button class="btn sec block" data-act="logout">Log out</button>
+      <button class="btn ghost sm" style="margin-top:8px" data-act="logout-all">Log out on all devices</button>
+    </div>
     <h2>Delete account</h2>
     <div class="card">
       <form id="f-delete" novalidate>
@@ -1335,6 +1376,16 @@ document.addEventListener('submit', ev => {
   else if (f.id === 'f-forgot') doForgot(f);
   else if (f.id === 'f-car') saveCar(f);
   else if (f.id === 'f-email' || f.id === 'f-pass' || f.id === 'f-delete') settingsSubmit(f);
+  else if (f.id === 'f-prefs') (async () => {
+    const p = { units: f.querySelector('#pf-units').value === 'mi' ? 'mi' : 'km', shop: f.querySelector('#pf-shop').value, news: f.querySelector('#pf-news').checked };
+    busy(f, true);
+    const { data, error } = await sb.auth.updateUser({ data: { prefs: p } });
+    busy(f, false);
+    const box = document.getElementById('pf-msg');
+    if (error) { box.innerHTML = `<div class="msg err">${esc(friendly(error))}</div>`; return; }
+    if (data && data.user) session.user = data.user;
+    box.innerHTML = '<div class="msg ok">Preferences saved.</div>';
+  })();
   else if (f.id === 'f-describe') { const r = route(), car = cars.find(c => c.id === r[1]); const txt = f.querySelector('#d-text').value.trim(); if (!txt) { toast('Write what is happening first.', 'err'); return; } if (car) showDescribeResults(car, txt); }
   else if (f.id === 'f-newpw') (async () => {
     const pw = f.querySelector('#n-pw').value, box = document.getElementById('n-msg');
@@ -1355,6 +1406,8 @@ $app.addEventListener('click', async ev => {
   else if (a === 'open-car') go('car/' + t.dataset.id);
   else if (a === 'recalls' && car) loadRecalls(car);
   else if (a === 'hist-del') removeDiag(t.dataset.id);
+  else if (a === 'export-data') exportData();
+  else if (a === 'logout-all') { $sheet.innerHTML = ''; await sb.auth.signOut({ scope: 'global' }); session = null; cars = []; diags = []; tosOk = null; ui.authTab = 'login'; ui.authMsg = { text: "You've been logged out on all your devices.", kind: 'info' }; go(''); render(); }
   else if (a === 'hist-open') { const d = diags.find(x => x.id === t.dataset.id); if (d && d.source === 'note' && d.notes) lastDescribe = { carId: d.car_id, text: d.notes }; go(t.dataset.to); }
   else if (a === 'add-car') { if (cars.length >= CAR_LIMIT[myPlan]) upsellCar(); else go('add'); }
   else if (a === 'edit-car') go('edit/' + t.dataset.id);
