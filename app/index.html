@@ -144,6 +144,8 @@ body.has-tabs .wrap{padding-bottom:110px}
 .perks{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}.perks li{padding-left:28px;position:relative;color:var(--muted)}.perks li:before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:5px;background:var(--accent-soft)}.perks li:after{content:"";position:absolute;left:6px;top:7px;width:5px;height:8px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .switch{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:8px;text-align:center;font-size:14px}
 @media (min-width:1000px){#app:has(.authgrid){max-width:1180px !important}.authgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:center;min-height:calc(100vh - 160px)}.authgrid .hero h1{font-size:52px;line-height:1.08}.authgrid .authcard{padding:32px}}
+.safe{border-radius:12px;padding:12px 14px;margin:6px 0 14px;font-size:15px}.safe.stop{background:var(--bad-soft);color:var(--bad)}.safe.soon{background:var(--warn-soft);color:var(--warn)}.safe.ok{background:var(--good-soft);color:var(--good)}
+.recall{border-top:1px solid var(--line);padding:10px 0}.recall summary{cursor:pointer;text-transform:none}.recall summary b{text-transform:capitalize}
 </style>
 </head>
 <body>
@@ -642,6 +644,34 @@ async function saveCar(form){
   } catch(e){ busy(form, false); msg(friendly(e)); }
 }
 
+/* ---------- safety recalls (NHTSA, free for everyone) ---------- */
+const recallCache = {};
+function recallKey(car){ return [car.make, car.model, car.year].join('|').toLowerCase(); }
+function recallCard(car){
+  if (!car.make || !car.model) return '';
+  const r = recallCache[recallKey(car)];
+  let body;
+  if (!car.year) body = `<p class="muted small" style="margin:6px 0 0">Add your car's year to check for safety recalls.</p><button class="btn sec sm" style="margin-top:10px" data-act="edit-car" data-id="${esc(car.id)}">Add year</button>`;
+  else if (!r) body = `<p class="muted small" style="margin:6px 0 10px">See if the maker has recalled your model for a safety fix. Recall repairs are normally free at a dealer.</p><button class="btn sec sm" data-act="recalls">Check for recalls</button>`;
+  else if (r === 'loading') body = `<p class="muted small" style="margin:6px 0 0">Checking…</p>`;
+  else if (r === 'error') body = `<p class="muted small" style="margin:6px 0 10px">Couldn't reach the recall database. Try again in a moment.</p><button class="btn sec sm" data-act="recalls">Try again</button>`;
+  else if (!r.length) body = `<p style="margin:6px 0 0"><span class="pill st-fixed">No recalls found</span></p><p class="muted small" style="margin:8px 0 0">For the ${esc(car.year)} ${esc(car.make)} ${esc(car.model)} in the US recall database (NHTSA). Ask a dealer with your VIN to be sure.</p>`;
+  else body = `<p style="margin:6px 0 10px"><span class="pill st-confirmed">${r.length} recall${r.length === 1 ? '' : 's'} found</span></p>
+    ${r.slice(0, 8).map(x => `<details class="recall"><summary><b>${esc(String(x.Component || 'Recall').split(':').slice(-2).join(': ').toLowerCase())}</b><span class="muted small"> · ${esc(x.ReportReceivedDate || '')}</span></summary>
+      <p class="small">${esc(x.Summary || '')}</p>${x.Remedy ? `<p class="small"><b>Fix:</b> ${esc(x.Remedy)}</p>` : ''}<p class="muted small">Campaign ${esc(x.NHTSACampaignNumber || '')}</p></details>`).join('')}
+    <p class="muted small" style="margin:8px 0 0">From the US recall database (NHTSA). Models sold in other countries may differ, so ask a dealer with your VIN whether yours is affected. Recall repairs are normally free.</p>`;
+  return `<div class="card" id="recalls"><h3>Safety recalls</h3>${body}</div>`;
+}
+async function loadRecalls(car){
+  const k = recallKey(car); recallCache[k] = 'loading'; render();
+  try {
+    const u = `https://api.nhtsa.gov/recalls/recallsByVehicle?make=${encodeURIComponent(car.make)}&model=${encodeURIComponent(String(car.model).replace(/\s*\(.*?\)/, '').split(' / ')[0])}&modelYear=${encodeURIComponent(car.year)}`;
+    const res = await fetch(u); if (!res.ok) throw new Error('http');
+    const j = await res.json(); recallCache[k] = Array.isArray(j.results) ? j.results : [];
+  } catch(e) { recallCache[k] = 'error'; }
+  render();
+}
+
 /* ---------- car page ---------- */
 function renderCar(car){
   if (!carUsable(car)) return renderLockedCar(car);
@@ -657,6 +687,7 @@ function renderCar(car){
       <div class="kv">${car.nickname ? `<span>${esc(carName(car))}</span>` : ''}${car.mileage_km != null ? `<span>${esc(fmtKm(car.mileage_km))}</span>` : ''}${car.engine ? `<span>${esc(car.engine)}</span>` : ''}</div></div>
       <button class="btn sec sm" data-act="edit-car" data-id="${esc(car.id)}">Edit</button></div>
   </div>
+  ${recallCard(car)}
   ${m ? `
     <h2>Known weak points</h2>
     <p class="muted small" style="margin-top:-4px">Problems commonly reported on the ${esc(m.make)} ${esc(m.model)}. Tap one to see how to check it.</p>
@@ -717,11 +748,23 @@ function renderDeeper(car, groupId, symId){
     <h1>${esc(g.t)}</h1><p class="lead">Which sounds most like it?</p>
     <div class="card list">${g.items.map(s => `<button class="item" data-act="nav" data-to="${base}/${g.id}/${s.id}"><span style="flex:1">${esc(s.t)}</span><span class="chev">›</span></button>`).join('')}<button class="item" data-act="nav" data-to="car/${esc(car.id)}/describe" style="color:var(--accent);font-weight:600"><span style="flex:1">Something else? Describe it myself</span><span class="chev">›</span></button></div>`;
 }
+const SAFETY_STOP = new Set(['l_oil', 'l_temp', 'l_cel_flash', 'k_brake']);
+const SAFETY_SOON = new Set(['n_grind_brake', 'd_vib_brake', 'l_abs', 'n_knock', 's_white', 's_blue', 'k_coolant', 'l_batt', 'l_trans', 'd_shift', 'n_click_turn', 'd_pull', 'n_clunk_bump', 'k_atf', 'd_misfire', 'l_cel', 'l_dpf', 'l_airbag', 'k_oil', 'd_power', 'n_whine_turn', 'st_slow']);
+function safetyBanner(id){
+  if (SAFETY_STOP.has(id)) return `<div class="safe stop"><b>Stop driving.</b> Pull over somewhere safe and turn the engine off. Driving on can cause serious damage or be unsafe.</div>`;
+  if (SAFETY_SOON.has(id)) return `<div class="safe soon"><b>Drive carefully, get it checked soon.</b> Avoid long trips and hard driving until you know what it is.</div>`;
+  return `<div class="safe ok"><b>Usually safe to drive</b> while you look into it. If it suddenly gets worse, stop and get help.</div>`;
+}
+function mechanicCard(q){
+  return `<div class="card" style="text-align:center;margin-top:20px"><h3>Rather have a pro look at it?</h3><p class="muted small">Show them this page or your saved notes so they know where to start.</p>
+    <a class="btn sec" href="https://www.google.com/maps/search/${encodeURIComponent('car mechanic near me')}" target="_blank" rel="noopener">Find a mechanic near me</a></div>`;
+}
 function renderSymptom(car, s){
   const m = car.model_id ? modelById(car.model_id) : null;
   const matches = m ? m.wps.map(id => WP[id]).filter(w => w && w.tags.includes(s.id)) : [];
   $app.innerHTML = `<button class="back" data-act="nav" data-to="car/${esc(car.id)}/deeper/${esc(s.group)}">‹ Back</button>
     <h1>${esc(s.t)}</h1>
+    ${safetyBanner(s.id)}
     <p class="lead">Work through these from the top: the easiest and most likely checks come first.</p>
     ${matches.length ? `<h2>Known on your ${esc(m.make)} ${esc(m.model)}</h2><div class="wpgrid">${matches.map(w => wpCard(w, car)).join('')}</div>` : ''}
     <h2>${matches.length ? 'Other common causes' : 'Common causes'}</h2>
@@ -739,7 +782,8 @@ function renderSymptom(car, s){
       </div>`; }).join('')}
     <div class="card" style="text-align:center"><h3>None of these match?</h3><p class="muted small">Describe what you're experiencing in your own words, or try another symptom.</p>
       <div class="row" style="justify-content:center"><button class="btn" data-act="nav" data-to="car/${esc(car.id)}/describe">Describe it in my own words</button>
-      <button class="btn sec" data-act="nav" data-to="car/${esc(car.id)}/deeper">Pick another symptom</button></div></div>`;
+      <button class="btn sec" data-act="nav" data-to="car/${esc(car.id)}/deeper">Pick another symptom</button></div></div>
+    ${mechanicCard()}`;
 }
 
 /* ---------- describe in your own words (keyword matching, no AI) ---------- */
@@ -1281,6 +1325,7 @@ $app.addEventListener('click', async ev => {
   if (a === 'tab') { ui.authTab = t.dataset.v; ui.authMsg = null; renderAuth(); }
   else if (a === 'google') { t.disabled = true; const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: SITE_URL } }); if (error) { t.disabled = false; setAuthMsg(/not enabled|unsupported provider/i.test(error.message || '') ? 'Google sign-in is not available yet. Please use your username or email.' : friendly(error), 'err'); } }
   else if (a === 'open-car') go('car/' + t.dataset.id);
+  else if (a === 'recalls' && car) loadRecalls(car);
   else if (a === 'hist-open') { const d = diags.find(x => x.id === t.dataset.id); if (d && d.source === 'note' && d.notes) lastDescribe = { carId: d.car_id, text: d.notes }; go(t.dataset.to); }
   else if (a === 'add-car') { if (cars.length >= CAR_LIMIT[myPlan]) upsellCar(); else go('add'); }
   else if (a === 'edit-car') go('edit/' + t.dataset.id);
