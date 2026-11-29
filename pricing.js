@@ -84,13 +84,13 @@ const PLAN_INFO = {
 const YEARLY_BONUS = ['Early access to new car models and features'];
 function pricingHTML(regionId, opts){
   const r = PRICE_REGIONS[regionId], o = opts || {}, yearly = o.period === 'yearly';
-  const head = `<p class="pr-region">Prices for <b>${r.name}</b> · detected automatically</p>
-    <div class="seg pr-seg" role="group" aria-label="Billing period"><button type="button" data-period="monthly" class="${yearly?'':'on'}" aria-pressed="${!yearly}">Monthly</button><button type="button" data-period="yearly" class="${yearly?'on':''}" aria-pressed="${yearly}">Yearly · save up to ${Math.max(saving(r.m, r.y), saving(r.mx, r.my))}%</button></div>`;
+  const head = `<p class="pr-region">Prices for ${r.name}, based on your location</p>
+    <div class="seg pr-seg" role="group" aria-label="Billing period"><button type="button" data-period="monthly" class="${yearly?'':'on'}" aria-pressed="${!yearly}">Monthly</button><button type="button" data-period="yearly" class="${yearly?'on':''}" aria-pressed="${yearly}">Yearly, save up to ${Math.max(saving(r.m, r.y), saving(r.mx, r.my))}%</button></div>`;
   const list = (items, extra) => `<ul class="pr-list">${items.concat(extra || []).map(f => `<li>${f}</li>`).join('')}</ul>`;
   const card = (key, info, price, per, note, best, extra) => `<div class="pr-card${best?' best':''}">${best?'<span class="pr-badge">Most popular</span>':''}<h3>${info.name}</h3><div class="pr-price">${price}<span>${per}</span></div>${note ? `<p class="pr-note">${note}</p>` : ''}${list(info.features, extra)}${o.button ? o.button(key) : ''}</div>`;
-  const pro = yearly ? card('pro_yearly', PLAN_INFO.pro, fmtPrice(r.y, r.cur), ' / year', `${fmtPrice(+(r.y / 12).toFixed(2), r.cur)} a month · save ${saving(r.m, r.y)}%`, true, YEARLY_BONUS)
+  const pro = yearly ? card('pro_yearly', PLAN_INFO.pro, fmtPrice(r.y, r.cur), ' / year', `${fmtPrice(+(r.y / 12).toFixed(2), r.cur)} a month, save ${saving(r.m, r.y)}%`, true, YEARLY_BONUS)
                      : card('pro_monthly', PLAN_INFO.pro, fmtPrice(r.m, r.cur), ' / month', '', true);
-  const max = yearly ? card('max_yearly', PLAN_INFO.max, fmtPrice(r.my, r.cur), ' / year', `${fmtPrice(+(r.my / 12).toFixed(2), r.cur)} a month · save ${saving(r.mx, r.my)}%`, false, YEARLY_BONUS)
+  const max = yearly ? card('max_yearly', PLAN_INFO.max, fmtPrice(r.my, r.cur), ' / year', `${fmtPrice(+(r.my / 12).toFixed(2), r.cur)} a month, save ${saving(r.mx, r.my)}%`, false, YEARLY_BONUS)
                      : card('max_monthly', PLAN_INFO.max, fmtPrice(r.mx, r.cur), ' / month', '', false);
   return `${head}<div class="pr-grid">
     ${card('free', PLAN_INFO.free, fmtPrice(0, r.cur), '', '', false)}
