@@ -133,7 +133,8 @@ textarea{resize:vertical;min-height:110px;line-height:1.45}.note{font-style:ital
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:500;color:var(--muted);text-decoration:none;padding:4px 14px;border-radius:10px;min-width:64px}
 .tabs a svg{width:24px;height:24px}.tabs a.on{color:var(--accent)}
 body.has-tabs .wrap{padding-bottom:110px}
-@media (min-width:760px){.tabs{position:sticky;top:52px;bottom:auto;left:auto;right:auto;justify-content:center;gap:6px;padding:8px 0;border-top:0;border-bottom:1px solid var(--line)}.tabs a{flex-direction:row;font-size:14px;gap:6px;padding:6px 14px;min-width:0}.tabs a svg{width:18px;height:18px}.tabs a.on{background:var(--accent-soft)}body.has-tabs .wrap{padding-bottom:60px}}
+@media (min-width:760px) and (max-width:999px){.tabs{position:sticky;top:52px;bottom:auto;justify-content:center;gap:6px;padding:8px 0;border-top:0;border-bottom:1px solid var(--line)}.tabs a{flex-direction:row;font-size:14px;gap:6px;padding:6px 14px;min-width:0}.tabs a svg{width:18px;height:18px}.tabs a.on{background:var(--accent-soft)}}
+@media (min-width:1000px){.tabs{position:fixed;top:0;left:50%;right:auto;bottom:auto;transform:translateX(-50%);height:57px;z-index:11;background:transparent;border:0;justify-content:center;align-items:center;gap:6px;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}.tabs a{flex-direction:row;font-size:14px;gap:6px;padding:7px 14px;min-width:0;border-radius:10px}.tabs a svg{width:18px;height:18px}.tabs a.on{background:var(--accent-soft)}body.has-tabs .wrap{padding-bottom:60px}}
 .qa{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.qa-b{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer}
 .home-car{align-items:flex-start}.home-car .chev{display:none}
 .lock{font-size:11px;font-weight:700;background:var(--accent);color:#fff;border-radius:980px;padding:2px 7px;margin-left:4px}
@@ -147,6 +148,7 @@ body.has-tabs .wrap{padding-bottom:110px}
 .safe{border-radius:12px;padding:12px 14px;margin:6px 0 14px;font-size:15px}.safe.stop{background:var(--bad-soft);color:var(--bad)}.safe.soon{background:var(--warn-soft);color:var(--warn)}.safe.ok{background:var(--good-soft);color:var(--good)}
 .recall{border-top:1px solid var(--line);padding:10px 0}.recall summary{cursor:pointer;text-transform:none}.recall summary b{text-transform:capitalize}
 .trash{border:0;background:none;color:var(--muted);cursor:pointer;padding:8px;border-radius:8px;display:inline-grid;place-items:center;flex:none}.trash:hover{color:var(--bad);background:var(--bad-soft)}
+@media (min-width:1000px){.btn.block.addcar{margin-left:0;max-width:420px}.addcar-note{text-align:left !important;max-width:420px}}
 </style>
 </head>
 <body>
@@ -167,8 +169,8 @@ body.has-tabs .wrap{padding-bottom:110px}
 <main class="wrap" id="app"><div class="loading">Loading…</div></main>
 <div id="sheet"></div>
 
-<script src="../data.js"></script>
-<script src="../pricing.js"></script>
+<script src="../data.js?v=20261129"></script>
+<script src="../pricing.js?v=20261129"></script>
 <script>
 "use strict";
 const SUPABASE_URL = 'https://asluondpnvgnmfcqglax.supabase.co';
@@ -1274,8 +1276,8 @@ function renderHome(){
 function addCarButton(){
   const full = cars.length >= CAR_LIMIT[myPlan];
   return full
-    ? `<button class="btn sec block" style="margin-top:8px" data-act="add-car">+ Add another car <span class="lock">${myPlan === 'pro' ? 'Max' : 'Pro'}</span></button><p class="muted small" style="text-align:center;margin:6px 0 0">Your ${esc(PLAN_INFO[myPlan] ? PLAN_INFO[myPlan].name : 'Free')} plan includes ${CAR_LIMIT[myPlan]} car${CAR_LIMIT[myPlan] === 1 ? '' : 's'}.</p>`
-    : `<button class="btn block" style="margin-top:8px" data-act="add-car">+ Add a car</button>`;
+    ? `<button class="btn sec block addcar" style="margin-top:8px" data-act="add-car">+ Add another car <span class="lock">${myPlan === 'pro' ? 'Max' : 'Pro'}</span></button><p class="muted small addcar-note" style="text-align:center;margin:6px 0 0">Your ${esc(PLAN_INFO[myPlan] ? PLAN_INFO[myPlan].name : 'Free')} plan includes ${CAR_LIMIT[myPlan]} car${CAR_LIMIT[myPlan] === 1 ? '' : 's'}.</p>`
+    : `<button class="btn block addcar" style="margin-top:8px" data-act="add-car">+ Add a car</button>`;
 }
 function histRow(d){
   const car = cars.find(c => c.id === d.car_id);
