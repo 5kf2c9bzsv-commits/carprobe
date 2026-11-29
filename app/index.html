@@ -152,9 +152,12 @@ body.has-tabs .wrap{padding-bottom:110px}
 @media (min-width:1000px){.btn.block.addcar{margin-left:0;max-width:420px}.addcar-note{text-align:left !important;max-width:420px}}
 .symsearch{margin:4px 0 18px;position:relative}.symsearch input{width:100%;font-size:17px;padding:13px 14px}.symsearch .list{margin-top:8px}
 .vinnudge{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+[dir=rtl] .chev{transform:scaleX(-1)}[dir=rtl] .back{direction:rtl}[dir=rtl] body{text-align:right}[dir=rtl] .perks li{padding-left:0;padding-right:28px}[dir=rtl] .perks li:before{left:auto;right:0}[dir=rtl] .perks li:after{left:auto;right:6px}
+.langpick{margin:18px 0 0;display:flex;align-items:center;gap:8px;font-size:14px}.langpick select{width:auto;padding:6px 10px;font-size:14px}
+.list .item.svc{display:flex;align-items:center;gap:14px;padding:14px 16px;border-top:1px solid var(--line);width:100%;text-align:left}.list .item.svc:first-child{border-top:0}.list .item.svc:hover{background:transparent}@media (max-width:560px){.list .item.svc{flex-direction:column;align-items:flex-start}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../brand.css?v=20261129d">
+<link rel="stylesheet" href="../brand.css?v=20261129e">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -174,8 +177,9 @@ body.has-tabs .wrap{padding-bottom:110px}
 <main class="wrap" id="app"><div class="loading">Loading…</div></main>
 <div id="sheet"></div>
 
-<script src="../data.js?v=20261129e"></script>
+<script src="../data.js?v=20261129f"></script>
 <script src="../pricing.js?v=20261129"></script>
+<script src="../i18n.js?v=20261129a"></script>
 <script>
 "use strict";
 const SUPABASE_URL = 'https://asluondpnvgnmfcqglax.supabase.co';
@@ -308,6 +312,7 @@ async function reportLostLogin({ preLs, preCk, gsErr, authEvents, restore }){
 
 /* ---------- boot ---------- */
 async function boot(){
+  try { i18nStart(); } catch(e) {}
   for (const src of CDNS) { try { await loadScript(src); if (window.supabase) break; } catch(e){} }
   if (!window.supabase) { $app.innerHTML = `<div class="card empty"><h2>Can't connect</h2><p class="muted">CarScope couldn't load. Check your internet connection and refresh the page.</p><button class="btn" onclick="location.reload()">Try again</button></div>`; return; }
   storageOk = testStorage();
@@ -336,6 +341,7 @@ async function boot(){
     } else restore = 'no backup';
   }
   if (!session || restore === 'ok') setTimeout(() => reportLostLogin({ preLs, preCk, gsErr, authEvents, restore }), 1500);
+  resolvePriceRegion().then(r => { costRegion = r.region; }).catch(() => {});
   if (session) await loadData(); else render();
   window.addEventListener('hashchange', render);
 }
@@ -388,6 +394,7 @@ function render(){
     if (!carUsable(car)) return renderLockedCar(car);
     if (r[2] === 'describe') return hasPro() ? renderDescribe(car) : (go('car/' + car.id + '/deeper'), upsell('Describing problems is a Pro feature', 'Upgrade to Pro to describe what you are experiencing in your own words and get matched to likely causes.'));
     if (r[2] === 'report') return renderReport(car);
+    if (r[2] === 'service') return renderService(car);
     if (r[2] === 'deeper') return renderDeeper(car, r[3], r[4]);
     return renderCar(car);
   }
@@ -401,6 +408,7 @@ function renderAuth(){
   <section class="hero">
     <h1>Know your car's weak spots before they cost you.</h1>
     <p class="lead">Enter your car, see the problems it's known for, check them in minutes, and find the exact part.</p>
+    <div class="langpick">🌐 ${i18nPicker('auth-lang')}</div>
     <ul class="perks"><li>Known weak points for ${MODELS.length} popular models</li><li>Easy checks you can do yourself</li><li>The exact part name, with links to find it</li></ul>
   </section>
   <div class="card authcard">
@@ -424,7 +432,7 @@ function renderAuth(){
         <div class="hint">Private. Only used to confirm your account and reset your password.</div>
         <label for="s-pw">Password</label><input id="s-pw" type="password" autocomplete="new-password" minlength="8" required aria-describedby="s-pw-rules">
         <ul class="rules" id="s-pw-rules" aria-live="polite"></ul>
-        <label class="check"><input type="checkbox" id="s-tos"> I agree to the <a href="${TERMS_URL}" target="_blank" rel="noopener">Terms of Service</a></label>
+        <label class="check"><input type="checkbox" id="s-tos"> I agree to the <a href="${TERMS_URL}" target="_blank" rel="noopener">Terms of Service</a> and have read the <a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a></label>
         <button class="btn block" style="margin-top:8px" type="submit">Create account</button>
         <div class="switch"><span class="muted">Already have an account?</span><button type="button" class="btn sec block" data-act="tab" data-v="login">Log in</button></div>
       </form>` : `
@@ -792,6 +800,7 @@ function renderCar(car){
     <div class="digacts"><button class="btn lg dig" data-act="deeper" data-id="${esc(car.id)}">Dig deeper by symptom <span aria-hidden="true">→</span></button>
     <button class="btn ghost light" data-act="nav" data-to="car/${esc(car.id)}/describe">Or describe it in your own words${hasPro() ? '' : ' <span class="lock">Pro</span>'}</button></div>
   </div>
+  ${serviceCard(car)}
   ${m ? `
     <h2>${m.generic ? "Common problems for cars like yours" : "Known weak points"}</h2>
     <p class="muted small" style="margin-top:-4px">${m.generic ? `We don't have notes written for the ${esc(m.make)} ${esc(m.model)} yet, so these are the problems most common on cars like yours (based on its engine and make). Tap one to see how to check it.` : `Problems commonly reported on the ${esc(m.make)} ${esc(m.model)}. Tap one to see how to check it.`}</p>
@@ -825,7 +834,7 @@ function wpCard(w, car){
       <div class="sec-t">Signs to look for</div><ul class="clean">${w.signs.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
       <div class="sec-t">How to check it</div><ol class="clean">${w.check.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
       ${w.notIt ? `<div class="sec-t">Probably not this if…</div><p style="margin:0">${esc(w.notIt)}</p>` : ''}
-      <div class="sec-t">Fix</div><div class="kv"><span>DIY: <b>${esc(w.diy)}</b></span><span>Cost: <b>${esc(w.cost)}</b></span></div>
+      <div class="sec-t">Fix</div><div class="kv"><span>DIY: <b>${esc(w.diy)}</b></span><span>Cost: <b>${esc(costText(w.cost))}</b></span></div>
       <div class="sec-t">Does this match your car?</div>
       <div class="row">
         <button class="btn good sm" data-act="mark" data-src="weakpoint" data-ref="${esc(w.id)}" data-st="confirmed">Yes, that's it</button>
@@ -897,7 +906,7 @@ function renderSymptom(car, s){
       const ref = s.id + ':' + i, d = latestDiag(car.id, 'symptom', ref);
       if (!hasPro() && i >= 1) return i === 1 ? `<div class="card locked"><h3>${s.causes.length - 1} more possible cause${s.causes.length - 1 === 1 ? '' : 's'}</h3><p class="muted small" style="margin:6px 0 12px">The full symptom guide, with every cause, check and part, is part of Pro.</p><button class="btn sm" data-act="nav" data-to="pro">See Pro plans</button></div>` : '';
       return `<div class="card">
-        <div class="row" style="gap:6px;margin-bottom:4px">${c.diy ? `<span class="muted small">DIY: ${esc(c.diy)}${c.cost ? ', ' + esc(c.cost) : ''}</span>` : ''}${d ? `<span class="pill st-${d.status}">${STATUS[d.status]}</span>` : ''}</div>
+        <div class="row" style="gap:6px;margin-bottom:4px">${c.diy ? `<span class="muted small">DIY: ${esc(c.diy)}${c.cost ? ', ' + esc(costText(c.cost)) : ''}</span>` : ''}${d ? `<span class="pill st-${d.status}">${STATUS[d.status]}</span>` : ''}</div>
         <h3>${esc(c.t)}</h3>
         <p style="margin:8px 0 0">${esc(c.check)}</p>
         ${c.parts.length ? `<div class="row" style="margin-top:14px">
@@ -908,6 +917,7 @@ function renderSymptom(car, s){
     <div class="card" style="text-align:center"><h3>None of these match?</h3><p class="muted small">Describe what you're experiencing in your own words, or try another symptom.</p>
       <div class="row" style="justify-content:center"><button class="btn" data-act="nav" data-to="car/${esc(car.id)}/describe">Describe it in my own words</button>
       <button class="btn sec" data-act="nav" data-to="car/${esc(car.id)}/deeper">Pick another symptom</button></div></div>
+    <div class="card fb" id="fb-${esc(s.id)}" style="text-align:center"><h3>Did this guide help you find the problem?</h3><div class="row" style="justify-content:center;gap:8px;margin-top:8px"><button class="btn sec sm" data-act="feedback" data-ref="sym:${esc(s.id)}" data-v="1">Yes</button><button class="btn sec sm" data-act="feedback" data-ref="sym:${esc(s.id)}" data-v="0">No</button></div><p class="muted small" style="margin:8px 0 0">Your answer helps us make the guides more accurate.</p></div>
     ${mechanicCard()}`;
 }
 
@@ -1143,7 +1153,7 @@ function openParts(car, src, ref){
       <label for="p-q">Search for</label><input id="p-q" value="${esc(q)}">
       <div class="links" id="p-links">${partLinks(q, SERVICES.has(part)).map(([i, n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}<span class="arr">↗</span></a>`).join('')}</div>
       <div class="msg warn small" style="margin-top:16px"><b>Double-check before you buy and before you install.</b> Confirm the part number matches your exact car using your VIN, the seller or a mechanic. Parts change within the same model and year, and search results can show parts that don't fit. See the <a href="${TERMS_URL}" target="_blank" rel="noopener">Terms</a>.</div>
-      ${is.diy ? `<div class="kv"><span>DIY: <b>${esc(is.diy)}</b></span><span>Cost: <b>${esc(is.cost)}</b></span></div>` : ''}
+      ${is.diy ? `<div class="kv"><span>DIY: <b>${esc(is.diy)}</b></span><span>Cost: <b>${esc(costText(is.cost))}</b></span></div>` : ''}
       <button class="btn block" style="margin-top:16px" data-act="save-part">Save to my diagnosis log</button>
     </div></div>`;
     const qi = document.getElementById('p-q');
@@ -1263,6 +1273,9 @@ async function renderSettings(){
     </form></div>
     <h2>Preferences</h2>
     <div class="card"><form id="f-prefs" novalidate>
+      <label for="pf-lang">Language</label>
+      ${i18nPicker('pf-lang')}
+      <p class="muted small" style="margin:6px 0 0">The car guides are in English for now.</p>
       <label for="pf-units">Distance</label>
       <select id="pf-units"><option value="km" ${prefs().units === 'km' ? 'selected' : ''}>Kilometres (km)</option><option value="mi" ${prefs().units === 'mi' ? 'selected' : ''}>Miles (mi)</option></select>
       <label for="pf-shop">Preferred parts shop</label>
@@ -1287,6 +1300,7 @@ async function renderSettings(){
     <h2>About</h2>
     <div class="card">
       <div class="kvrow"><span>Terms of Service</span><a href="${TERMS_URL}" target="_blank" rel="noopener">View</a></div>
+      <div class="kvrow"><span>Privacy Policy</span><a href="../privacy.html" target="_blank" rel="noopener">View</a></div>
       <div class="kvrow"><span>Accepted</span><b>${tosAcceptedAt ? esc(new Date(tosAcceptedAt).toLocaleDateString()) : 'Yes'}</b></div>
     </div>
     <h2>Sessions</h2>
@@ -1390,6 +1404,83 @@ function planBanner(){
   const used = Math.min(diagsUsed(), 2);
   return `<div class="planbar"><div><b>Free plan</b>, ${used} of 2 diagnoses used, 1 car</div><button class="btn sec sm" data-act="nav" data-to="pro">Upgrade</button></div>`;
 }
+/* ---------- repair costs in your money (rough guide) ---------- */
+let costRegion = null;
+const COST_USD = { '$': [20, 100], '$$': [100, 500], '$$$': [500, 2500] };
+function costText(cost){
+  const r = COST_USD[cost]; if (!r) return cost || '';
+  const R = costRegion && typeof PRICE_REGIONS !== 'undefined' ? PRICE_REGIONS[costRegion] : null;
+  const rate = R && typeof REGION_USD !== 'undefined' && REGION_USD[costRegion] ? R.m / REGION_USD[costRegion] : 1, cur = R ? R.cur : 'USD';
+  const round = v => { const x = v * rate; const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(x)) - 1)); return Math.round(x / p) * p; };
+  try { const f = new Intl.NumberFormat(undefined, { style: 'currency', currency: cur, maximumFractionDigits: 0 }); return `about ${f.format(round(r[0]))} to ${f.format(round(r[1]))}${cost === '$$$' ? '+' : ''}`; }
+  catch(e) { return cost; }
+}
+
+/* ---------- service reminders ---------- */
+const SERVICE_ITEMS = [
+  { id: 'oil', t: 'Engine oil and filter', km: 10000, mo: 12, part: 'engine oil and filter' },
+  { id: 'air', t: 'Engine air filter', km: 20000, mo: 24, part: 'air filter' },
+  { id: 'cabin', t: 'Cabin air filter', km: 15000, mo: 12, part: 'cabin air filter' },
+  { id: 'plugs', t: 'Spark plugs', km: 40000, mo: 48, part: 'spark plugs', petrol: true },
+  { id: 'brakes', t: 'Brake pads and discs check', km: 20000, mo: 12, part: 'brake pads' },
+  { id: 'brakefluid', t: 'Brake fluid', km: null, mo: 24, part: 'brake fluid' },
+  { id: 'tyres', t: 'Tyre rotation and pressure check', km: 10000, mo: 12, part: '' },
+  { id: 'coolant', t: 'Coolant', km: 60000, mo: 48, part: 'coolant' },
+  { id: 'atf', t: 'Gearbox fluid (automatic or CVT)', km: 60000, mo: 60, part: 'transmission fluid' },
+  { id: 'belt', t: 'Timing belt (only if your engine has one)', km: 90000, mo: 60, part: 'timing belt kit' },
+  { id: 'battery', t: 'Battery test', km: null, mo: 12, part: 'car battery' }
+];
+function isDieselCar(car){ return /\b(diesel|tdi|cdi|crdi|dci|d4d|hdi|tdci|bluehdi|jtd|multijet)\b|\d{3}d\b/.test(norm([car.engine, car.model].filter(Boolean).join(' '))); }
+function serviceItems(car){ return SERVICE_ITEMS.filter(it => !(it.petrol && isDieselCar(car))); }
+function serviceStatus(car, it){
+  const rec = (car.service || {})[it.id];
+  if (!rec) return { key: 'none', label: 'No record yet' };
+  const now = Date.now(), done = rec.date ? new Date(rec.date).getTime() : null;
+  const dueDate = done ? done + it.mo * 30.44 * 864e5 : null;
+  const dueKm = it.km && rec.km != null ? rec.km + it.km : null;
+  const kmLeft = dueKm != null && car.mileage_km != null ? dueKm - car.mileage_km : null;
+  const daysLeft = dueDate ? Math.round((dueDate - now) / 864e5) : null;
+  const parts = [];
+  if (kmLeft != null) parts.push(kmLeft <= 0 ? `${fmtKm(-kmLeft)} overdue` : `in ${fmtKm(kmLeft)}`);
+  if (daysLeft != null) parts.push(daysLeft <= 0 ? `${Math.ceil(-daysLeft / 30)} months overdue` : daysLeft < 60 ? `in ${daysLeft} days` : `in ${Math.round(daysLeft / 30)} months`);
+  const over = (kmLeft != null && kmLeft <= 0) || (daysLeft != null && daysLeft <= 0);
+  const soon = !over && ((kmLeft != null && kmLeft <= 1500) || (daysLeft != null && daysLeft <= 30));
+  return { key: over ? 'due' : soon ? 'soon' : 'ok', label: (over ? 'Due now' : soon ? 'Due soon' : 'OK') + (parts.length ? ', ' + parts.join(' or ') : '') };
+}
+function serviceSummary(car){
+  const st = serviceItems(car).map(it => serviceStatus(car, it).key);
+  return { due: st.filter(k => k === 'due').length, soon: st.filter(k => k === 'soon').length, none: st.filter(k => k === 'none').length };
+}
+function serviceCard(car){
+  const s = serviceSummary(car);
+  const txt = s.due ? `${s.due} due now` + (s.soon ? `, ${s.soon} due soon` : '') : s.soon ? `${s.soon} due soon` : s.none === serviceItems(car).length ? 'Add your last services to get reminders' : 'All up to date';
+  return `<div class="card carcard" data-act="nav" data-to="car/${esc(car.id)}/service" role="button" tabindex="0"><div class="meta"><h3>Service reminders</h3><div class="muted small">${esc(txt)}</div></div>${s.due ? '<span class="pill st-confirmed">Due</span>' : s.soon ? '<span class="pill st-suspected">Soon</span>' : ''}<span class="chev">›</span></div>`;
+}
+function renderService(car){
+  const items = serviceItems(car);
+  const order = { due: 0, soon: 1, none: 2, ok: 3 };
+  const rows = items.map(it => ({ it, st: serviceStatus(car, it) })).sort((a, b) => order[a.st.key] - order[b.st.key]);
+  const rec = car.service || {};
+  $app.innerHTML = `<button class="back" data-act="nav" data-to="car/${esc(car.id)}">‹ ${esc(car.nickname || carName(car))}</button>
+    <h1>Service reminders</h1>
+    <p class="lead">Typical intervals for most cars. Your owner's manual has the exact ones for yours.</p>
+    <div class="card"><form id="f-mileage" novalidate class="row" style="flex-wrap:nowrap;align-items:flex-end">
+      <div style="flex:1"><label for="sv-km">Current mileage (${unitLabel()})</label><input id="sv-km" type="number" inputmode="numeric" min="0" value="${esc(car.mileage_km != null ? toDisplay(car.mileage_km) : '')}" placeholder="e.g. ${prefs().units === 'mi' ? '75000' : '120000'}"></div>
+      <button class="btn sec sm" type="submit">Update</button></form></div>
+    <div class="card list">${rows.map(({ it, st }) => `<div class="item svc" style="cursor:default">
+      <div style="flex:1"><div style="font-weight:600">${esc(it.t)}</div>
+        <div class="muted small">Every ${[it.km ? fmtKm(it.km) : '', it.mo ? (it.mo % 12 ? it.mo + ' months' : (it.mo / 12) + (it.mo === 12 ? ' year' : ' years')) : ''].filter(Boolean).join(' or ')}${rec[it.id] ? `. Last done ${rec[it.id].km != null ? 'at ' + esc(fmtKm(rec[it.id].km)) : ''}${rec[it.id].date ? ' on ' + esc(new Date(rec[it.id].date).toLocaleDateString()) : ''}` : ''}</div>
+        <div class="small" style="margin-top:4px"><span class="pill ${st.key === 'due' ? 'st-confirmed' : st.key === 'soon' ? 'st-suspected' : 'st-fixed'}">${esc(st.label.split(',')[0])}</span> <span class="muted">${esc(st.label.split(', ').slice(1).join(', '))}</span></div></div>
+      <div class="row" style="gap:6px;flex-wrap:nowrap">${it.part ? `<button class="btn ghost sm" data-act="svc-part" data-p="${esc(it.part)}">Part</button>` : ''}<button class="btn sec sm" data-act="svc-done" data-id="${esc(it.id)}">Done today</button></div>
+    </div>`).join('')}</div>
+    <p class="muted small">"Done today" saves today's date and your current mileage. Update your mileage now and then so the reminders stay accurate.</p>`;
+}
+async function saveService(car, patch){
+  const service = Object.assign({}, car.service || {}, patch);
+  const { data, error } = await sb.from('cars').update({ service }).eq('id', car.id).select().single();
+  if (error) { toast(friendly(error), 'err'); return false; }
+  Object.assign(car, data); return true;
+}
 function renderReport(car){
   if (!hasMax()) { go('car/' + car.id); return upsell('Mechanic report is a Max feature', 'Max lets you print or share a clean report of your car and its diagnosis log to show a mechanic.', true); }
   const mine = diags.filter(d => d.car_id === car.id);
@@ -1430,6 +1521,7 @@ function renderHome(){
       <div class="ic">${carIcon(c)}</div>
       <div class="meta"><h3>${esc(c.nickname || carName(c))}</h3>
         <div class="muted small">${esc(c.nickname ? carName(c) : '')}${c.nickname && c.mileage_km != null ? ', ' : ''}${esc(fmtKm(c.mileage_km))}</div>
+        ${carUsable(c) && serviceSummary(c).due ? `<div class="small" style="margin-top:6px"><span class="pill st-confirmed">Service due</span> <span class="muted">${serviceSummary(c).due} item${serviceSummary(c).due === 1 ? '' : 's'}</span></div>` : ''}
         ${carUsable(c) ? carQuickActions(c) : '<div class="muted small" style="margin-top:8px">Locked on your plan. Tap to upgrade or delete it.</div>'}
       </div>
     </div>`).join('') + '</div>' : `
@@ -1494,6 +1586,16 @@ document.addEventListener('submit', ev => {
   else if (f.id === 'f-forgot') doForgot(f);
   else if (f.id === 'f-car') saveCar(f);
   else if (f.id === 'f-email' || f.id === 'f-pass' || f.id === 'f-delete') settingsSubmit(f);
+  else if (f.id === 'f-mileage') (async () => {
+    const r = route(), car = cars.find(c => c.id === r[1]); if (!car) return;
+    const v = parseInt(f.querySelector('#sv-km').value, 10);
+    if (!(v >= 0 && v < 3000000)) { toast('Enter a valid mileage', 'err'); return; }
+    busy(f, true);
+    const { data, error } = await sb.from('cars').update({ mileage_km: fromDisplay(v) }).eq('id', car.id).select().single();
+    busy(f, false);
+    if (error) { toast(friendly(error), 'err'); return; }
+    Object.assign(car, data); toast('Mileage updated'); render();
+  })();
   else if (f.id === 'f-prefs') (async () => {
     const p = { units: f.querySelector('#pf-units').value === 'mi' ? 'mi' : 'km', shop: f.querySelector('#pf-shop').value, news: f.querySelector('#pf-news').checked };
     busy(f, true);
@@ -1525,6 +1627,9 @@ $app.addEventListener('click', async ev => {
   else if (a === 'recalls' && car) loadRecalls(car);
   else if (a === 'hist-del') removeDiag(t.dataset.id);
   else if (a === 'export-data') exportData();
+  else if (a === 'feedback') { const helpful = t.dataset.v === '1'; const box = t.closest('.fb'); try { await sb.from('feedback').upsert({ ref: t.dataset.ref, helpful }, { onConflict: 'user_id,ref' }); } catch(e) {} if (box) box.innerHTML = `<h3>Thanks for telling us</h3><p class="muted small" style="margin:6px 0 0">${helpful ? 'Glad it helped.' : 'Sorry it missed. Try describing it in your own words, or ask a mechanic.'}</p>`; }
+  else if (a === 'svc-done' && car) { if (car.mileage_km == null) { toast('Add your current mileage first', 'info'); const k = document.getElementById('sv-km'); if (k) k.focus(); return; } if (await saveService(car, { [t.dataset.id]: { km: car.mileage_km, date: new Date().toISOString().slice(0, 10) } })) { toast('Saved'); render(); } }
+  else if (a === 'svc-part' && car) { const q = [car.year, car.make, String(car.model).replace(/\s*\(.*?\)/, '').split(' / ')[0], car.engine, t.dataset.p].filter(Boolean).join(' '); window.open('https://www.google.com/search?tbm=shop&q=' + encodeURIComponent(q), '_blank', 'noopener'); }
   else if (a === 'share-page') { const title = (document.querySelector('#app h1') || {}).textContent || 'CarScope'; const text = title + ' (CarScope)'; if (navigator.share) { try { await navigator.share({ title: text, text, url: location.href }); } catch(e) {} } else { try { await navigator.clipboard.writeText(text + ': ' + location.href); toast('Link copied'); } catch(e) { toast('Copy the address from your browser bar', 'info'); } } }
   else if (a === 'logout-all') { userLoggedOut = true; clearRt(); try { localStorage.removeItem('cs_was_in'); } catch(e) {} $sheet.innerHTML = ''; await sb.auth.signOut({ scope: 'global' }); session = null; cars = []; diags = []; tosOk = null; ui.authTab = 'login'; ui.authMsg = { text: "You've been logged out on all your devices.", kind: 'info' }; go(''); render(); }
   else if (a === 'hist-open') { const d = diags.find(x => x.id === t.dataset.id); if (d && d.source === 'note' && d.notes) lastDescribe = { carId: d.car_id, text: d.notes }; go(t.dataset.to); }
@@ -1568,7 +1673,9 @@ $app.addEventListener('click', async ev => {
   }
 });
 $app.addEventListener('change', async ev => {
-  const t = ev.target; if (t.dataset.act !== 'set-status') return;
+  const t = ev.target;
+  if (t.id === 'auth-lang' || t.id === 'pf-lang') { if (t.id === 'pf-lang' && session) { try { await sb.auth.updateUser({ data: { prefs: Object.assign(prefs(), { lang: t.value }) } }); } catch(e) {} } i18nSetLang(t.value); return; }
+  if (t.dataset.act !== 'set-status') return;
   const d = diags.find(x => x.id === t.dataset.id); if (!d) return;
   const { data, error } = await sb.from('diagnoses').update({ status: t.value }).eq('id', d.id).select().single();
   if (error) { toast(friendly(error), 'err'); t.value = d.status; return; }
