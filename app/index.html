@@ -29,7 +29,7 @@ p.lead{color:var(--muted);margin:0 0 20px;font-size:17px}
 .muted{color:var(--muted)}
 .small{font-size:14px}
 .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin:12px 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:980px;padding:11px 20px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;transition:opacity .15s,transform .1s;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:11px 20px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;transition:opacity .15s,transform .1s;text-align:center}
 .btn:active{transform:scale(.98)}
 .btn[disabled]{opacity:.5;cursor:default}
 .btn.sec{background:var(--accent-soft);color:var(--accent)}
@@ -56,7 +56,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 .seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:980px;letter-spacing:.01em;white-space:nowrap}
 .sev3{background:var(--bad-soft);color:var(--bad)}.sev2{background:var(--warn-soft);color:var(--warn)}.sev1{background:var(--good-soft);color:var(--good)}
-.st-confirmed{background:var(--bad-soft);color:var(--bad)}.st-suspected{background:var(--warn-soft);color:var(--warn)}.st-ruled_out{background:var(--line);color:var(--muted)}.st-fixed{background:var(--good-soft);color:var(--good)}
+.st-confirmed{background:var(--bad-soft);color:var(--bad)}.st-suspected{background:var(--warn-soft);color:var(--warn)}.st-ruled_out{background:var(--line);color:var(--muted)}.st-checked{background:var(--accent-soft);color:var(--accent)}.st-fixed{background:var(--good-soft);color:var(--good)}
 .carcard{display:flex;align-items:center;gap:14px;cursor:pointer}
 .carcard .ic{width:48px;height:48px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:20px;font-weight:700;flex:none}
 .carcard .meta{flex:1;min-width:0}
@@ -70,7 +70,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 ul.clean,ol.clean{margin:0;padding-left:20px}
 ul.clean li,ol.clean li{margin:4px 0}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:980px;padding:7px 13px;font-size:14px;cursor:pointer}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 13px;font-size:14px;cursor:pointer}
 .chip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .tile{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;cursor:pointer;border:0;text-align:left}
@@ -134,13 +134,16 @@ textarea{resize:vertical;min-height:110px;line-height:1.45}.note{font-style:ital
 .tabs a svg{width:24px;height:24px}.tabs a.on{color:var(--accent)}
 body.has-tabs .wrap{padding-bottom:110px}
 @media (min-width:760px){.tabs{position:sticky;top:52px;bottom:auto;left:auto;right:auto;justify-content:center;gap:6px;padding:8px 0;border-top:0;border-bottom:1px solid var(--line)}.tabs a{flex-direction:row;font-size:14px;gap:6px;padding:6px 14px;min-width:0}.tabs a svg{width:18px;height:18px}.tabs a.on{background:var(--accent-soft)}body.has-tabs .wrap{padding-bottom:60px}}
-.qa{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.qa-b{border:1px solid var(--line);background:var(--bg);border-radius:980px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer}
+.qa{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.qa-b{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer}
 .home-car{align-items:flex-start}.home-car .chev{display:none}
 .lock{font-size:11px;font-weight:700;background:var(--accent);color:#fff;border-radius:980px;padding:2px 7px;margin-left:4px}
 .hist{cursor:pointer}
 .card.locked{text-align:center;border:1px dashed var(--line);background:var(--bg)}.is-locked{opacity:.6}
 .x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px}
-@media (min-width:1000px){.wrap,header.top .in{max-width:1180px !important;padding-left:40px !important;padding-right:40px !important}h1{font-size:44px;letter-spacing:-.02em}.lead{font-size:19px;max-width:680px}.cargrid,.wpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px;align-items:start}.cargrid>.card,.wpgrid>.card{margin:0}.cargrid{margin-bottom:16px}.tiles{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.tile{padding:24px}.btn.block{max-width:440px;display:flex;justify-content:center;margin-left:auto;margin-right:auto}.narrow{max-width:520px;margin-left:auto;margin-right:auto}#app:has(#f-pass),#app:has(#f-car),#app:has(#f-login),#app:has(#f-signup),#app:has(#f-forgot),#app:has(#f-newpw),#app:has(#tos-accept),#app:has(#f-describe){max-width:680px;margin:0 auto}}
+@media (min-width:1000px){.wrap,header.top .in{max-width:1180px !important;padding-left:40px !important;padding-right:40px !important}h1{font-size:44px;letter-spacing:-.02em}.lead{font-size:19px;max-width:680px}.cargrid,.wpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px;align-items:start}.cargrid>.card,.wpgrid>.card{margin:0}.cargrid{margin-bottom:16px}.tiles{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.tile{padding:24px}.btn.block{max-width:440px;display:flex;justify-content:center;margin-left:auto;margin-right:auto}.narrow{max-width:520px;margin-left:auto;margin-right:auto}#app:has(#f-pass),#app:has(#f-car),#app:has(#f-login),#app:has(#f-signup),#app:has(#f-forgot),#app:has(#f-newpw),#app:has(#tos-accept),#app:has(#f-describe){max-width:900px;margin:0 auto}}
+.perks{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}.perks li{padding-left:28px;position:relative;color:var(--muted)}.perks li:before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:5px;background:var(--accent-soft)}.perks li:after{content:"";position:absolute;left:6px;top:7px;width:5px;height:8px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.switch{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:8px;text-align:center;font-size:14px}
+@media (min-width:1000px){#app:has(.authgrid){max-width:1180px !important}.authgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:center;min-height:calc(100vh - 160px)}.authgrid .hero h1{font-size:52px;line-height:1.08}.authgrid .authcard{padding:32px}}
 </style>
 </head>
 <body>
@@ -150,6 +153,7 @@ body.has-tabs .wrap{padding-bottom:110px}
   <span class="who" id="who"></span>
   <a class="hidden" id="settings-link" href="#/settings" aria-hidden="true" tabindex="-1"></a>
   <button class="btn ghost sm hidden" id="logout-btn" type="button">Log out</button>
+  <span class="row hidden" id="auth-btns" style="gap:8px"><a class="btn ghost sm" href="#/login" id="hdr-login">Log in</a><a class="btn sm" href="#/signup" id="hdr-signup">Sign up</a></span>
 </div></header>
 <nav class="tabs hidden" id="tabs" aria-label="Main">
   <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Diagnose</span></a>
@@ -174,13 +178,14 @@ const $app = document.getElementById('app');
 const $sheet = document.getElementById('sheet');
 let sb = null, session = null, cars = [], diags = [], loaded = false, recovering = false;
 const ui = { authTab: /^#\/signup/.test(location.hash) ? 'signup' : 'login', open:{}, authMsg:null };
+window.addEventListener('hashchange', () => { if (session) return; const w = /^#\/signup/.test(location.hash) ? 'signup' : /^#\/login/.test(location.hash) ? 'login' : null; if (w && ui.authTab !== w) { ui.authTab = w; ui.authMsg = null; renderAuth(); } });
 
 /* ---------- helpers ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const modelById = id => MODELS.find(m => m.id === id);
 const MAKES = [...new Set(MODELS.map(m => m.make))].sort();
 const sevLabel = s => s === 3 ? 'High risk' : s === 2 ? 'Medium risk' : 'Low risk';
-const STATUS = {suspected:'Maybe', confirmed:'Found it', ruled_out:'Ruled out', fixed:'Fixed'};
+const STATUS = {checked:'Looked into', suspected:'Maybe', confirmed:'Found it', ruled_out:'Ruled out', fixed:'Fixed'};
 const fmtKm = n => n == null ? '' : Number(n).toLocaleString() + ' km';
 const carName = c => [c.year, c.make, c.model].filter(Boolean).join(' ');
 const carIcon = c => esc(((c.make||'?')[0] || '?').toUpperCase());
@@ -263,6 +268,7 @@ function render(){
   who.textContent = session && !recovering ? (uname ? '@' + uname : '') : '';
   lo.classList.toggle('hidden', !session || recovering || tosOk === false);
   document.getElementById('logout-btn').classList.toggle('hidden', !session || recovering);
+  document.getElementById('auth-btns').classList.toggle('hidden', !!session || recovering);
   if (recovering) return renderRecovery();
   if (!session) { drawTabs(); if (/^#\/signup/.test(location.hash) && ui.authTab !== 'signup') { ui.authTab = 'signup'; ui.authMsg = null; } return renderAuth(); }
   if (!loaded || tosOk === null) { $app.innerHTML = '<div class="loading">Loading your garage…</div>'; return; }
@@ -291,13 +297,14 @@ function render(){
 /* ---------- auth ---------- */
 function renderAuth(){
   const t = ui.authTab, m = ui.authMsg;
-  $app.innerHTML = `
+  $app.innerHTML = `<div class="authgrid">
   <section class="hero">
     <h1>Know your car's weak spots before they cost you.</h1>
     <p class="lead">Enter your car, see the problems it's known for, check them in minutes, and find the exact part.</p>
-    
+    <ul class="perks"><li>Known weak points for 39 popular models</li><li>Easy checks you can do yourself</li><li>The exact part name, with links to find it</li></ul>
   </section>
-  <div class="card">
+  <div class="card authcard">
+    ${t !== 'forgot' ? `<h2 style="margin:0 0 4px">${t === 'signup' ? 'Create your free account' : 'Log in to CarProbe'}</h2><p class="muted small" style="margin:0 0 14px">${t === 'signup' ? 'Takes 30 seconds. No card needed.' : 'Welcome back.'}</p>` : ''}
     ${t === 'forgot' ? '' : `<div class="seg"><button type="button" data-act="tab" data-v="login" class="${t==='login'?'on':''}">Log in</button><button type="button" data-act="tab" data-v="signup" class="${t==='signup'?'on':''}">Create account</button></div>`}
     ${m ? `<div class="msg ${m.kind}">${esc(m.text)}</div>` : ''}
     ${storageWarning()}
@@ -308,6 +315,7 @@ function renderAuth(){
         <label for="l-pw">Password</label><input id="l-pw" type="password" autocomplete="current-password" required>
         <button class="btn block" style="margin-top:18px" type="submit">Log in</button>
         <div style="text-align:center;margin-top:10px"><button type="button" class="btn ghost sm" data-act="tab" data-v="forgot">Forgot password?</button></div>
+        <div class="switch"><span class="muted">New to CarProbe?</span><button type="button" class="btn sec block" data-act="tab" data-v="signup">Create a free account</button></div>
       </form>` : t === 'signup' ? `
       <form id="f-signup" novalidate>
         <label for="s-user">Username</label><input id="s-user" autocomplete="username" maxlength="20" placeholder="e.g. ahmed_92" required>
@@ -318,6 +326,7 @@ function renderAuth(){
         <ul class="rules" id="s-pw-rules" aria-live="polite"></ul>
         <label class="check"><input type="checkbox" id="s-tos"> I agree to the <a href="${TERMS_URL}" target="_blank" rel="noopener">Terms of Service</a></label>
         <button class="btn block" style="margin-top:8px" type="submit">Create account</button>
+        <div class="switch"><span class="muted">Already have an account?</span><button type="button" class="btn sec block" data-act="tab" data-v="login">Log in</button></div>
       </form>` : `
       <h2 style="margin-top:6px">Reset your password</h2>
       <form id="f-forgot" novalidate>
@@ -695,7 +704,7 @@ function wpCard(w, car){
 /* ---------- dig deeper ---------- */
 function renderDeeper(car, groupId, symId){
   const base = 'car/' + car.id + '/deeper';
-  if (symId && SYMPTOMS[symId]) return renderSymptom(car, SYMPTOMS[symId]);
+  if (symId && SYMPTOMS[symId]) { logCheck(car, 'symptom', 'sym:' + symId, SYMPTOMS[symId].t); return renderSymptom(car, SYMPTOMS[symId]); }
   const g = SYMPTOM_GROUPS.find(x => x.id === groupId);
   if (!g) {
     $app.innerHTML = `<button class="back" data-act="nav" data-to="car/${esc(car.id)}">‹ ${esc(car.nickname || carName(car))}</button>
@@ -821,7 +830,9 @@ function renderDescribe(car){
 }
 function showDescribeResults(car, text){
   const out = document.getElementById('d-out'); if (!out) return;
+  const isNew = !(lastDescribe.carId === car.id && lastDescribe.text === text && document.getElementById('d-out').innerHTML);
   lastDescribe = { carId: car.id, text };
+  if (isNew) logCheck(car, 'note', descRef(text), 'You described: ' + (text.length > 60 ? text.slice(0, 60).trim() + '…' : text), text);
   const { sym, wps } = matchDescription(text, car);
   const base = 'car/' + car.id + '/deeper';
   const m = car.model_id ? modelById(car.model_id) : null;
@@ -835,12 +846,33 @@ function showDescribeResults(car, text){
 async function saveNote(car, btn){
   const text = (document.getElementById('d-text') || {}).value?.trim() || lastDescribe.text;
   if (!text) return toast('Write what is happening first.', 'err');
-  if (!canSaveDiag(null, 'suspected', 'note')) return upsellDiag();
+  const ex = diags.find(d => d.car_id === car.id && d.source === 'note' && d.ref_id === descRef(text));
+  if (!canSaveDiag(ex || null, 'suspected', 'note')) return upsellDiag();
   btn.disabled = true;
-  const row = { car_id: car.id, source: 'note', ref_id: 'note:' + Date.now(), title: 'Your description', status: 'suspected', notes: text.slice(0, 2000) };
-  const { data, error } = await sb.from('diagnoses').insert(row).select().single();
-  if (error) { btn.disabled = false; return toast(friendly(error), 'err'); }
-  diags.unshift(data); btn.textContent = '✓ Saved to your log'; toast('Saved to your diagnosis log');
+  const title = 'Your description: ' + (text.length > 60 ? text.slice(0, 60).trim() + '…' : text);
+  const res = ex
+    ? await sb.from('diagnoses').update({ status: 'suspected', title, notes: text.slice(0, 2000) }).eq('id', ex.id).select().single()
+    : await sb.from('diagnoses').insert({ car_id: car.id, source: 'note', ref_id: descRef(text), title, status: 'suspected', notes: text.slice(0, 2000) }).select().single();
+  if (res.error) { btn.disabled = false; return toast(friendly(res.error), 'err'); }
+  if (ex) { Object.assign(ex, res.data); diags.splice(diags.indexOf(ex), 1); diags.unshift(ex); } else diags.unshift(res.data); btn.textContent = '✓ Saved to your log'; toast('Saved to your diagnosis log');
+}
+
+/* ---------- automatic history: every check is logged ---------- */
+function descRef(text){ let h = 0; for (const ch of text.trim().toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) | 0; return 'desc:' + (h >>> 0).toString(36); }
+async function logCheck(car, source, ref, title, notes){
+  if (!carUsable(car)) return;
+  try {
+    const ex = diags.find(d => d.car_id === car.id && d.source === source && d.ref_id === ref);
+    if (ex) {
+      if (ex.status !== 'checked') return;
+      const { data, error } = await sb.from('diagnoses').update({ title: title.slice(0, 160) }).eq('id', ex.id).select().single();
+      if (!error && data) { Object.assign(ex, data); diags.splice(diags.indexOf(ex), 1); diags.unshift(ex); }
+      return;
+    }
+    const row = { car_id: car.id, source, ref_id: ref, title: title.slice(0, 160), status: 'checked', notes: notes ? notes.slice(0, 2000) : null };
+    const { data, error } = await sb.from('diagnoses').insert(row).select().single();
+    if (!error && data) diags.unshift(data);
+  } catch(e) {}
 }
 
 /* ---------- diagnosis + parts ---------- */
@@ -1101,7 +1133,7 @@ async function loadPlan(){
 }
 const hasPro = () => PLAN_RANK[myPlan] >= 1;
 const hasMax = () => myPlan === 'max';
-const countsAsDiag = d => d.source === 'note' || ['confirmed', 'suspected', 'fixed'].includes(d.status);
+const countsAsDiag = d => d.status !== 'checked' && (d.source === 'note' || ['confirmed', 'suspected', 'fixed'].includes(d.status));
 const diagsUsed = () => diags.filter(countsAsDiag).length;
 function canSaveDiag(existing, status, source){
   if (hasPro()) return true;
@@ -1187,7 +1219,9 @@ function addCarButton(){
 function histRow(d){
   const car = cars.find(c => c.id === d.car_id);
   const when = d.updated_at ? new Date(d.updated_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
-  return `<div class="diag hist" data-act="nav" data-to="car/${esc(d.car_id)}" role="button" tabindex="0">
+  const sid = d.source === 'symptom' ? String(d.ref_id || '').replace(/^sym:/, '').split(':')[0] : '';
+  const to = sid && SYMPTOMS[sid] ? `car/${d.car_id}/deeper/${SYMPTOMS[sid].group}/${sid}` : d.source === 'note' ? `car/${d.car_id}/describe` : `car/${d.car_id}`;
+  return `<div class="diag hist" data-act="hist-open" data-id="${esc(d.id)}" data-to="${esc(to)}" role="button" tabindex="0">
     <div class="t"><div style="font-weight:600">${esc(d.title)}</div>
       <div class="muted small">${esc(car ? (car.nickname || carName(car)) : 'Deleted car')}${when ? ' · ' + esc(when) : ''}${d.part ? ' · Part: ' + esc(d.part) : ''}</div>
       ${d.notes ? `<div class="muted small note">"${esc(d.notes.length > 120 ? d.notes.slice(0, 120) + '…' : d.notes)}"</div>` : ''}</div>
@@ -1195,7 +1229,7 @@ function histRow(d){
 }
 let histFilter = 'all';
 function renderHistory(){
-  const FILTERS = [['all', 'All'], ['confirmed', 'Found it'], ['suspected', 'Maybe'], ['fixed', 'Fixed'], ['ruled_out', 'Ruled out']];
+  const FILTERS = [['all', 'All'], ['checked', 'Looked into'], ['confirmed', 'Found it'], ['suspected', 'Maybe'], ['fixed', 'Fixed'], ['ruled_out', 'Ruled out']];
   const list = diags.filter(d => histFilter === 'all' || d.status === histFilter);
   const byCar = {};
   list.forEach(d => { (byCar[d.car_id] = byCar[d.car_id] || []).push(d); });
@@ -1247,6 +1281,7 @@ $app.addEventListener('click', async ev => {
   if (a === 'tab') { ui.authTab = t.dataset.v; ui.authMsg = null; renderAuth(); }
   else if (a === 'google') { t.disabled = true; const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: SITE_URL } }); if (error) { t.disabled = false; setAuthMsg(/not enabled|unsupported provider/i.test(error.message || '') ? 'Google sign-in is not available yet. Please use your username or email.' : friendly(error), 'err'); } }
   else if (a === 'open-car') go('car/' + t.dataset.id);
+  else if (a === 'hist-open') { const d = diags.find(x => x.id === t.dataset.id); if (d && d.source === 'note' && d.notes) lastDescribe = { carId: d.car_id, text: d.notes }; go(t.dataset.to); }
   else if (a === 'add-car') { if (cars.length >= CAR_LIMIT[myPlan]) upsellCar(); else go('add'); }
   else if (a === 'edit-car') go('edit/' + t.dataset.id);
   else if (a === 'home') go('');
