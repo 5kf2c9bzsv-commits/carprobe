@@ -77,7 +77,7 @@ function fmtPrice(amount, cur){
 function saving(m, y){ return Math.round((1 - y / (m * 12)) * 100); }
 const PLAN_INFO = {
   free: { name: 'Free', features: ['1 car', '2 saved diagnoses', 'Known weak points and quick checks', 'Basic symptom guide'] },
-  pro:  { name: 'Pro', features: ['Up to 3 cars', 'Unlimited diagnoses', 'Describe problems in your own words', 'Part finder with all shop links', 'Exact genuine parts by VIN', 'Full diagnosis log'] },
+  pro:  { name: 'Pro', features: ['Up to 5 cars', 'Unlimited diagnoses', 'Describe problems in your own words', 'Part finder with all shop links', 'Exact genuine parts by VIN', 'Full diagnosis log'] },
   max:  { name: 'Max', features: ['Everything in Pro', 'Unlimited cars', 'Mechanic report you can print or share', 'Priority support', 'AI diagnosis in your own words (coming soon)', 'Part price alerts (coming soon)', 'Share cars with family (coming soon)'] },
   pass: { name: '30-day pass', features: ['All Pro features for 30 days', '1 car', 'No subscription, no auto-renew', 'For when you have one problem to fix'] }
 };

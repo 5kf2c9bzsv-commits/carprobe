@@ -133,7 +133,7 @@ textarea{resize:vertical;min-height:110px;line-height:1.45}.note{font-style:ital
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:500;color:var(--muted);text-decoration:none;padding:4px 14px;border-radius:10px;min-width:64px}
 .tabs a svg{width:24px;height:24px}.tabs a.on{color:var(--accent)}
 body.has-tabs .wrap{padding-bottom:110px}
-@media (min-width:760px){.tabs{top:0;bottom:auto;left:50%;right:auto;transform:translateX(-50%);background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:9px 0;gap:4px;z-index:11}.tabs a{flex-direction:row;font-size:14px;gap:6px;padding:6px 12px}.tabs a svg{width:18px;height:18px}}
+@media (min-width:760px){.tabs{position:sticky;top:52px;bottom:auto;left:auto;right:auto;justify-content:center;gap:6px;padding:8px 0;border-top:0;border-bottom:1px solid var(--line)}.tabs a{flex-direction:row;font-size:14px;gap:6px;padding:6px 14px;min-width:0}.tabs a svg{width:18px;height:18px}.tabs a.on{background:var(--accent-soft)}body.has-tabs .wrap{padding-bottom:60px}}
 .qa{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.qa-b{border:1px solid var(--line);background:var(--bg);border-radius:980px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer}
 .home-car{align-items:flex-start}.home-car .chev{display:none}
 .lock{font-size:11px;font-weight:700;background:var(--accent);color:#fff;border-radius:980px;padding:2px 7px;margin-left:4px}
@@ -201,11 +201,30 @@ function friendly(err){
 function wpYearFit(w, car){ if (!car.year || !w.y) return true; return car.year >= w.y[0] - 1 && car.year <= w.y[1] + 1; }
 function latestDiag(carId, source, refId){ return diags.find(d => d.car_id === carId && d.source === source && d.ref_id === refId); }
 
+/* ---------- login storage: localStorage, with cookie backup ---------- */
+let storageOk = true;
+function testStorage(){ try { localStorage.setItem('cp_t', '1'); const ok = localStorage.getItem('cp_t') === '1'; localStorage.removeItem('cp_t'); return ok; } catch(e) { return false; } }
+const COOKIE_MAX = 60 * 60 * 24 * 30;
+function cookieGet(k){ try { const parts = document.cookie.split('; ').filter(x => x.startsWith(k + '_')); if (!parts.length) return null; parts.sort(); return decodeURIComponent(parts.map(p => p.slice(p.indexOf('=') + 1)).join('')) || null; } catch(e) { return null; } }
+function cookieSet(k, v){ try { cookieDel(k); const s = encodeURIComponent(v), n = Math.ceil(s.length / 3500); for (let i = 0; i < n; i++) document.cookie = `${k}_${String(i).padStart(2, '0')}=${s.slice(i * 3500, (i + 1) * 3500)}; Max-Age=${COOKIE_MAX}; Path=/carprobe/; SameSite=Lax; Secure`; } catch(e) {} }
+function cookieDel(k){ try { document.cookie.split('; ').filter(x => x.startsWith(k + '_')).forEach(x => { document.cookie = x.split('=')[0] + '=; Max-Age=0; Path=/carprobe/; SameSite=Lax; Secure'; }); } catch(e) {} }
+const memStore = {};
+const authStorage = {
+  getItem: k => { let v = null; try { v = localStorage.getItem(k); } catch(e) {} return v ?? cookieGet(k) ?? memStore[k] ?? null; },
+  setItem: (k, v) => { memStore[k] = v; try { localStorage.setItem(k, v); } catch(e) {} cookieSet(k, v); },
+  removeItem: k => { delete memStore[k]; try { localStorage.removeItem(k); } catch(e) {} cookieDel(k); }
+};
+function storageWarning(){
+  if (storageOk && navigator.cookieEnabled !== false) return '';
+  return `<div class="msg warn small" style="margin-top:12px"><b>Your browser is blocking this site from saving data</b>, so you'll be logged out every time you reload. Turn off private browsing, or allow cookies and site data for this site (in Safari: Settings → Safari → turn off "Block All Cookies").</div>`;
+}
+
 /* ---------- boot ---------- */
 async function boot(){
   for (const src of CDNS) { try { await loadScript(src); if (window.supabase) break; } catch(e){} }
   if (!window.supabase) { $app.innerHTML = `<div class="card empty"><h2>Can't connect</h2><p class="muted">CarProbe couldn't load. Check your internet connection and refresh the page.</p><button class="btn" onclick="location.reload()">Try again</button></div>`; return; }
-  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, storageKey: 'carprobe-auth' } });
+  storageOk = testStorage();
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, storageKey: 'carprobe-auth', storage: authStorage } });
   sb.auth.onAuthStateChange((event, s) => {
     if (event === 'PASSWORD_RECOVERY') { recovering = true; session = s; render(); return; }
     const was = session && session.user && session.user.id;
@@ -280,6 +299,7 @@ function renderAuth(){
   <div class="card">
     ${t === 'forgot' ? '' : `<div class="seg"><button type="button" data-act="tab" data-v="login" class="${t==='login'?'on':''}">Log in</button><button type="button" data-act="tab" data-v="signup" class="${t==='signup'?'on':''}">Create account</button></div>`}
     ${m ? `<div class="msg ${m.kind}">${esc(m.text)}</div>` : ''}
+    ${storageWarning()}
     ${GOOGLE_ENABLED && t !== 'forgot' ? `<button type="button" class="btn gbtn block" data-act="google"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-10l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg> Continue with Google</button><div class="or"><span>or</span></div>` : ''}
     ${t === 'login' ? `
       <form id="f-login" novalidate>
@@ -1056,7 +1076,7 @@ async function settingsSubmit(f){
 
 /* ---------- plans & limits ---------- */
 let myPlan = 'free', pricePeriod = 'monthly';
-const CAR_LIMIT = { free: 1, pass: 1, pro: 3, max: Infinity };
+const CAR_LIMIT = { free: 1, pass: 1, pro: 5, max: Infinity };
 const PLAN_RANK = { free: 0, pass: 1, pro: 1, max: 2 };
 function usableCarIds(){
   const lim = CAR_LIMIT[myPlan];
@@ -1093,7 +1113,7 @@ function upsell(title, text, needMax){
     else if (t.dataset.act === 'close-sheet' && (t === ev.target || t.classList.contains('x') || t.tagName === 'BUTTON')) { $sheet.innerHTML = ''; $sheet.onclick = null; } };
 }
 const upsellDiag = () => upsell("You've used your 2 free diagnoses", 'Upgrade to Pro for unlimited diagnoses, the part finder, describing problems in your own words and more.');
-const upsellCar = () => upsell(myPlan === 'pro' ? "You've reached 3 cars" : 'Your plan includes 1 car', myPlan === 'pro' ? 'Max gives you unlimited cars.' : 'Upgrade to Pro for up to 3 cars, or Max for unlimited cars.', myPlan === 'pro');
+const upsellCar = () => upsell(myPlan === 'pro' ? "You've reached 5 cars" : 'Your plan includes 1 car', myPlan === 'pro' ? 'Max gives you unlimited cars.' : 'Upgrade to Pro for up to 5 cars, or Max for unlimited cars.', myPlan === 'pro');
 function planBanner(){
   if (hasPro()) return `<p class="muted small" style="margin:-6px 0 14px">Plan: <b>${esc(PLAN_INFO[myPlan].name)}</b></p>`;
   const used = Math.min(diagsUsed(), 2);
@@ -1132,6 +1152,7 @@ function renderHome(){
   $app.innerHTML = `
   <h1>Diagnose</h1>
   <p class="lead">${cars.length ? "Pick your car and find out what's wrong." : "Add your car and we'll show you what it's known for."}</p>
+  ${storageWarning()}
   ${planBanner()}
   ${cars.length ? cars.map(c => `
     <div class="card carcard home-car ${carUsable(c) ? '' : 'is-locked'}" data-act="open-car" data-id="${esc(c.id)}" role="button" tabindex="0">
