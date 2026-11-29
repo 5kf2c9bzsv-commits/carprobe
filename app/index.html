@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CarProbe: Find what's wrong with your car</title>
+<title>CarScope: Find what's wrong with your car</title>
 <meta name="description" content="Enter your car, see its known weak points, check them in minutes and find the right part.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231d1d1f'/%3E%3Cg transform='translate%281.4,-3%29'%3E%3Cpath d='M13.5 27.5H19.5V23.3H34.7V27.5H40.7L44.3 31.6H49.4V42.6H44.3L40.7 46.6H19.5L15.5 42.6H11.8V31.6H13.5Z' fill='none' stroke='%23ff9f0a' stroke-width='3.4' stroke-linejoin='round'/%3E%3Cpolyline points='17,36.5 24,36.5 27.4,31.5 31,42 34.3,36.5 41.6,36.5' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E"><link rel="apple-touch-icon" href="../logo.svg">
@@ -155,7 +155,7 @@ body.has-tabs .wrap{padding-bottom:110px}
 </head>
 <body>
 <header class="top"><div class="in">
-  <a class="brand" href="#/"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:26px;height:26px"><rect width="64" height="64" rx="15" fill="#1d1d1f"/><g transform="translate(1.4,-3)"><path d="M13.5 27.5H19.5V23.3H34.7V27.5H40.7L44.3 31.6H49.4V42.6H44.3L40.7 46.6H19.5L15.5 42.6H11.8V31.6H13.5Z" fill="none" stroke="#ff9f0a" stroke-width="3.4" stroke-linejoin="round"/><polyline points="17,36.5 24,36.5 27.4,31.5 31,42 34.3,36.5 41.6,36.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>CarProbe</a>
+  <a class="brand" href="#/"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:26px;height:26px"><rect width="64" height="64" rx="15" fill="#1d1d1f"/><g transform="translate(1.4,-3)"><path d="M13.5 27.5H19.5V23.3H34.7V27.5H40.7L44.3 31.6H49.4V42.6H44.3L40.7 46.6H19.5L15.5 42.6H11.8V31.6H13.5Z" fill="none" stroke="#ff9f0a" stroke-width="3.4" stroke-linejoin="round"/><polyline points="17,36.5 24,36.5 27.4,31.5 31,42 34.3,36.5 41.6,36.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>CarScope</a>
   <div class="spacer"></div>
   <span class="who" id="who"></span>
   <a class="hidden" id="settings-link" href="#/settings" aria-hidden="true" tabindex="-1"></a>
@@ -231,9 +231,10 @@ function latestDiag(carId, source, refId){ return diags.find(d => d.car_id === c
 let storageOk = true;
 function testStorage(){ try { localStorage.setItem('cp_t', '1'); const ok = localStorage.getItem('cp_t') === '1'; localStorage.removeItem('cp_t'); return ok; } catch(e) { return false; } }
 const COOKIE_MAX = 60 * 60 * 24 * 30;
+const COOKIE_PATH = location.pathname.replace(/app\/?.*$/, '') || '/';
 function cookieGet(k){ try { const parts = document.cookie.split('; ').filter(x => x.startsWith(k + '_')); if (!parts.length) return null; parts.sort(); return decodeURIComponent(parts.map(p => p.slice(p.indexOf('=') + 1)).join('')) || null; } catch(e) { return null; } }
-function cookieSet(k, v){ try { cookieDel(k); const s = encodeURIComponent(v), n = Math.ceil(s.length / 3500); for (let i = 0; i < n; i++) document.cookie = `${k}_${String(i).padStart(2, '0')}=${s.slice(i * 3500, (i + 1) * 3500)}; Max-Age=${COOKIE_MAX}; Path=/carprobe/; SameSite=Lax; Secure`; } catch(e) {} }
-function cookieDel(k){ try { document.cookie.split('; ').filter(x => x.startsWith(k + '_')).forEach(x => { document.cookie = x.split('=')[0] + '=; Max-Age=0; Path=/carprobe/; SameSite=Lax; Secure'; }); } catch(e) {} }
+function cookieSet(k, v){ try { cookieDel(k); const s = encodeURIComponent(v), n = Math.ceil(s.length / 3500); for (let i = 0; i < n; i++) document.cookie = `${k}_${String(i).padStart(2, '0')}=${s.slice(i * 3500, (i + 1) * 3500)}; Max-Age=${COOKIE_MAX}; Path=${COOKIE_PATH}; SameSite=Lax; Secure`; } catch(e) {} }
+function cookieDel(k){ try { document.cookie.split('; ').filter(x => x.startsWith(k + '_')).forEach(x => { document.cookie = x.split('=')[0] + '=; Max-Age=0; Path=' + COOKIE_PATH + '; SameSite=Lax; Secure'; }); } catch(e) {} }
 const memStore = {};
 const authStorage = {
   getItem: k => { let v = null; try { v = localStorage.getItem(k); } catch(e) {} return v ?? cookieGet(k) ?? memStore[k] ?? null; },
@@ -248,7 +249,7 @@ function storageWarning(){
 /* ---------- boot ---------- */
 async function boot(){
   for (const src of CDNS) { try { await loadScript(src); if (window.supabase) break; } catch(e){} }
-  if (!window.supabase) { $app.innerHTML = `<div class="card empty"><h2>Can't connect</h2><p class="muted">CarProbe couldn't load. Check your internet connection and refresh the page.</p><button class="btn" onclick="location.reload()">Try again</button></div>`; return; }
+  if (!window.supabase) { $app.innerHTML = `<div class="card empty"><h2>Can't connect</h2><p class="muted">CarScope couldn't load. Check your internet connection and refresh the page.</p><button class="btn" onclick="location.reload()">Try again</button></div>`; return; }
   storageOk = testStorage();
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, storageKey: 'carprobe-auth', storage: authStorage } });
   sb.auth.onAuthStateChange((event, s) => {
@@ -324,7 +325,7 @@ function renderAuth(){
     <ul class="perks"><li>Known weak points for 39 popular models</li><li>Easy checks you can do yourself</li><li>The exact part name, with links to find it</li></ul>
   </section>
   <div class="card authcard">
-    ${t !== 'forgot' ? `<h2 style="margin:0 0 4px">${t === 'signup' ? 'Create your free account' : 'Log in to CarProbe'}</h2><p class="muted small" style="margin:0 0 14px">${t === 'signup' ? 'Takes 30 seconds. No card needed.' : 'Welcome back.'}</p>` : ''}
+    ${t !== 'forgot' ? `<h2 style="margin:0 0 4px">${t === 'signup' ? 'Create your free account' : 'Log in to CarScope'}</h2><p class="muted small" style="margin:0 0 14px">${t === 'signup' ? 'Takes 30 seconds. No card needed.' : 'Welcome back.'}</p>` : ''}
     ${t === 'forgot' ? '' : `<div class="seg"><button type="button" data-act="tab" data-v="login" class="${t==='login'?'on':''}">Log in</button><button type="button" data-act="tab" data-v="signup" class="${t==='signup'?'on':''}">Create account</button></div>`}
     ${m ? `<div class="msg ${m.kind}">${esc(m.text)}</div>` : ''}
     ${storageWarning()}
@@ -335,7 +336,7 @@ function renderAuth(){
         <label for="l-pw">Password</label><input id="l-pw" type="password" autocomplete="current-password" required>
         <button class="btn block" style="margin-top:18px" type="submit">Log in</button>
         <div style="text-align:center;margin-top:10px"><button type="button" class="btn ghost sm" data-act="tab" data-v="forgot">Forgot password?</button></div>
-        <div class="switch"><span class="muted">New to CarProbe?</span><button type="button" class="btn sec block" data-act="tab" data-v="signup">Create a free account</button></div>
+        <div class="switch"><span class="muted">New to CarScope?</span><button type="button" class="btn sec block" data-act="tab" data-v="signup">Create a free account</button></div>
       </form>` : t === 'signup' ? `
       <form id="f-signup" novalidate>
         <label for="s-user">Username</label><input id="s-user" autocomplete="username" maxlength="20" placeholder="e.g. ahmed_92" required>
@@ -355,7 +356,7 @@ function renderAuth(){
         <div style="text-align:center;margin-top:10px"><button type="button" class="btn ghost sm" data-act="tab" data-v="login">Back to log in</button></div>
       </form>`}
   </div>
-  <p class="foot">CarProbe gives general guidance only. Always confirm a fault and part fitment with a qualified mechanic.</p>`;
+  <p class="foot">CarScope gives general guidance only. Always confirm a fault and part fitment with a qualified mechanic.</p>`;
   addPwToggles();
   wirePwRules('s-pw', 's-pw-rules', () => [(document.getElementById('s-user') || {}).value, ((document.getElementById('s-email') || {}).value || '').split('@')[0]]);
   const su = document.getElementById('s-user');
@@ -493,7 +494,7 @@ function renderGarage(){
     <p class="muted">We'll show the problems your model is known for and how to check each one.</p></div>`}
   ${addCarButton()}
   <div class="card prolink" data-act="nav" data-to="pro" role="button" tabindex="0" style="margin-top:20px"><div class="meta"><h3>Plans</h3><div class="muted small">See Pro and Max plans and prices for your country.</div></div><span class="chev">›</span></div>
-  <p class="foot">CarProbe gives general guidance only. Always confirm a fault and part fitment with a qualified mechanic.</p>`;
+  <p class="foot">CarScope gives general guidance only. Always confirm a fault and part fitment with a qualified mechanic.</p>`;
 }
 
 /* ---------- car form ---------- */
@@ -1071,13 +1072,13 @@ async function acceptTos(silent){
 }
 function renderTosGate(){
   $app.innerHTML = `<h1>Before you start</h1>
-    <p class="lead">Please read and accept the Terms of Service to use CarProbe.</p>
+    <p class="lead">Please read and accept the Terms of Service to use CarScope.</p>
     <div class="card">
       <ul class="clean" style="margin-bottom:6px">
-        <li>CarProbe gives general information only. It is not a mechanic and does not replace a professional inspection.</li>
+        <li>CarScope gives general information only. It is not a mechanic and does not replace a professional inspection.</li>
         <li>Information may be wrong for your specific car. Always confirm a fault with a qualified mechanic.</li>
         <li>We don't sell parts. Part links go to other websites. You must double-check that every part is correct for your exact car (using your VIN, the seller or a mechanic) before buying and before installing it. We are not responsible for wrong or faulty parts.</li>
-        <li>You use CarProbe and do any repair at your own risk.</li>
+        <li>You use CarScope and do any repair at your own risk.</li>
         <li>The free plan has limits. Prices for paid plans depend on your region, which is detected automatically and can't be changed.</li>
       </ul>
       <p style="margin:14px 0 0"><a href="${TERMS_URL}" target="_blank" rel="noopener">Read the full Terms of Service ↗</a></p>
@@ -1090,7 +1091,7 @@ function renderTosGate(){
   ok.addEventListener('click', async () => { ok.disabled = true; if (await acceptTos(false)) render(); else ok.disabled = false; });
   document.getElementById('tos-decline').addEventListener('click', async () => {
     await sb.auth.signOut(); session = null; cars = []; diags = []; tosOk = null; ui.authTab = 'login';
-    ui.authMsg = { text: "You need to accept the Terms of Service to use CarProbe. You can log in again any time to accept them.", kind: 'info' };
+    ui.authMsg = { text: "You need to accept the Terms of Service to use CarScope. You can log in again any time to accept them.", kind: 'info' };
     go(''); render();
   });
 }
@@ -1236,7 +1237,7 @@ function renderReport(car){
   $app.innerHTML = `<div class="noprint"><button class="back" data-act="nav" data-to="car/${esc(car.id)}">‹ Back</button></div>
     <div class="report">
       <h1>Mechanic report</h1>
-      <p class="muted">Prepared with CarProbe on ${esc(new Date().toLocaleDateString())}. General guidance only. Please inspect and confirm.</p>
+      <p class="muted">Prepared with CarScope on ${esc(new Date().toLocaleDateString())}. General guidance only. Please inspect and confirm.</p>
       <div class="card"><div class="kvrow"><span>Car</span><b>${esc(carName(car))}</b></div>${car.engine ? `<div class="kvrow"><span>Engine</span><b>${esc(car.engine)}</b></div>` : ''}${car.mileage_km != null ? `<div class="kvrow"><span>Mileage</span><b>${esc(fmtKm(car.mileage_km))}</b></div>` : ''}${car.vin ? `<div class="kvrow"><span>VIN</span><b>${esc(car.vin)}</b></div>` : ''}</div>
       <h2>What the owner found</h2>
       ${mine.length ? `<div class="card">${mine.map(d => `<div class="diag"><div class="t"><div style="font-weight:600">${esc(d.title)}</div>${d.notes ? `<div class="small">"${esc(d.notes)}"</div>` : ''}${d.part ? `<div class="muted small">Suspected part: ${esc(d.part)}</div>` : ''}</div><span class="pill st-${esc(d.status)}">${STATUS[d.status] || ''}</span></div>`).join('')}</div>` : '<p class="muted">No diagnoses saved yet.</p>'}
@@ -1278,7 +1279,7 @@ function renderHome(){
   ${addCarButton()}
   ${recent.length ? `<div class="row" style="justify-content:space-between;margin-top:26px"><h2 style="margin:0">Recent diagnoses</h2><button class="btn ghost sm" data-act="nav" data-to="history">See all</button></div>
     <div class="card">${recent.map(histRow).join('')}</div>` : ''}
-  <p class="foot">CarProbe gives general guidance only. Always confirm a fault and part fitment with a qualified mechanic. <a href="${TERMS_URL}" target="_blank" rel="noopener">Terms</a></p>`;
+  <p class="foot">CarScope gives general guidance only. Always confirm a fault and part fitment with a qualified mechanic. <a href="${TERMS_URL}" target="_blank" rel="noopener">Terms</a></p>`;
 }
 function addCarButton(){
   const full = cars.length >= CAR_LIMIT[myPlan];

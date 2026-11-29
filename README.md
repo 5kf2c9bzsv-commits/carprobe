@@ -1,4 +1,4 @@
-# CarProbe
+# CarScope
 
 **Know your car's weak spots.** Enter your car, see the problems it's known for, check them in minutes, dig deeper by symptom, and find the exact part to fix it.
 
@@ -14,4 +14,4 @@
 - Supabase (`startly-ireland`): auth with username or email login (`login` edge function), plus `cars` and `diagnoses` tables with owner-only row-level security.
 - supabase-js 2.45.4 from jsDelivr, with unpkg as a fallback.
 
-CarProbe gives general guidance only. Always confirm a fault and part fitment with a qualified mechanic.
+CarScope gives general guidance only. Always confirm a fault and part fitment with a qualified mechanic.
