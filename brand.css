@@ -117,3 +117,18 @@ details[open]>*:not(summary){animation:cp-in .4s var(--ease) both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 .hero .grid>*{min-width:0}h1,h2{overflow-wrap:break-word}
 @media (max-width:960px){.hero .grid{grid-template-columns:minmax(0,1fr)!important}}
+/* the main action: dig deeper */
+.digcta{background:var(--ink);color:var(--paper);border-radius:16px;padding:28px;margin:16px 0 8px;display:grid;gap:20px;align-items:center}
+.digcta h2{margin:0 0 6px;color:var(--paper);font-size:26px}
+.digcta p{margin:0;color:color-mix(in srgb,var(--paper) 72%,var(--ink));max-width:34em}
+.digacts{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.btn.lg{padding:15px 26px;font-size:17px}
+.btn.dig{background:var(--signal);color:var(--ink)}
+.btn.dig::before{background:var(--paper)}
+.btn.dig:hover{background:var(--signal);color:var(--ink)}
+.btn.dig span{display:inline-block;transition:transform .35s var(--ease)}
+.btn.dig:hover span{transform:translateX(4px)}
+.btn.ghost.light{color:var(--paper)}.btn.ghost.light:hover{color:var(--paper)}
+@media (min-width:860px){.digcta{grid-template-columns:1fr auto;padding:36px 40px}.digacts{align-items:flex-end}}
+.qa-b.main{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.qa-b.main:hover{background:var(--signal);color:var(--ink);border-color:var(--signal)}

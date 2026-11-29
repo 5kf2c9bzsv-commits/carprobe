@@ -151,7 +151,7 @@ body.has-tabs .wrap{padding-bottom:110px}
 @media (min-width:1000px){.btn.block.addcar{margin-left:0;max-width:420px}.addcar-note{text-align:left !important;max-width:420px}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../brand.css?v=20261129">
+<link rel="stylesheet" href="../brand.css?v=20261129b">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -705,7 +705,11 @@ function renderCar(car){
       <div class="kv">${car.nickname ? `<span>${esc(carName(car))}</span>` : ''}${car.mileage_km != null ? `<span>${esc(fmtKm(car.mileage_km))}</span>` : ''}${car.engine ? `<span>${esc(car.engine)}</span>` : ''}</div></div>
       <button class="btn sec sm" data-act="edit-car" data-id="${esc(car.id)}">Edit</button></div>
   </div>
-  ${recallCard(car)}
+  <div class="digcta">
+    <div><h2>What's your car doing?</h2><p>Start from what you can hear, see, smell or feel, and we'll walk you to the most likely cause.</p></div>
+    <div class="digacts"><button class="btn lg dig" data-act="deeper" data-id="${esc(car.id)}">Dig deeper by symptom <span aria-hidden="true">→</span></button>
+    <button class="btn ghost light" data-act="nav" data-to="car/${esc(car.id)}/describe">Or describe it in your own words${hasPro() ? '' : ' <span class="lock">Pro</span>'}</button></div>
+  </div>
   ${m ? `
     <h2>Known weak points</h2>
     <p class="muted small" style="margin-top:-4px">Problems commonly reported on the ${esc(m.make)} ${esc(m.model)}. Tap one to see how to check it.</p>
@@ -713,9 +717,10 @@ function renderCar(car){
   ` : `<div class="card"><h3>No weak-point notes for this model yet</h3><p class="muted small" style="margin-bottom:0">Tell us what you're noticing and we'll narrow it down by symptom.</p></div>`}
   <div class="card" style="text-align:center;margin-top:20px">
     <h3>${m ? 'None of these match?' : 'What are you noticing?'}</h3>
-    <p class="muted small">Dig deeper by what you can hear, see, smell or feel.</p>
-    <button class="btn block" data-act="deeper" data-id="${esc(car.id)}">Dig deeper by symptom</button>
+    <p class="muted small">Go by what you can hear, see, smell or feel.</p>
+    <button class="btn sec" data-act="deeper" data-id="${esc(car.id)}">Dig deeper by symptom</button>
   </div>
+  ${recallCard(car)}
   ${mine.length ? `<h2>Diagnosis log</h2><div class="card">${mine.map(d => `
     <div class="diag"><div class="t"><div style="font-weight:600">${esc(d.title)}</div>${d.notes ? `<div class="muted small note">"${esc(d.notes.length > 160 ? d.notes.slice(0, 160) + '…' : d.notes)}"</div>` : ''}${d.part ? `<div class="muted small">Part: ${esc(d.part)}</div>` : ''}</div>
       <select data-act="set-status" data-id="${esc(d.id)}" aria-label="Status">${Object.keys(STATUS).map(k => `<option value="${k}" ${d.status===k?'selected':''}>${STATUS[k]}</option>`).join('')}</select>
@@ -1242,8 +1247,8 @@ function renderReport(car){
 /* ---------- home (diagnose) & history ---------- */
 function carQuickActions(c){
   return `<div class="qa">
+    <button class="qa-b main" data-act="nav" data-to="car/${esc(c.id)}/deeper">Dig deeper by symptom</button>
     <button class="qa-b" data-act="nav" data-to="car/${esc(c.id)}">Known weak points</button>
-    <button class="qa-b" data-act="nav" data-to="car/${esc(c.id)}/deeper">Pick a symptom</button>
     <button class="qa-b" data-act="nav" data-to="car/${esc(c.id)}/describe">Describe it${hasPro() ? '' : ' <span class="lock">Pro</span>'}</button>
   </div>`;
 }
