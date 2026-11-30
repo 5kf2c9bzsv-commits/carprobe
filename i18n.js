@@ -18,7 +18,7 @@ const I18N_EN = [
 "A noise","A warning light","A leak or puddle","A smell","Electrical and comfort","Smoke from the exhaust","Starting problems","How it drives",
 "‹ Back","‹ My cars","Which sounds most like it?","Work through these from the top: the easiest and most likely checks come first.",
 "Stop driving.","Drive carefully, get it checked soon.","Usually safe to drive","Common causes","Other common causes",
-"That's it","Not it","Maybe","Yes, that's it","Find the part","Find the part →","Signs to look for","How to check it","Probably not this if…","Fix",
+"That's it","Not it","Maybe","Yes, that's it","Find the part","Find the part (old)","Signs to look for","How to check it","Probably not this if…","Fix",
 "Did this guide help you find the problem?","Yes","No","Thanks for telling us","Rather have a pro look at it?","Find a mechanic near me","Share this page",
 "Which part?","Copy part request","Ask a shop on WhatsApp","Search for","Double-check before you buy and before you install.","Save to my diagnosis log",
 "Describe it in your own words","Find what matches","We couldn't match that yet","Closest symptoms",

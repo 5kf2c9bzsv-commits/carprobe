@@ -156,8 +156,8 @@ body.has-tabs .wrap{padding-bottom:110px}
 .langpick{margin:18px 0 0;display:flex;align-items:center;gap:8px;font-size:14px}.langpick select{width:auto;padding:6px 10px;font-size:14px}
 .list .item.svc{display:flex;align-items:center;gap:14px;padding:14px 16px;border-top:1px solid var(--line);width:100%;text-align:left}.list .item.svc:first-child{border-top:0}.list .item.svc:hover{background:transparent}@media (max-width:560px){.list .item.svc{flex-direction:column;align-items:flex-start}}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../brand.css?v=20261129e">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../brand.css?v=20261130a">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -408,7 +408,7 @@ function renderAuth(){
   <section class="hero">
     <h1>Know your car's weak spots before they cost you.</h1>
     <p class="lead">Enter your car, see the problems it's known for, check them in minutes, and find the exact part.</p>
-    <div class="langpick">🌐 ${i18nPicker('auth-lang')}</div>
+    <div class="langpick"><label for="auth-lang" style="margin:0">Language</label> ${i18nPicker('auth-lang')}</div>
     <ul class="perks"><li>Known weak points for ${MODELS.length} popular models</li><li>Easy checks you can do yourself</li><li>The exact part name, with links to find it</li></ul>
   </section>
   <div class="card authcard">
@@ -797,7 +797,7 @@ function renderCar(car){
   ${car.vin ? '' : `<div class="card vinnudge"><div><b>Add your VIN for exact parts</b><div class="muted small">With the 17-character VIN (on your registration card or the windscreen), part searches open the factory catalogue for your exact car.</div></div><button class="btn sec sm" data-act="edit-car" data-id="${esc(car.id)}">Add VIN</button></div>`}
   <div class="digcta">
     <div><h2>What's your car doing?</h2><p>Start from what you can hear, see, smell or feel, and we'll walk you to the most likely cause.</p></div>
-    <div class="digacts"><button class="btn lg dig" data-act="deeper" data-id="${esc(car.id)}">Dig deeper by symptom <span aria-hidden="true">→</span></button>
+    <div class="digacts"><button class="btn lg dig" data-act="deeper" data-id="${esc(car.id)}">Dig deeper by symptom</button>
     <button class="btn ghost light" data-act="nav" data-to="car/${esc(car.id)}/describe">Or describe it in your own words${hasPro() ? '' : ' <span class="lock">Pro</span>'}</button></div>
   </div>
   ${serviceCard(car)}
@@ -840,7 +840,7 @@ function wpCard(w, car){
         <button class="btn good sm" data-act="mark" data-src="weakpoint" data-ref="${esc(w.id)}" data-st="confirmed">Yes, that's it</button>
         <button class="btn sec sm" data-act="mark" data-src="weakpoint" data-ref="${esc(w.id)}" data-st="suspected">Maybe</button>
         <button class="btn sec sm" data-act="mark" data-src="weakpoint" data-ref="${esc(w.id)}" data-st="ruled_out">Not it</button>
-        <button class="btn ghost sm" data-act="parts" data-src="weakpoint" data-ref="${esc(w.id)}">Find the part →</button>
+        <button class="btn ghost sm" data-act="parts" data-src="weakpoint" data-ref="${esc(w.id)}">Find the part</button>
       </div>
     </div>` : ''}
   </div>`;
@@ -912,7 +912,7 @@ function renderSymptom(car, s){
         ${c.parts.length ? `<div class="row" style="margin-top:14px">
           <button class="btn good sm" data-act="mark" data-src="symptom" data-ref="${esc(ref)}" data-st="confirmed">That's it</button>
           <button class="btn sec sm" data-act="mark" data-src="symptom" data-ref="${esc(ref)}" data-st="ruled_out">Not it</button>
-          <button class="btn ghost sm" data-act="parts" data-src="symptom" data-ref="${esc(ref)}">Find the part →</button></div>` : ''}
+          <button class="btn ghost sm" data-act="parts" data-src="symptom" data-ref="${esc(ref)}">Find the part</button></div>` : ''}
       </div>`; }).join('')}
     <div class="card" style="text-align:center"><h3>None of these match?</h3><p class="muted small">Describe what you're experiencing in your own words, or try another symptom.</p>
       <div class="row" style="justify-content:center"><button class="btn" data-act="nav" data-to="car/${esc(car.id)}/describe">Describe it in my own words</button>

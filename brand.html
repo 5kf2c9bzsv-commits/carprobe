@@ -5,24 +5,24 @@
 *{box-sizing:border-box}body{margin:0;line-height:1.55}
 .page{max-width:1100px;margin:0 auto;padding:56px 28px 96px}
 header{display:flex;align-items:center;gap:12px;margin-bottom:56px}header svg{width:40px;height:40px}
-h1{font-size:clamp(40px,6vw,72px);line-height:1.02;margin:0 0 12px}h2{font-size:30px;margin:72px 0 8px}p.lead{font-size:20px;color:var(--ink-muted);max-width:36em;margin:0}
+h1{font-size:clamp(40px,6vw,72px);line-height:1.02;margin:0 0 12px}h2{font-size:30px;margin:72px 0 8px}p.lead{font-size:20px;color:var(--muted);max-width:36em;margin:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:24px}
-.sw{border-radius:14px;padding:22px;min-height:180px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:inset 0 0 0 1px var(--ink-line)}
-.sw b{font-family:var(--f-display);font-size:22px}.sw code{font-family:var(--f-mono);font-size:13px}
+.sw{border-radius:14px;padding:22px;min-height:180px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:inset 0 0 0 1px var(--rule)}
+.sw b{font-family:var(--f);font-size:22px}.sw code{font-family:var(--f);font-size:13px}
 .marks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}
-.mark{border-radius:14px;padding:32px;display:flex;align-items:center;justify-content:center;gap:12px;min-height:160px;box-shadow:inset 0 0 0 1px var(--ink-line)}
-.mark svg{width:56px;height:56px}.mark span{font-family:var(--f-display);font-weight:600;font-size:28px;letter-spacing:-.025em}
-.type div{padding:22px 0;border-top:1px solid var(--ink-line);display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:baseline}
-.type small{font-family:var(--f-mono);font-size:12px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.06em}
+.mark{border-radius:14px;padding:32px;display:flex;align-items:center;justify-content:center;gap:12px;min-height:160px;box-shadow:inset 0 0 0 1px var(--rule)}
+.mark svg{width:56px;height:56px}.mark span{font-family:var(--f);font-weight:600;font-size:28px;letter-spacing:-.025em}
+.type div{padding:22px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:baseline}
+.type small{font-family:var(--f);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;align-items:center}
 .btns .btn{padding:12px 22px;font-size:16px;cursor:pointer}
 ul.rules2{padding-left:20px;max-width:46em}ul.rules2 li{margin:6px 0}
 @media (max-width:640px){.type div{grid-template-columns:1fr}}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="brand.css?v=20261129b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="brand.css?v=20261130a">
 </head><body><div class="page">
-<header><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1d1d1f"/><g transform="translate(1.4,-3)"><path d="M13.5 27.5H19.5V23.3H34.7V27.5H40.7L44.3 31.6H49.4V42.6H44.3L40.7 46.6H19.5L15.5 42.6H11.8V31.6H13.5Z" fill="none" stroke="#ff9f0a" stroke-width="3.4" stroke-linejoin="round"/><polyline points="17,36.5 24,36.5 27.4,31.5 31,42 34.3,36.5 41.6,36.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg><b style="font-family:var(--f-display);font-size:22px;letter-spacing:-.025em">CarScope</b></header>
+<header><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1d1d1f"/><g transform="translate(1.4,-3)"><path d="M13.5 27.5H19.5V23.3H34.7V27.5H40.7L44.3 31.6H49.4V42.6H44.3L40.7 46.6H19.5L15.5 42.6H11.8V31.6H13.5Z" fill="none" stroke="#ff9f0a" stroke-width="3.4" stroke-linejoin="round"/><polyline points="17,36.5 24,36.5 27.4,31.5 31,42 34.3,36.5 41.6,36.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg><b style="font-family:var(--f);font-size:22px;letter-spacing:-.025em">CarScope</b></header>
 <h1>Brand guide</h1>
 <p class="lead">CarScope tells people what's wrong with their car in plain words. The brand should feel like a calm, trustworthy dashboard: clear when things are fine, impossible to miss when they're not.</p>
 
@@ -47,16 +47,17 @@ ul.rules2{padding-left:20px;max-width:46em}ul.rules2 li{margin:6px 0}
 </div>
 
 <h2>Typography</h2>
+<p class="lead" style="font-size:18px">One typeface, Archivo. Headings use its wider, heavier cut; text uses the normal width. Labels stay in sentence case.</p>
 <div class="type">
-<div><small>Display: Space Grotesk</small><span style="font-family:var(--f-display);font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.1">Know your car's weak spots.</span></div>
-<div><small>Body: Inter</small><span style="font-size:18px">Make, model, year and mileage. You'll see the problems your car is known for, ranked by how serious they are.</span></div>
-<div><small>Labels: JetBrains Mono</small><span><span class="pill sev3">High risk</span> <span class="pill sev2">Medium risk</span> <span class="pill sev1">Low risk</span></span></div>
+<div><small>Headings: Archivo, wide</small><span style="font-variation-settings:'wdth' 112;font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.1">Know your car's weak spots.</span></div>
+<div><small>Text: Archivo</small><span style="font-size:18px">Make, model, year and mileage. You'll see the problems your car is known for, ranked by how serious they are.</span></div>
+<div><small>Labels</small><span><span class="pill sev3">High risk</span> &nbsp; <span class="pill sev2">Medium risk</span> &nbsp; <span class="pill sev1">Low risk</span></span></div>
 </div>
 
 <h2>Buttons</h2>
-<p class="lead" style="font-size:18px">Rounded rectangles, 8px corners. Hover them: Signal sweeps in from the left, like a warning light coming on.</p>
+<p class="lead" style="font-size:18px">Rounded rectangles with 8px corners. Black for the main action, outlined for the rest, amber only for "Yes, that's it" and "Dig deeper by symptom".</p>
 <div class="btns"><button class="btn">Primary</button><button class="btn sec">Secondary</button><button class="btn good">Yes, that's it</button><button class="btn ghost">Text button</button></div>
 
 <h2>Motion</h2>
-<ul class="rules2"><li>Pages fade up gently when you move between them, with items arriving one after another.</li><li>Buttons lift 1px and fill from the left on hover; they press in slightly when clicked.</li><li>One easing curve everywhere: <code style="font-family:var(--f-mono)">cubic-bezier(.22,.7,.18,1)</code>, 300 to 550 ms.</li><li>Everything switches off for people who turn on "reduce motion" on their device.</li></ul>
+<ul class="rules2"><li>Things move only when you do something: a panel slides up when you open it, a notice appears when you save.</li><li>Buttons and links change colour on hover. Nothing lifts, sweeps or fades in on its own.</li><li>Everything switches off for people who turn on "reduce motion" on their device.</li></ul>
 </div></body></html>
