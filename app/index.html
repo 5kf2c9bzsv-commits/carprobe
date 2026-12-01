@@ -157,7 +157,7 @@ body.has-tabs .wrap{padding-bottom:110px}
 .list .item.svc{display:flex;align-items:center;gap:14px;padding:14px 16px;border-top:1px solid var(--line);width:100%;text-align:left}.list .item.svc:first-child{border-top:0}.list .item.svc:hover{background:transparent}@media (max-width:560px){.list .item.svc{flex-direction:column;align-items:flex-start}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../brand.css?v=20261130a">
+<link rel="stylesheet" href="../brand.css?v=20261201a">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -178,6 +178,7 @@ body.has-tabs .wrap{padding-bottom:110px}
 <div id="sheet"></div>
 
 <script src="../data.js?v=20261129f"></script>
+<script src="../codes.js?v=20261201a"></script>
 <script src="../pricing.js?v=20261129"></script>
 <script src="../i18n.js?v=20261129a"></script>
 <script>
@@ -393,6 +394,7 @@ function render(){
     if (!car) return renderHome();
     if (!carUsable(car)) return renderLockedCar(car);
     if (r[2] === 'describe') return hasPro() ? renderDescribe(car) : (go('car/' + car.id + '/deeper'), upsell('Describing problems is a Pro feature', 'Upgrade to Pro to describe what you are experiencing in your own words and get matched to likely causes.'));
+    if (r[2] === 'code' && r[3]) { const cid = decodeURIComponent(r[3]).toUpperCase().slice(0, 8); if (!hasPro()) { go('car/' + car.id + '/deeper'); return upsell('Fault code causes are a Pro feature', 'Upgrade to Pro to see what a fault code means for your car, the likely causes in order, and the exact parts.'); } lastDescribe = { carId: car.id, text: cid }; return renderDescribe(car); }
     if (r[2] === 'report') return renderReport(car);
     if (r[2] === 'service') return renderService(car);
     if (r[2] === 'deeper') return renderDeeper(car, r[3], r[4]);
@@ -854,7 +856,7 @@ function renderDeeper(car, groupId, symId){
   if (!g) {
     $app.innerHTML = `<button class="back" data-act="nav" data-to="car/${esc(car.id)}">‹ ${esc(car.nickname || carName(car))}</button>
       <h1>What are you noticing?</h1><p class="lead">Pick the closest one, or search.</p>
-      <div class="symsearch"><input id="sym-q" type="search" placeholder="Search symptoms, e.g. squeal, smoke, battery" autocomplete="off" aria-label="Search symptoms"><div class="card list hidden" id="sym-res"></div></div>
+      <div class="symsearch"><input id="sym-q" type="search" placeholder="Search symptoms or a fault code, e.g. squeal, smoke, P0300" autocomplete="off" aria-label="Search symptoms"><div class="card list hidden" id="sym-res"></div></div>
       ${(() => { const recent = [...new Set(diags.filter(d => d.car_id === car.id && d.source === 'symptom').map(d => String(d.ref_id).replace(/^sym:/, '').split(':')[0]))].filter(id => SYMPTOMS[id]).slice(0, 4);
         return recent.length ? `<div class="sec-t">Looked into recently</div><div class="chips" style="margin-bottom:16px">${recent.map(id => `<button class="chip" data-act="nav" data-to="${base}/${SYMPTOMS[id].group}/${id}">${esc(SYMPTOMS[id].t)}</button>`).join('')}</div>` : ''; })()}
       <div class="tiles">${SYMPTOM_GROUPS.map(x => `<button class="tile" data-act="nav" data-to="${base}/${x.id}"><b>${esc(x.t)}</b></button>`).join('')}</div>
@@ -878,6 +880,9 @@ function wireSymSearch(base){
       return { s, score };
     }).filter(x => x.score >= words.length).sort((a, b) => b.score - a.score).slice(0, 8);
     res.classList.remove('hidden');
+    const codeHits = findCodes(q.value).map(codeInfo);
+    const codeRows = codeHits.map(k => `<button class="item codehit" data-act="nav" data-to="${base.replace(/\/deeper$/, '')}/code/${esc(k.id)}"><span style="flex:1"><b>${esc(k.id)}</b> ${esc(k.t)}<span class="muted small" style="display:block;margin-top:2px">${esc(k.m)}</span></span><span class="muted small">Fault code${hasPro() ? '' : ' <span class="lock">Pro</span>'}</span><span class="chev">›</span></button>`).join('');
+    if (codeRows) { res.innerHTML = codeRows + hits.map(({ s }) => `<button class="item" data-act="nav" data-to="${base}/${s.group}/${s.id}"><span style="flex:1">${esc(s.t)}</span><span class="chev">›</span></button>`).join(''); return; }
     res.innerHTML = hits.length ? hits.map(({ s }) => `<button class="item" data-act="nav" data-to="${base}/${s.group}/${s.id}"><span style="flex:1">${esc(s.t)}</span><span class="muted small">${esc((SYMPTOM_GROUPS.find(g => g.id === s.group) || {}).t || '')}</span><span class="chev">›</span></button>`).join('')
       : `<div class="item" style="cursor:default"><span class="muted">No match. Try other words, or describe it in your own words below.</span></div>`;
   });
@@ -994,25 +999,28 @@ function matchDescription(text, car){
     }
     return { s: SYMPTOMS[id], score };
   }).filter(x => x.s && x.score >= 2).sort((a, b) => b.score - a.score).slice(0, 4);
+  const codes = findCodes(text).map(codeInfo);
+  if (!sym.length && codes.length) [...new Set(codes.flatMap(k => k.sym))].slice(0, 3).forEach(id => SYMPTOMS[id] && sym.push({ s: SYMPTOMS[id], score: 1 }));
   if (!sym.length && /\b(engine|motor|running|drive|driving|accelerat\w*|throttle|rpm|revs?)\b/.test(t)) ['d_misfire', 'd_power'].forEach(id => SYMPTOMS[id] && sym.push({ s: SYMPTOMS[id], score: 1 }));
   const m = carModel(car);
   const tw = new Set(words(text));
-  const symIds = new Set(sym.map(x => x.s.id));
+  const symIds = new Set(sym.map(x => x.s.id)); codes.forEach(k => k.sym.forEach(id => symIds.add(id)));
   const wps = m ? m.wps.map(id => WP[id]).filter(Boolean).map(w => {
     const ww = new Set(words([w.t, w.signs.join(' ')].join(' ')));
     let overlap = 0; tw.forEach(x => { if (ww.has(x)) overlap++; });
     const tagHit = w.tags.filter(tg => symIds.has(tg)).length;
-    return { w, score: overlap + tagHit * 3 + (wpYearFit(w, car) ? 0.5 : 0) };
+    const codeHit = codes.filter(k => (w.check || []).concat(w.signs || []).join(' ').toUpperCase().includes(k.id)).length;
+    return { w, score: overlap + tagHit * 3 + codeHit * 8 + (wpYearFit(w, car) ? 0.5 : 0) };
   }).filter(x => x.score >= 3).sort((a, b) => b.score - a.score).slice(0, 3) : [];
-  return { sym, wps };
+  return { sym, wps, codes };
 }
-const DESCRIBE_EXAMPLES = ['Rattles for a few seconds when I start it in the morning', 'Steering wheel shakes at 100 km/h', 'Sweet smell and the temperature gauge is going up', 'Clicking noise when turning at full lock', 'Check engine light came on and it feels sluggish'];
+const DESCRIBE_EXAMPLES = ['P0171 and it idles rough', 'Rattles for a few seconds when I start it in the morning', 'Steering wheel shakes at 100 km/h', 'Sweet smell and the temperature gauge is going up', 'Clicking noise when turning at full lock', 'Check engine light came on and it feels sluggish'];
 let lastDescribe = { carId: null, text: '' };
 function renderDescribe(car){
   const keep = lastDescribe.carId === car.id ? lastDescribe.text : '';
   $app.innerHTML = `<button class="back" data-act="nav" data-to="car/${esc(car.id)}/deeper">‹ Back</button>
     <h1>Describe it in your own words</h1>
-    <p class="lead">What's happening? When does it happen, and what do you hear, see, smell or feel?</p>
+    <p class="lead">What's happening? When does it happen, and what do you hear, see, smell or feel? If you have a fault code from a reader or a garage, like P0300, type it in too.</p>
     <div class="card"><form id="f-describe" novalidate>
       <label for="d-text" class="sr">What's happening</label>
       <textarea id="d-text" rows="5" maxlength="1000" placeholder="e.g. A rattling noise for a few seconds when I start the car in the morning, then it goes away">${esc(keep)}</textarea>
@@ -1028,14 +1036,32 @@ function showDescribeResults(car, text){
   const isNew = !(lastDescribe.carId === car.id && lastDescribe.text === text && document.getElementById('d-out').innerHTML);
   lastDescribe = { carId: car.id, text };
   if (isNew) logCheck(car, 'note', descRef(text), 'You described: ' + (text.length > 60 ? text.slice(0, 60).trim() + '…' : text), text);
-  const { sym, wps } = matchDescription(text, car);
+  const { sym, wps, codes } = matchDescription(text, car);
   const base = 'car/' + car.id + '/deeper';
   const m = carModel(car);
-  const none = !sym.length && !wps.length;
-  out.innerHTML = (none ? `<div class="card"><h3>We couldn't match that yet</h3><p class="muted" style="margin-bottom:0">Try adding what kind of thing it is: a noise, a warning light, a leak, smoke, a smell, or how the car drives, and when it happens. Or pick from the symptom list.</p></div>` : '')
+  const none = !sym.length && !wps.length && !codes.length;
+  out.innerHTML = codes.map(k => codeCard(k, car)).join('') + (none ? `<div class="card"><h3>We couldn't match that yet</h3><p class="muted" style="margin-bottom:0">Try adding what kind of thing it is: a noise, a warning light, a leak, smoke, a smell, or how the car drives, and when it happens. Or pick from the symptom list.</p></div>` : '')
     + (wps.length ? `<h2>${m.generic ? 'Common on cars like yours' : `Known on your ${esc(m.make)} ${esc(m.model)}`}</h2><div class="wpgrid">${wps.map(x => wpCard(x.w, car)).join('')}</div>` : '')
     + (sym.length ? `<h2>Closest symptoms</h2><div class="card list">${sym.map(x => `<button class="item" data-act="nav" data-to="${base}/${x.s.group}/${x.s.id}"><span style="flex:1">${esc(x.s.t)}</span><span class="chev">›</span></button>`).join('')}</div>` : '')
     + `<p class="muted small" style="text-align:center;margin-top:16px">Your description is saved to this car's diagnosis log automatically, so you can show it at the garage. You can remove it from History any time.</p>`;
+}
+const CODE_URG = { stop: 'l_oil', soon: 'l_cel', ok: 'e_window' };
+function codeCard(k, car){
+  const carQ = [car.make, car.model.replace(/\s*\(.*?\)/, '').split(' / ')[0], car.year].filter(Boolean).join(' ');
+  return `<div class="codebox"><div class="codehead"><span class="codeid">${esc(k.id)}</span><h2>${esc(k.t)}</h2></div>
+    <p style="margin:0 0 12px">${esc(k.m)}</p>
+    ${safetyBanner(CODE_URG[k.u] || 'l_cel')}
+    ${k.causes.length ? `<h3 style="margin:18px 0 8px">Likely causes, most common first</h3>` + k.causes.map((c, i) => {
+      const ref = 'obd-' + k.id + ':' + i, d = latestDiag(car.id, 'symptom', ref);
+      return `<div class="card">
+        <div class="row" style="gap:6px;margin-bottom:4px">${c.diy ? `<span class="muted small">DIY: ${esc(c.diy)}${c.cost ? ', ' + esc(costText(c.cost)) : ''}</span>` : ''}${d ? `<span class="pill st-${d.status}">${STATUS[d.status]}</span>` : ''}</div>
+        <h3>${esc(c.t)}</h3><p style="margin:8px 0 0">${esc(c.check)}</p>
+        ${c.parts.length ? `<div class="row" style="margin-top:14px">
+          <button class="btn good sm" data-act="mark" data-src="symptom" data-ref="${esc(ref)}" data-st="confirmed">That's it</button>
+          <button class="btn sec sm" data-act="mark" data-src="symptom" data-ref="${esc(ref)}" data-st="ruled_out">Not it</button>
+          <button class="btn ghost sm" data-act="parts" data-src="symptom" data-ref="${esc(ref)}">Find the part</button></div>` : ''}</div>`; }).join('')
+      : `<a class="btn sec" href="https://www.google.com/search?q=${encodeURIComponent(k.id + ' ' + carQ)}" target="_blank" rel="noopener">Search ${esc(k.id)} for your ${esc(car.make)}</a>`}
+    <p class="muted small" style="margin:12px 0 0">Fix the cause, then clear the code with your reader. If it comes back after a few drives, the problem is still there.</p></div>`;
 }
 async function saveNote(car, btn){
   const text = (document.getElementById('d-text') || {}).value?.trim() || lastDescribe.text;
@@ -1089,7 +1115,9 @@ async function logCheck(car, source, ref, title, notes){
 /* ---------- diagnosis + parts ---------- */
 function issueFor(src, ref){
   if (src === 'weakpoint') { const w = WP[ref]; return w ? { title: w.t, parts: w.parts, diy: w.diy, cost: w.cost } : null; }
-  const [sid, i] = ref.split(':'); const s = SYMPTOMS[sid]; const c = s && s.causes[+i];
+  const [sid, i] = ref.split(':');
+  if (sid.startsWith('obd-')) { const k = codeInfo(sid.slice(4)), kc = k.causes[+i]; return kc ? { title: kc.t + ': ' + k.id, parts: kc.parts, diy: kc.diy, cost: kc.cost } : null; }
+  const s = SYMPTOMS[sid]; const c = s && s.causes[+i];
   return c ? { title: c.t + ': ' + s.t, parts: c.parts, diy: c.diy, cost: c.cost } : null;
 }
 async function mark(car, src, ref, status, part){
@@ -1542,7 +1570,7 @@ function histRow(d){
   const car = cars.find(c => c.id === d.car_id);
   const when = d.updated_at ? new Date(d.updated_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
   const sid = d.source === 'symptom' ? String(d.ref_id || '').replace(/^sym:/, '').split(':')[0] : '';
-  const to = sid && SYMPTOMS[sid] ? `car/${d.car_id}/deeper/${SYMPTOMS[sid].group}/${sid}` : d.source === 'note' ? `car/${d.car_id}/describe` : `car/${d.car_id}`;
+  const to = sid.startsWith('obd-') ? `car/${d.car_id}/code/${sid.slice(4)}` : sid && SYMPTOMS[sid] ? `car/${d.car_id}/deeper/${SYMPTOMS[sid].group}/${sid}` : d.source === 'note' ? `car/${d.car_id}/describe` : `car/${d.car_id}`;
   return `<div class="diag hist" data-act="hist-open" data-id="${esc(d.id)}" data-to="${esc(to)}" role="button" tabindex="0">
     <div class="t"><div style="font-weight:600">${esc(d.title)}</div>
       <div class="muted small">${esc(car ? (car.nickname || carName(car)) : 'Deleted car')}${when ? ', ' + esc(when) : ''}${d.part ? ', Part: ' + esc(d.part) : ''}</div>
