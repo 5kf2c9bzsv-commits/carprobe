@@ -98,7 +98,7 @@ const MODELS = [
  wp({id:'golf-dq200',t:'DSG 7-speed (DQ200) judder',sys:'Gearbox',y:[2009,2020],yn:'7-speed dry-clutch DSG',sev:3,signs:['Jerky or juddery at low speed','Clunks between gears','Flashing gear display / gearbox warning'],check:['Drive in slow traffic: judder pulling away from 1st or 2nd is the clutch','Scan the mechatronic unit for codes'],notIt:'',parts:['DQ200 clutch kit','DSG mechatronic unit'],diy:'Pro',cost:'$$$',tags:['d_judder','d_shift','l_trans']}),
  wp(Object.assign({},WP['timing-chain'],{id:'golf-chain',t:'Timing chain stretch (1.2/1.4 TSI)',y:[2008,2012],yn:'EA111 1.2 / 1.4 TSI'})),
  wp({id:'golf-pump',t:'Water pump / thermostat housing leak',sys:'Cooling',y:[2013,2020],yn:'1.8 / 2.0 TSI and 1.4 TSI',sev:2,signs:['Coolant smell','Pink crust under the intake side','Low coolant warning'],check:['With a torch, look under the intake manifold at the back of the engine for pink crust','Check if the coolant level drops over a week'],notIt:'',parts:['water pump and thermostat housing assembly','G13 coolant'],diy:'Medium',cost:'$$',tags:['k_coolant','l_temp']}),
- wp({id:'golf-carbon',t:'Carbon build-up on intake valves',sys:'Engine',y:[2009,2020],yn:'Direct-injection TSI over 100,000 km',sev:1,signs:['Rough cold idle','Misfires','Loss of power'],check:['Scan misfire counts per cylinder','A borescope through the intake port shows the valves'],notIt:'',parts:['walnut blasting service','intake manifold gaskets'],diy:'Pro',cost:'$$',tags:['d_misfire','d_power']}),
+ wp({id:'golf-carbon',t:'Carbon build-up on intake valves',sys:'Engine',y:[2009,2020],yn:'Direct-injection petrol engines (TSI, THP) over 100,000 km',sev:1,signs:['Rough cold idle','Misfires','Loss of power'],check:['Scan misfire counts per cylinder','A borescope through the intake port shows the valves'],notIt:'',parts:['walnut blasting service','intake manifold gaskets'],diy:'Pro',cost:'$$',tags:['d_misfire','d_power']}),
  'pcv-sep']},
 {id:'ford-focus',make:'Ford',model:'Focus / Fiesta',from:2011,to:2018,aka:['fiesta','st','focus st'],wps:[
  wp({id:'focus-dps6',t:'PowerShift gearbox shudder',sys:'Gearbox',y:[2011,2018],yn:'6-speed PowerShift automatic',sev:3,signs:['Shudder pulling away','Hesitation','Clunk','Transmission malfunction message'],check:['Pull away gently from a stop and feel for shudder','Scan gearbox codes'],notIt:'',parts:['PowerShift clutch kit','input shaft seals'],diy:'Pro',cost:'$$$',tags:['d_judder','d_shift','l_trans']}),
@@ -132,7 +132,7 @@ const MODELS = [
  wp({id:'f150-ic',t:'Intercooler condensation stumble',sys:'Engine',y:[2011,2013],yn:'3.5 EcoBoost',sev:2,signs:['Stumble or shudder under hard acceleration in humid weather','Misfire codes'],check:['Accelerate hard after cruising in humid weather'],notIt:'',parts:['intercooler','air deflector'],diy:'Medium',cost:'$$',tags:['d_misfire','d_power']}),
  wp({id:'f150-iwe',t:'4x4 front hub (IWE) grinding',sys:'Drivetrain',y:[2009,2017],yn:'4x4 models',sev:1,signs:['Grinding from the front in 2WD'],check:['Listen for grinding in 2WD that stops in 4WD'],notIt:'',parts:['IWE solenoid','vacuum check valve','vacuum lines'],diy:'Easy',cost:'$',tags:['n_whine_speed']}),
  wp({id:'f150-phaser',t:'Cam phaser knock (5.4 V8)',sys:'Engine',y:[2004,2010],yn:'5.4 Triton V8',sev:2,signs:['Ticking or knocking at idle'],check:['Listen at warm idle'],notIt:'',parts:['cam phasers','VCT solenoids'],diy:'Pro',cost:'$$$',tags:['n_tick','n_knock']})]},
-{id:'toyota-prado',make:'Toyota',model:'Land Cruiser Prado',from:2009,to:2022,aka:['prado','lc150','land cruiser'],wps:[
+{id:'toyota-prado',make:'Toyota',model:'Land Cruiser Prado',from:2009,to:2022,aka:['prado','lc150'],wps:[
  wp({id:'prado-injector',t:'Diesel injector failure (3.0 D-4D)',sys:'Engine',y:[2009,2015],yn:'1KD-FTV 3.0 turbo diesel',sev:3,signs:['Rough, knocking idle when cold','White or black smoke','Loss of power and higher fuel use','Check engine light'],check:['Listen at cold idle: a harsh diesel knock that smooths out when warm points to injectors','Ask a garage to read injector correction (balance) values with a scanner','Look for black carbon around the injectors under the engine cover: a sign of leaking seals'],notIt:'A knock that stays the same hot and cold and gets faster with revs is more likely bottom-end, not injectors.',parts:['diesel injector','injector copper washer seal','injector return line'],diy:'Pro',cost:'$$$',tags:['d_misfire','s_black','s_white','l_cel','d_power']}),
  'water-pump','engine-mount','front-bushes']},
 {id:'toyota-prius',make:'Toyota',model:'Prius',from:2010,to:2015,aka:['prius hybrid'],wps:[
@@ -245,10 +245,10 @@ MODELS.push(
  wp({id:'optra-vcg',t:'Valve cover gasket leaking into spark plug wells',sys:'Engine',y:[2004,2013],yn:'',sev:1,signs:['Misfire, especially when wet','Oil on the spark plugs or plug leads','Burning oil smell'],check:['Pull a spark plug lead and look for oil in the plug well'],notIt:'',parts:['valve cover gasket','spark plug tube seals','spark plugs','spark plug leads'],diy:'Easy',cost:'$',tags:['d_misfire','k_oil']}),
  'ign-coil']},
 {id:'chevrolet-aveo',make:'Chevrolet',model:'Aveo / Sonic',from:2011,to:2016,aka:['sonic'],wps:['cruze-pcv','cruze-coolant','water-pump','timing-belt']},
-{id:'vw-jetta',make:'Volkswagen',model:'Jetta / Passat',from:2009,to:2019,aka:['passat','bora'],wps:['golf-dq200','golf-chain','golf-pump','golf-carbon','pcv-sep']},
+{id:'vw-jetta',make:'Volkswagen',model:'Jetta / Passat',from:2009,to:2019,aka:['bora'],wps:['golf-dq200','golf-chain','golf-pump','golf-carbon','pcv-sep']},
 {id:'skoda-octavia',make:'Skoda',model:'Octavia',from:2009,to:2019,wps:['golf-dq200','golf-chain','golf-pump','pcv-sep']},
 {id:'renault-logan',make:'Renault',model:'Logan / Sandero / Duster',from:2008,to:2020,aka:['sandero','duster','dacia','dacia logan','dacia sandero','dacia duster'],wps:['ign-coil','timing-belt','engine-mount','front-bushes']},
-{id:'mercedes-e',make:'Mercedes-Benz',model:'E-Class (W212)',from:2009,to:2016,aka:['e200','e220','e250','e300','e350','e400','e500','e550','e63','e 63','amg e','w212','e class','eclass'],wps:['w204-esl','w204-cam','w204-balance','engine-mount']},
+{id:'mercedes-e',make:'Mercedes-Benz',model:'E-Class (W212)',from:2009,to:2016,aka:['e200','e220','e250','e300','e350','e400','e500','e550','e63','e 63','amg e','w212','e class','eclass'],wps:['w204-esl','w204-cam','engine-mount','oil-leaks-gaskets']},
 {id:'bmw-5',make:'BMW',model:'5 Series (E60/F10)',from:2005,to:2016,aka:['520i','520d','523i','525i','528i','530i','535i','540i','550i','m5','e60','f10','5 series','520e','525d','530d','530e','535d'],wps:['bmw-ofhg','bmw-pump','bmw-n20','bmw-tank']},
 {id:'peugeot-3008',make:'Peugeot',model:'3008 / 5008',from:2009,to:2016,aka:['3008','5008'],wps:['pug-chain','pug-thermo','golf-carbon']},
 {id:'peugeot-206',make:'Peugeot',model:'206 / 207',from:2000,to:2014,aka:['206','207'],wps:['pug-al4','timing-belt','pug-thermo','front-bushes']},
@@ -491,5 +491,5 @@ const SYMPTOM_GROUPS = [
 ]}
 ];
 /* services, not parts: the part finder shows garages instead of shops for these */
-const SERVICES = new Set(['walnut blasting service','DPF cleaning','wheel alignment','wheel balancing','TCM software update']);
+const SERVICES = new Set(['walnut blasting service','DPF cleaning','wheel alignment','wheel balancing','TCM software update','ECU software update','compression test','module repair service']);
 const SYMPTOMS = {}; SYMPTOM_GROUPS.forEach(g=>g.items.forEach(s=>{ s.group=g.id; SYMPTOMS[s.id]=s; }));

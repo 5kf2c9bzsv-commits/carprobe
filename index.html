@@ -9,6 +9,10 @@
 <meta property="og:title" content="CarScope: Find what's wrong with your car">
 <meta property="og:description" content="Model-specific weak points, easy checks, symptom diagnosis and the exact part, all in one place.">
 <meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://5kf2c9bzsv-commits.github.io/carprobe/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231d1d1f'/%3E%3Cg transform='translate%281.4,-3%29'%3E%3Cpath d='M13.5 27.5H19.5V23.3H34.7V27.5H40.7L44.3 31.6H49.4V42.6H44.3L40.7 46.6H19.5L15.5 42.6H11.8V31.6H13.5Z' fill='none' stroke='%23ff9f0a' stroke-width='3.4' stroke-linejoin='round'/%3E%3Cpolyline points='17,36.5 24,36.5 27.4,31.5 31,42 34.3,36.5 41.6,36.5' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E"><link rel="apple-touch-icon" href="logo.svg">
 <style>
 :root{--bg:#fff;--alt:#f5f5f7;--text:#1d1d1f;--muted:#6e6e73;--line:#d2d2d7;--accent:#0071e3;--bad:#c9302c;--bad-soft:#fbe9e8;--warn:#b25000;--warn-soft:#fdf0e3;--good:#1f8a3b;--good-soft:#e6f4ea;color-scheme:light}
@@ -113,6 +117,7 @@ section{padding-top:110px;padding-bottom:110px}
 .faq summary:after{content:"+";color:var(--muted);font-weight:400;font-size:24px;line-height:1}
 .faq details[open] summary:after{content:"\2212"}
 .faq p{color:var(--muted);margin-top:10px;max-width:40em}
+.cform label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}.cform input,.cform select,.cform textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text)}.cform textarea{resize:vertical}.cform .btn{margin-top:18px}.c2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.c2 label{margin-top:0}@media (max-width:560px){.c2{grid-template-columns:1fr}.c2 label{margin-top:14px}}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 footer{border-top:1px solid #e5e5ea;padding-top:28px;padding-bottom:36px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 footer nav{display:flex;gap:20px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -167,8 +172,12 @@ footer nav{display:flex;gap:20px}
     </div>
   </div>
   <div class="row">
-    <div><h3>Start from what you notice</h3><p>If your car's known problems don't match, go by what you can hear, see, smell or feel. <span data-n="syms">41</span> symptoms, each with its most likely causes in order.</p></div>
+    <div><h3>Start from what you notice</h3><p>If your car's known problems don't match, go by what you can hear, see, smell or feel. <span data-n="syms">57</span> symptoms, each with its most likely causes in order.</p></div>
     <div class="shot"><div class="list" id="groups"></div></div>
+  </div>
+  <div class="row">
+    <div><h3>Got a fault code? Type it in</h3><p>From a cheap code reader or a garage printout, type a code like P0300. You get what it means in plain words, how urgent it is, the likely causes in order and the parts involved. <span data-n="codes">197</span> codes covered.</p></div>
+    <div class="shot"><div class="part"><span class="tag t2">P0171</span><p class="nm">Engine running lean, bank 1</p><p class="muted" style="font-size:15px;margin:6px 0 0">Too much air for the fuel going in. Most often an air leak or a dirty air flow sensor.</p></div></div>
   </div>
   <div class="row">
     <div><h3>Ask for the right part by name</h3><p>The exact part name for the fault, with searches on the big parts shops and a lookup by your VIN. Always confirm fitment before you buy.</p></div>
@@ -195,25 +204,44 @@ footer nav{display:flex;gap:20px}
       <details><summary>Does it replace a mechanic?</summary><p>No. It helps you understand what's likely wrong and what to ask for, so you walk into the garage informed. Always have brakes, steering and suspension work done by a qualified mechanic.</p></details>
       <details><summary>My car isn't listed. Can I still use it?</summary><p>Yes. Add it as not listed and use the symptom guide: pick what you hear, see, smell or feel to get the most likely causes and the parts involved.</p></details>
       <details><summary>How do I know the part fits?</summary><p>CarScope gives you the exact part name. Before buying, confirm fitment with your VIN, because parts can change within the same model year.</p></details>
-      <details><summary>Do I need an OBD scanner?</summary><p>No. Most checks only need your eyes, ears and hands. A cheap OBD2 reader helps with warning lights, and CarScope tells you which codes to look for.</p></details>
+      <details><summary>Do I need an OBD scanner?</summary><p>No. Most checks only need your eyes, ears and hands. If you have a code from a cheap OBD2 reader or a garage, type it into CarScope to see what it means and what usually causes it.</p></details>
+      <details><summary>Is it in my language?</summary><p>The app's buttons and menus come in 11 languages, including Arabic, French, Spanish, German, Turkish and Hindi. The car guides themselves are in English for now.</p></details>
       <details><summary>What happens to my data?</summary><p>Your cars and diagnosis log are private to your account. Your email is only used to confirm your account and reset your password.</p></details>
     </div>
+  </div>
+</section>
+
+<section class="page" id="contact" style="padding-top:0">
+  <div class="faqgrid">
+    <div><h2>Contact us</h2><p class="muted" style="font-size:19px;margin-top:14px;max-width:24em">Questions, a problem with the app, or a car you'd like us to add. We read every message and reply by email.</p></div>
+    <form id="contact-form" class="cform" novalidate>
+      <div class="c2"><div><label for="ct-name">Your name <span class="muted">(optional)</span></label><input id="ct-name" maxlength="80" autocomplete="name"></div>
+      <div><label for="ct-email">Email</label><input id="ct-email" type="email" maxlength="200" autocomplete="email" required></div></div>
+      <label for="ct-topic">About</label>
+      <select id="ct-topic"><option value="question">A question</option><option value="problem">A problem with the app</option><option value="car">Add my car or fix a car guide</option><option value="idea">An idea</option><option value="other">Something else</option></select>
+      <label for="ct-msg">Message</label><textarea id="ct-msg" rows="5" maxlength="4000" required></textarea>
+      <div class="hp" aria-hidden="true"><label for="ct-web">Website</label><input id="ct-web" tabindex="-1" autocomplete="off"></div>
+      <button class="btn lg" type="submit">Send message</button>
+      <p id="ct-out" class="muted" role="status" style="margin-top:12px"></p>
+    </form>
   </div>
 </section>
 </main>
 
 <footer class="page">
   <span>© <span id="yr"></span> CarScope. General guidance only. Always confirm a fault and part fitment with a qualified mechanic.</span>
-  <nav aria-label="Footer"><a href="app/">Open the app</a><a href="#faq">Questions</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></nav>
+  <nav aria-label="Footer"><a href="app/">Open the app</a><a href="#faq">Questions</a><a href="#contact">Contact</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></nav>
 </footer>
 
-<script src="data.js?v=20261129b"></script>
-<script src="pricing.js?v=20261129b"></script>
+<script src="data.js?v=20261201b"></script>
+<script src="codes.js?v=20261201b"></script>
+<script src="pricing.js?v=20261201b"></script>
 <script>
 "use strict";
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('yr').textContent = new Date().getFullYear();
 document.querySelectorAll('[data-n=models]').forEach(e => e.textContent = MODELS.length);
+document.querySelectorAll('[data-n=codes]').forEach(e => e.textContent = Object.keys(CODES).length);
 document.querySelectorAll('[data-n=syms]').forEach(e => e.textContent = Object.keys(SYMPTOMS).length);
 document.getElementById('groups').innerHTML = SYMPTOM_GROUPS.map(g => '<div>' + esc(g.t) + '<span>' + g.items.length + ' symptoms</span></div>').join('');
 const byMake = {}; MODELS.forEach(m => (byMake[m.make] = byMake[m.make] || []).push(m.model));
@@ -248,6 +276,27 @@ let period = 'monthly', regionRes = null;
 const drawPricing = () => { pbox.innerHTML = pricingHTML(regionRes.region, { period, button: k => '<a class="btn" href="app/#/signup">' + (k === 'free' ? 'Create a free account' : 'Get notified') + '</a>' });
   pbox.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => { period = b.dataset.period; drawPricing(); })); };
 resolvePriceRegion().then(res => { regionRes = res; drawPricing(); });
+
+/* contact form: saved to the CarScope inbox (Supabase), nobody else can read it */
+(function(){
+  const f = document.getElementById('contact-form'), out = document.getElementById('ct-out'); if (!f) return;
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const v = id => document.getElementById(id).value.trim();
+    if (v('ct-web')) { out.textContent = 'Thanks! Your message has been sent.'; f.reset(); return; }
+    const email = v('ct-email'), message = v('ct-msg');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { out.textContent = 'Enter your email address so we can reply.'; return; }
+    if (message.length < 5) { out.textContent = 'Write a short message first.'; return; }
+    const btn = f.querySelector('button'); btn.disabled = true; out.textContent = 'Sending…';
+    try {
+      const r = await fetch('https://asluondpnvgnmfcqglax.supabase.co/rest/v1/contact_messages', { method: 'POST', headers: { apikey: 'sb_publishable_oO415oKguzixLSZjCXBUOQ_htgR0raq', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ name: v('ct-name') || null, email, topic: v('ct-topic'), message, page: location.pathname }) });
+      if (!r.ok) throw new Error(String(r.status));
+      f.reset(); out.textContent = "Thanks! Your message has been sent. We'll reply by email.";
+    } catch(e) { out.textContent = "Couldn't send your message right now. Please try again in a few minutes."; }
+    btn.disabled = false;
+  });
+})();
 
 /* gentle reveal on scroll */
 (function(){
