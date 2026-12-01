@@ -264,7 +264,7 @@ function friendly(err){
   if (/failed to fetch|networkerror|load failed|network request failed/i.test(m)) return "Can't reach the server. Check your internet connection and try again.";
   if (/invalid login|invalid_credentials/i.test(m)) return 'Wrong username/email or password.';
   if (/email_not_confirmed|not confirmed/i.test(m)) return 'Almost there! We sent a confirmation link to your email. Tap it, then log in here.';
-  if (/rate|too many/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
+  if (/rate|too many/i.test(m)) return 'Too many attempts. Wait 15 minutes and try again, or reset your password.';
   if (/already registered|already exists/i.test(m)) return 'An account with this email already exists. Try logging in.';
   if (/row-level security|violates|permission denied|42501/i.test(m)) return tosOk ? "You've reached your plan's limit. Upgrade to keep going." : 'Please accept the Terms of Service first. Refresh the page to see them.';
   if (/database error saving new user|valid username/i.test(m)) return 'That username is taken or not allowed. Try another one.';
